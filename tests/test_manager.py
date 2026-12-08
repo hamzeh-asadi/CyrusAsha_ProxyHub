@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import socket
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from typing import Any
@@ -29,8 +30,8 @@ class ProxyManagerTests(unittest.TestCase):
             probe.bind((address, 0))
             return int(probe.getsockname()[1])
 
-    def test_listeners_bind_to_selected_ipv4_and_report_effective_endpoints(self):
-        address = "127.0.0.2"
+    def test_listeners_bind_to_configured_loopback_and_report_effective_endpoints(self):
+        address = "127.0.0.1"
         ports: set[int] = set()
         while len(ports) < 2:
             ports.add(self._free_port(address))
@@ -58,6 +59,36 @@ class ProxyManagerTests(unittest.TestCase):
             with self.subTest(stopped_listener=name):
                 self.assertFalse(stopped[name]["running"])
                 self.assertEqual(stopped[name]["endpoint"], f"{address}:{port}")
+
+    def test_manager_passes_private_ipv4_to_server_and_reports_effective_endpoint(self):
+        class RecordingServer:
+            def __init__(self, address: tuple[str, int], _handler: Any, **_kwargs: Any):
+                self.server_address = address
+                self._stopped = threading.Event()
+
+            def serve_forever(self, **_kwargs: Any) -> None:
+                self._stopped.wait()
+
+            def shutdown(self) -> None:
+                self._stopped.set()
+
+            def server_close(self) -> None:
+                pass
+
+        self.store.update({"proxies": {
+            "http": {"bindAddress": "172.16.2.136", "port": 34567},
+            "socks5": {"enabled": False},
+        }})
+        self.manager._DEFINITIONS = {"http": (RecordingServer, HTTPProxyHandler)}
+
+        listener = self.manager.start("http")
+        self.assertTrue(listener["running"])
+        self.assertEqual(listener["bindAddress"], "172.16.2.136")
+        self.assertEqual(listener["host"], "172.16.2.136")
+        self.assertEqual(listener["endpoint"], "172.16.2.136:34567")
+        stopped = self.manager.stop("http")
+        self.assertFalse(stopped["running"])
+        self.assertEqual(stopped["endpoint"], "172.16.2.136:34567")
 
     def test_bind_failure_keeps_configured_endpoint_and_reports_os_error(self):
         class UnavailableAddressServer:
