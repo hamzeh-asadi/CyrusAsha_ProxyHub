@@ -52,7 +52,7 @@ class UIServerTests(unittest.TestCase):
         html = self.request("/").read().decode()
         self.assertIn(self.ui.token, html)
         self.assertIn("CyrusAsha ProxyHub", html)
-        self.assertIn("DASHBOARD LOOPBACK ONLY · LISTENER IP CONFIGURABLE", html)
+        self.assertIn("DASHBOARD LOOPBACK ONLY · ADDRESSES AUTO-DETECTED", html)
         self.assertIn("Closing this page will not stop ProxyHub", html)
         css = self.request("/styles.css").read().decode()
         self.assertIn("object-fit:contain", css)

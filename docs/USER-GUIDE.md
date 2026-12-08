@@ -4,23 +4,23 @@
 
 **English**
 
-1. Download `CyrusAsha_ProxyHub-Windows-x64.exe` from the [v0.1.0-alpha.4 pre-release](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.4), then run it. This is an alpha pre-release, not a stable release. The native window appears in the taskbar; no browser is needed.
-2. Choose **HTTP** or **SOCKS5**. ProxyHub runs one listener at a time.
-3. Enter one address in `IPv4:port` form and click **Start proxy**. Defaults are `127.0.0.1:8118` for HTTP and `127.0.0.1:1080` for SOCKS5.
+1. Download `CyrusAsha_ProxyHub-Windows-x64.exe` from the [v0.1.0-alpha.5 pre-release](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.5), then run it. This is an alpha pre-release, not a stable release. The native window appears in the taskbar; no browser is needed.
+2. Tick **HTTP**, **SOCKS5**, or both. Both listeners can run at the same time.
+3. Keep **HTTP**, **SOCKS5**, or both ticked, review each `IPv4:port` (this computer’s IPv4 is detected and prefilled on first run), and click **Start listeners**. Default ports are `8118` for HTTP and `1080` for SOCKS5.
 4. In the app that should use the proxy, open its proxy/network settings and enter the same type, IP, and port. ProxyHub does not change Windows' system-wide proxy settings for you.
 
-Minimize the window to keep the proxy running. **Stop proxy** stops the listener; exiting ProxyHub stops all listeners. Open **Activity & logs** to see currently connected client IPs and the latest live program events; the log list is newest-first and keeps the latest 300 rows in the window. Closing a browser has no effect because the Windows app does not use a browser window.
+Minimize the window to keep the listeners running. **Stop listeners** stops them; exiting ProxyHub stops all listeners. Open **Activity & logs** to see currently connected client IPs and the latest live program events; the log list is newest-first and keeps the latest 300 rows in the window. Closing a browser has no effect because the Windows app does not use a browser window.
 
 <div dir="rtl">
 
 **فارسی**
 
-۱. فایل `CyrusAsha_ProxyHub-Windows-x64.exe` را از [پیش‌انتشار `v0.1.0-alpha.4`](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.4) بگیرید و اجرا کنید. این نسخه آلفا و پیش‌انتشار است، نه نسخهٔ پایدار. پنجرهٔ بومی برنامه در Taskbar دیده می‌شود؛ مرورگر لازم نیست.
-۲. **HTTP** یا **SOCKS5** را انتخاب کنید. در هر لحظه فقط یک شنونده فعال است.
-۳. یک نشانی با قالب `IPv4:port` وارد کنید و **Start proxy** را بزنید. پیش‌فرض HTTP برابر `127.0.0.1:8118` و پیش‌فرض SOCKS5 برابر `127.0.0.1:1080` است.
+۱. فایل `CyrusAsha_ProxyHub-Windows-x64.exe` را از [پیش‌انتشار `v0.1.0-alpha.5`](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.5) بگیرید و اجرا کنید. این نسخه آلفا و پیش‌انتشار است، نه نسخهٔ پایدار. پنجرهٔ بومی برنامه در Taskbar دیده می‌شود؛ مرورگر لازم نیست.
+۲. **HTTP**، **SOCKS5** یا هر دو را فعال کنید. هر دو شنونده می‌توانند هم‌زمان فعال باشند.
+۳. **HTTP**، **SOCKS5** یا هر دو را فعال نگه دارید و نشانی هر شنونده (`IPv4:port`) را بررسی کنید (IPv4 همین رایانه در اولین اجرا به‌طور خودکار قرار می‌گیرد) و **شروع شنونده‌ها** را بزنید. درگاه پیش‌فرض HTTP برابر `8118` و SOCKS5 برابر `1080` است.
 ۴. در برنامه‌ای که می‌خواهید از پروکسی استفاده کند، تنظیمات شبکه/پروکسی را باز کنید و همان نوع، IP و درگاه را وارد کنید. ProxyHub تنظیم سراسری پروکسی ویندوز را خودکار تغییر نمی‌دهد.
 
-پنجره را کوچک کنید تا پروکسی روشن بماند. **Stop proxy** شنونده را متوقف می‌کند؛ خروج از ProxyHub همهٔ شنونده‌ها را می‌بندد. زبانهٔ **رخدادها و گزارش‌ها** IP کلاینت‌های متصل و تازه‌ترین رویدادهای زندهٔ برنامه را نشان می‌دهد؛ فهرست تازه‌ترین رویدادها در بالا است و ۳۰۰ ردیف اخیر را نگه می‌دارد. بستن مرورگر اثری ندارد، چون برنامهٔ ویندوزی از پنجرهٔ مرورگر استفاده نمی‌کند.
+پنجره را کوچک کنید تا پروکسی روشن بماند. **توقف شنونده‌ها** شنونده‌ها را متوقف می‌کند؛ خروج از ProxyHub همهٔ شنونده‌ها را می‌بندد. زبانهٔ **رخدادها و گزارش‌ها** IP کلاینت‌های متصل و تازه‌ترین رویدادهای زندهٔ برنامه را نشان می‌دهد؛ فهرست تازه‌ترین رویدادها در بالا است و ۳۰۰ ردیف اخیر را نگه می‌دارد. بستن مرورگر اثری ندارد، چون برنامهٔ ویندوزی از پنجرهٔ مرورگر استفاده نمی‌کند.
 
 </div>
 
@@ -46,13 +46,13 @@ For diagnostics, ProxyHub records client IPs and destination host/port, result, 
 
 ## Change the listening IP / تغییر IP شنونده
 
-**English.** The address is where client devices connect to this computer. Keep `127.0.0.1` for this computer only. To allow a device on your trusted LAN, enter the private IPv4 address already assigned to the computer running ProxyHub, for example `192.168.1.25:8118`. The address must belong to this computer; an address belonging to the router will not work. Use a free port from `1024` to `65535`. `0.0.0.0`, public IPs, hostnames, and IPv6 are not accepted.
+**English.** The address is where client devices connect to this computer. On first run ProxyHub detects this computer’s private IPv4 address and prefills it. Keep the detected address to allow devices on your trusted LAN, or enter `127.0.0.1` for this computer only. To allow a device on your trusted LAN, enter the private IPv4 address already assigned to the computer running ProxyHub, for example `192.168.1.25:8118`. The address must belong to this computer; an address belonging to the router will not work. Use a free port from `1024` to `65535`. `0.0.0.0`, public IPs, hostnames, and IPv6 are not accepted.
 
 If the proxy port is busy, ProxyHub shows an error instead of silently switching ports: client apps need to use the exact endpoint shown by ProxyHub. Enter another free port and start again. Also check that the IP is assigned to this computer. Changing this address affects **incoming clients only**; it does not select an outbound network adapter or change the VPN route.
 
 <div dir="rtl">
 
-**فارسی.** این نشانی مشخص می‌کند کلاینت‌ها از کجا به همین رایانه وصل شوند. برای استفاده فقط روی این رایانه، `127.0.0.1` را نگه دارید. برای اتصال دستگاهی در LAN مورداعتماد، IPv4 خصوصی‌ای را وارد کنید که از قبل روی رایانهٔ ProxyHub تنظیم شده است؛ برای نمونه `192.168.1.25:8118`. IP باید متعلق به همین رایانه باشد؛ IP روتر کار نمی‌کند. درگاهی آزاد بین `1024` تا `65535` انتخاب کنید. `0.0.0.0`، IP عمومی، نام میزبان و IPv6 پذیرفته نمی‌شوند.
+**فارسی.** این نشانی مشخص می‌کند کلاینت‌ها از کجا به همین رایانه وصل شوند. در اولین اجرا، IPv4 خصوصی همین رایانه به‌طور خودکار شناسایی و در فیلدها قرار می‌گیرد؛ اگر همان را نگه دارید دستگاه‌های LAN مورداعتماد می‌توانند وصل شوند و اگر `127.0.0.1` را وارد کنید فقط همین رایانه می‌تواند. برای اتصال دستگاهی در LAN مورداعتماد، IPv4 خصوصی‌ای را وارد کنید که از قبل روی رایانهٔ ProxyHub تنظیم شده است؛ برای نمونه `192.168.1.25:8118`. IP باید متعلق به همین رایانه باشد؛ IP روتر کار نمی‌کند. درگاهی آزاد بین `1024` تا `65535` انتخاب کنید. `0.0.0.0`، IP عمومی، نام میزبان و IPv6 پذیرفته نمی‌شوند.
 
 اگر درگاه پروکسی اشغال باشد، ProxyHub خطا می‌دهد و بی‌صدا درگاه را عوض نمی‌کند؛ برنامه‌های کلاینت باید به همان نقطهٔ اتصال ProxyHub وصل شوند. یک درگاه آزاد دیگر وارد و دوباره شروع کنید. همچنین بررسی کنید IP روی همین رایانه تنظیم شده باشد. تغییر این نشانی فقط بر **کلاینت‌های ورودی** اثر دارد؛ کارت شبکهٔ خروجی یا مسیر VPN را انتخاب نمی‌کند.
 
@@ -91,7 +91,7 @@ If the proxy port is busy, ProxyHub shows an error instead of silently switching
 | Problem / مشکل | What to check / راهکار |
 |---|---|
 | Proxy will not start / پروکسی شروع نمی‌شود | Use a numeric IPv4 assigned to this computer, a port from 1024–65535, and close other programs using that port. / IPv4 عددیِ متعلق به همین رایانه و درگاه ۱۰۲۴ تا ۶۵۵۳۵ وارد کنید؛ برنامهٔ دیگری نباید درگاه را اشغال کرده باشد. |
-| Another device cannot connect / دستگاه دیگر وصل نمی‌شود | Use the ProxyHub computer's private IP, not `127.0.0.1` on the other device. Check the listener status, same/reachable network, and the OS firewall. / از IP خصوصی رایانهٔ ProxyHub استفاده کنید، نه `127.0.0.1` روی دستگاه دیگر. وضعیت شنونده، دسترسی شبکه و فایروال را بررسی کنید. |
+| Another device cannot connect / دستگاه دیگر وصل نمی‌شود | Use the ProxyHub computer's private (detected) IP, not `127.0.0.1` on the other device. Check the listener status, same/reachable network, and the OS firewall. / از IP خصوصی رایانهٔ ProxyHub استفاده کنید، نه `127.0.0.1` روی دستگاه دیگر. وضعیت شنونده، دسترسی شبکه و فایروال را بررسی کنید. |
 | A website still shows the same public IP / IP عمومی تغییر نکرده | This field only changes where clients connect. ProxyHub follows the existing system/VPN route and is not a VPN. / این فیلد فقط محل اتصال کلاینت را تغییر می‌دهد. ProxyHub از مسیر سیستم/VPN فعلی استفاده می‌کند و VPN نیست. |
 | SmartScreen warning / هشدار SmartScreen | Verify the download source and release checksum. Do not disable Windows security globally. / منبع دانلود و چک‌سام انتشار را بررسی کنید؛ امنیت ویندوز را به‌طور سراسری خاموش نکنید. |
 

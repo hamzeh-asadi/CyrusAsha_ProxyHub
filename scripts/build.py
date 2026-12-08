@@ -11,6 +11,34 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 BUILD = ROOT / "build" / "pyinstaller"
 
+# Unused, sizeable stdlib modules that PyInstaller can pull in through its hooks.
+# Everything the app imports directly (http.server, urllib, mimetypes, email for
+# mimetypes, socketserver, csv, tkinter, zlib, bz2, lzma) stays available.
+UNUSED_STDLIB_EXCLUDES = (
+    "asyncio",
+    "curses",
+    "doctest",
+    "ensurepip",
+    "ftplib",
+    "idlelib",
+    "imaplib",
+    "lib2to3",
+    "nntplib",
+    "pip",
+    "poplib",
+    "pydoc",
+    "readline",
+    "rlcompleter",
+    "smtplib",
+    "sqlite3",
+    "telnetlib",
+    "test",
+    "tkinter.test",
+    "turtle",
+    "venv",
+    "xmlrpc",
+)
+
 
 def has_tk_runtime() -> bool:
     try:
@@ -48,9 +76,15 @@ def build_command(
         # TLS is deliberately a byte tunnel only; the app has no TLS client/server stack.
         "--exclude-module", "ssl",
     ]
+    for module in UNUSED_STDLIB_EXCLUDES:
+        command.extend(["--exclude-module", module])
     data_files = [
         (ROOT / "cyrusasha_proxyhub" / "web", "cyrusasha_proxyhub/web"),
         (ROOT / "assets" / "CyrusAsha-Banner-256.png", "assets"),
+        (ROOT / "assets" / "CyrusAsha-Icon-16.png", "assets"),
+        (ROOT / "assets" / "CyrusAsha-Icon-32.png", "assets"),
+        (ROOT / "assets" / "CyrusAsha-Icon-48.png", "assets"),
+        (ROOT / "assets" / "CyrusAsha-Icon-128.png", "assets"),
         (ROOT / "LICENSE", "licenses"),
         (ROOT / "assets" / "CYRUSASHA-ARTWORK-LICENSE.txt", "licenses"),
     ]

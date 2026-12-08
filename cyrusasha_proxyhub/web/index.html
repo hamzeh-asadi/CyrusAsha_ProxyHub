@@ -16,7 +16,7 @@
       <img class="brand-image" src="/assets/CyrusAsha-Banner.png" alt="CyrusAsha">
       <div class="brand-copy">
         <h1>CyrusAsha ProxyHub</h1>
-        <p data-en="A simple proxy. One address. Ready." data-fa="پروکسی ساده؛ یک نشانی؛ آمادهٔ استفاده.">A simple proxy. One address. Ready.</p>
+        <p data-en="Two listeners, one click. Ready." data-fa="دو شنونده، یک کلیک؛ آمادهٔ استفاده.">Two listeners, one click. Ready.</p>
       </div>
       <button class="language-button" id="language-toggle" type="button" aria-label="Switch language">فارسی</button>
     </header>
@@ -28,20 +28,25 @@
     </section>
 
     <section class="form-card">
-      <fieldset class="protocol-fieldset">
-        <legend data-en="Proxy type" data-fa="نوع پروکسی">Proxy type</legend>
-        <label class="protocol-choice"><input type="radio" name="protocol" value="http" checked><span>HTTP</span></label>
-        <label class="protocol-choice"><input type="radio" name="protocol" value="socks5"><span>SOCKS5</span></label>
-      </fieldset>
+      <span class="field-label" data-en="Listeners" data-fa="شنونده‌ها">Listeners</span>
 
-      <label class="field-label" for="endpoint" data-en="Address (IP:port)" data-fa="نشانی (IP:port)">Address (IP:port)</label>
-      <div class="endpoint-row">
-        <input id="endpoint" type="text" inputmode="decimal" value="127.0.0.1:8118" autocomplete="off" spellcheck="false" aria-describedby="endpoint-help">
-        <button class="button button-secondary" id="copy-button" type="button" data-en="Copy" data-fa="کپی">Copy</button>
+      <div class="listener-row">
+        <label class="protocol-choice listener-toggle"><input type="checkbox" id="enable-http" checked><span>HTTP</span></label>
+        <input id="endpoint-http" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="HTTP listen address" aria-describedby="endpoint-help">
+        <button class="button button-quiet copy-row" id="copy-http" type="button" data-en="Copy" data-fa="کپی">Copy</button>
       </div>
-      <p class="hint" id="endpoint-help" data-en="127.0.0.1 is this computer only. For LAN, use this computer's private IPv4 address." data-fa="127.0.0.1 فقط همین رایانه است. برای LAN، IPv4 خصوصی همین رایانه را وارد کنید.">127.0.0.1 is this computer only. For LAN, use this computer's private IPv4 address.</p>
+      <p class="listener-status" id="status-http">Not running</p>
 
-      <label class="auth-choice"><input id="auth-enabled" type="checkbox"><span data-en="Require username and password (optional)" data-fa="الزام نام کاربری و گذرواژه (اختیاری)">Require username and password (optional)</span></label>
+      <div class="listener-row">
+        <label class="protocol-choice listener-toggle"><input type="checkbox" id="enable-socks5" checked><span>SOCKS5</span></label>
+        <input id="endpoint-socks5" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="SOCKS5 listen address" aria-describedby="endpoint-help">
+        <button class="button button-quiet copy-row" id="copy-socks5" type="button" data-en="Copy" data-fa="کپی">Copy</button>
+      </div>
+      <p class="listener-status" id="status-socks5">Not running</p>
+
+      <p class="hint" id="endpoint-help" data-en="Your computer’s IPv4 was detected automatically. Keep it for LAN clients, or enter 127.0.0.1 to use only this computer." data-fa="IPv4 همین رایانه به‌صورت خودکار شناسایی شد. برای کلاینت‌های LAN همان را نگه دارید یا برای دسترسی فقط همین رایانه، 127.0.0.1 را وارد کنید.">Your computer’s IPv4 was detected automatically. Keep it for LAN clients, or enter 127.0.0.1 to use only this computer.</p>
+
+      <label class="auth-choice"><input id="auth-enabled" type="checkbox"><span data-en="Require username and password (applies to both listeners, optional)" data-fa="الزام نام کاربری و گذرواژه (برای هر دو شنونده، اختیاری)">Require username and password (applies to both listeners, optional)</span></label>
       <div class="credentials hidden" id="credentials">
         <label class="field-wrap"><span class="field-label" data-en="Username" data-fa="نام کاربری">Username</span><input id="username" type="text" autocomplete="off" maxlength="255"></label>
         <label class="field-wrap"><span class="field-label" data-en="Password" data-fa="گذرواژه">Password</span><input id="password" type="password" autocomplete="new-password" maxlength="255"></label>
@@ -50,21 +55,21 @@
 
       <div class="safety-note">
         <strong data-en="For LAN use" data-fa="برای استفاده در LAN">For LAN use</strong>
-        <p data-en="LAN traffic is not encrypted. Use a password and restrict this port with your computer's firewall. ProxyHub never changes firewall or system proxy settings." data-fa="ترافیک LAN رمزگذاری نمی‌شود. گذرواژه بگذارید و این درگاه را با فایروال رایانه محدود کنید. ProxyHub فایروال یا تنظیم پروکسی سیستم را تغییر نمی‌دهد.">LAN traffic is not encrypted. Use a password and restrict this port with your computer's firewall. ProxyHub never changes firewall or system proxy settings.</p>
+        <p data-en="LAN traffic is not encrypted. Use a password and restrict these ports with your computer's firewall. ProxyHub never changes firewall or system proxy settings." data-fa="ترافیک LAN رمزگذاری نمی‌شود. گذرواژه بگذارید و این درگاه‌ها را با فایروال رایانه محدود کنید. ProxyHub فایروال یا تنظیم پروکسی سیستم را تغییر نمی‌دهد.">LAN traffic is not encrypted. Use a password and restrict these ports with your computer's firewall. ProxyHub never changes firewall or system proxy settings.</p>
       </div>
 
-      <p class="howto" data-en="Enter this address in the app that should use the proxy. This field controls incoming connections; it does not change your public IP." data-fa="این نشانی را در برنامه‌ای که باید از پروکسی استفاده کند وارد کنید. این فیلد اتصال ورودی را تنظیم می‌کند و IP عمومی را عوض نمی‌کند.">Enter this address in the app that should use the proxy. This field controls incoming connections; it does not change your public IP.</p>
-      <p class="lifecycle-note" data-en="Closing this page will not stop ProxyHub. Use Exit to close the app and stop its listener." data-fa="بستن این صفحه ProxyHub را متوقف نمی‌کند؛ برای خروج از برنامه و توقف شنونده، دکمهٔ خروج را بزنید.">Closing this page will not stop ProxyHub. Use Exit to close the app and stop its listener.</p>
+      <p class="howto" data-en="Both listeners can run at the same time. Enter each address in the apps that should use the proxy. This IP only controls incoming connections; it does not change your public IP." data-fa="هر دو شنونده می‌توانند هم‌زمان فعال باشند. هر نشانی را در برنامه‌ای که باید از پروکسی استفاده کند وارد کنید. این IP فقط اتصال ورودی را تنظیم می‌کند و IP عمومی را عوض نمی‌کند.">Both listeners can run at the same time. Enter each address in the apps that should use the proxy. This IP only controls incoming connections; it does not change your public IP.</p>
+      <p class="lifecycle-note" data-en="Closing this page will not stop ProxyHub. Use Exit to close the app and stop its listeners." data-fa="بستن این صفحه ProxyHub را متوقف نمی‌کند؛ برای خروج از برنامه و توقف شنونده‌ها، دکمهٔ خروج را بزنید.">Closing this page will not stop ProxyHub. Use Exit to close the app and stop its listeners.</p>
 
       <p class="message" id="message" role="status"></p>
       <div class="actions">
-        <button class="button button-primary" id="start-button" type="button" data-en="Start proxy" data-fa="شروع پروکسی">Start proxy</button>
-        <button class="button button-secondary" id="stop-button" type="button" disabled data-en="Stop" data-fa="توقف">Stop</button>
+        <button class="button button-primary" id="start-button" type="button" data-en="Start listeners" data-fa="شروع شنونده‌ها">Start listeners</button>
+        <button class="button button-secondary" id="stop-button" type="button" disabled data-en="Stop listeners" data-fa="توقف شنونده‌ها">Stop listeners</button>
         <button class="button button-quiet" id="quit-button" type="button" data-en="Exit" data-fa="خروج">Exit</button>
       </div>
     </section>
 
-    <footer data-en="DASHBOARD LOOPBACK ONLY · LISTENER IP CONFIGURABLE · NO SYSTEM CHANGES" data-fa="داشبورد فقط Loopback · IP شنونده قابل تنظیم · بدون تغییر سیستم">DASHBOARD LOOPBACK ONLY · LISTENER IP CONFIGURABLE · NO SYSTEM CHANGES</footer>
+    <footer data-en="DASHBOARD LOOPBACK ONLY · ADDRESSES AUTO-DETECTED · NO SYSTEM CHANGES" data-fa="داشبورد فقط Loopback · نشانی خودکار · بدون تغییر سیستم">DASHBOARD LOOPBACK ONLY · ADDRESSES AUTO-DETECTED · NO SYSTEM CHANGES</footer>
   </main>
 </body>
 </html>
