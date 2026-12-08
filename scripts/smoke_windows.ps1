@@ -4,6 +4,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $resolvedExecutable = (Resolve-Path $Executable).Path
+$processName = [IO.Path]::GetFileNameWithoutExtension($resolvedExecutable)
 
 # The application must use only its bundled Python/Tk runtime, not developer tools
 # installed in the hosted runner. Keep only Windows system directories on PATH.
@@ -20,33 +21,46 @@ try {
         throw "The bundled proxy runtime self-test failed with exit $($selfTest.ExitCode)."
     }
 
-    # Launch the actual window separately to verify the packaged Tk GUI and taskbar window.
-    $window = Start-Process -FilePath $resolvedExecutable -PassThru
-    $windowReady = $false
-    try {
-        for ($attempt = 0; $attempt -lt 30; $attempt++) {
-            $window.Refresh()
-            if ($window.HasExited) {
-                throw "The desktop app exited before showing its window (exit $($window.ExitCode))."
-            }
-            if ($window.MainWindowHandle -ne 0 -and $window.MainWindowTitle -eq "CyrusAsha ProxyHub") {
-                $windowReady = $true
+    # PyInstaller one-file builds can have a monitor process and a separate GUI child.
+    # Find the actual titled window instead of assuming Start-Process returned that child.
+    $launcher = Start-Process -FilePath $resolvedExecutable -PassThru
+    $window = $null
+    for ($attempt = 0; $attempt -lt 100; $attempt++) {
+        $processes = Get-Process -Name $processName -ErrorAction SilentlyContinue
+        foreach ($candidate in $processes) {
+            $candidate.Refresh()
+            if ($candidate.MainWindowHandle -ne 0 -and $candidate.MainWindowTitle -eq "CyrusAsha ProxyHub") {
+                $window = $candidate
                 break
             }
-            Start-Sleep -Milliseconds 300
         }
-        if (-not $windowReady) {
-            throw "The desktop app did not show its CyrusAsha ProxyHub taskbar window within 9 seconds."
+        if ($null -ne $window) {
+            break
+        }
+        $launcher.Refresh()
+        if ($launcher.HasExited) {
+            throw "The desktop app exited before showing its window (exit $($launcher.ExitCode))."
+        }
+        Start-Sleep -Milliseconds 300
+    }
+    if ($null -eq $window) {
+        $remaining = (Get-Process -Name $processName -ErrorAction SilentlyContinue |
+            ForEach-Object { "PID $($_.Id): '$($_.MainWindowTitle)'" }) -join "; "
+        throw "The desktop app did not show its taskbar window within 30 seconds. Processes: $remaining"
+    }
+
+    try {
+        [void]$window.CloseMainWindow()
+        if (-not $window.WaitForExit(5000)) {
+            Stop-Process -Id $window.Id -Force
+            $window.WaitForExit(5000)
         }
     }
     finally {
-        $window.Refresh()
-        if (-not $window.HasExited) {
-            [void]$window.CloseMainWindow()
-            if (-not $window.WaitForExit(5000)) {
-                Stop-Process -Id $window.Id -Force
-                $window.WaitForExit(5000)
-            }
+        $launcher.Refresh()
+        if (-not $launcher.HasExited -and -not $launcher.WaitForExit(5000)) {
+            Stop-Process -Id $launcher.Id -Force
+            $launcher.WaitForExit(5000)
         }
     }
 }
