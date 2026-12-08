@@ -4,8 +4,14 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from cyrusasha_proxyhub.config import ConfigError, ConfigStore, validate_config
+from cyrusasha_proxyhub.config import (
+    ConfigError,
+    ConfigStore,
+    fresh_default_config,
+    validate_config,
+)
 from cyrusasha_proxyhub.events import EventBus
 
 
@@ -13,24 +19,56 @@ class ConfigTests(unittest.TestCase):
     def setUp(self):
         self.tempdir = tempfile.TemporaryDirectory()
         self.path = Path(self.tempdir.name) / "config.json"
+        detect_patch = mock.patch("cyrusasha_proxyhub.config.detect_system_ipv4", return_value="192.168.10.25")
+        detect_patch.start()
+        self.addCleanup(detect_patch.stop)
         self.store = ConfigStore(self.path)
 
     def tearDown(self):
         self.tempdir.cleanup()
 
-    def test_defaults_are_loopback_ports_and_both_protocols_enabled(self):
+    def test_first_run_defaults_enable_both_listeners_on_this_computers_ipv4(self):
         config = self.store.get()
         self.assertTrue(config["proxies"]["http"]["enabled"])
         self.assertTrue(config["proxies"]["socks5"]["enabled"])
-        self.assertEqual(config["proxies"]["http"]["bindAddress"], "127.0.0.1")
-        self.assertEqual(config["proxies"]["socks5"]["bindAddress"], "127.0.0.1")
-        legacy = validate_config({"proxies":{"http":{"port":8118},"socks5":{"port":1080}}})
-        self.assertEqual(legacy["proxies"]["http"]["bindAddress"], "127.0.0.1")
-        self.assertEqual(legacy["proxies"]["socks5"]["bindAddress"], "127.0.0.1")
+        # First run prefills the detected IPv4 of this computer, not loopback.
+        self.assertEqual(config["proxies"]["http"]["bindAddress"], "192.168.10.25")
+        self.assertEqual(config["proxies"]["socks5"]["bindAddress"], "192.168.10.25")
         self.assertEqual(config["proxies"]["http"]["port"], 8118)
         self.assertEqual(config["proxies"]["socks5"]["port"], 1080)
         self.assertEqual(config["ui"]["port"], 9090)
         self.assertEqual(config["ui"]["proxyProtocol"], "http")
+
+    def test_first_run_defaults_fall_back_to_loopback_without_a_private_ipv4(self):
+        with tempfile.TemporaryDirectory() as tempdir, mock.patch(
+            "cyrusasha_proxyhub.config.detect_system_ipv4", return_value="127.0.0.1"
+        ):
+            store = ConfigStore(Path(tempdir) / "config.json")
+        config = store.get()
+        self.assertEqual(config["proxies"]["http"]["bindAddress"], "127.0.0.1")
+        self.assertEqual(config["proxies"]["socks5"]["bindAddress"], "127.0.0.1")
+
+    def test_static_validation_defaults_stay_loopback(self):
+        legacy = validate_config({"proxies":{"http":{"port":8118},"socks5":{"port":1080}}})
+        self.assertEqual(legacy["proxies"]["http"]["bindAddress"], "127.0.0.1")
+        self.assertEqual(legacy["proxies"]["socks5"]["bindAddress"], "127.0.0.1")
+
+    def test_existing_configuration_is_never_rewritten_with_detected_ipv4(self):
+        self.path.write_text(json.dumps({
+            "schemaVersion": 1,
+            "proxies": {"http": {"bindAddress": "10.20.30.40"}},
+        }), encoding="utf-8")
+        with mock.patch("cyrusasha_proxyhub.config.detect_system_ipv4", return_value="192.168.10.25"):
+            store = ConfigStore(self.path)
+        self.assertEqual(store.get()["proxies"]["http"]["bindAddress"], "10.20.30.40")
+
+    def test_fresh_default_config_prefills_detected_ipv4_for_both_listeners(self):
+        with mock.patch("cyrusasha_proxyhub.config.detect_system_ipv4", return_value="172.16.2.136"):
+            config = fresh_default_config()
+        self.assertEqual(config["proxies"]["http"]["bindAddress"], "172.16.2.136")
+        self.assertEqual(config["proxies"]["socks5"]["bindAddress"], "172.16.2.136")
+        self.assertEqual(config["proxies"]["http"]["port"], 8118)
+        self.assertEqual(config["proxies"]["socks5"]["port"], 1080)
 
     def test_desktop_protocol_is_limited_to_http_or_socks5(self):
         self.assertEqual(validate_config({"ui":{"proxyProtocol":"socks5"}})["ui"]["proxyProtocol"], "socks5")

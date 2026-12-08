@@ -9,6 +9,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
+from .network import detect_system_ipv4
 from .paths import app_data_dir
 from .secrets import SecretStorageError, can_persist_secrets, open_secret, seal_secret
 
@@ -49,6 +50,23 @@ _SECRET_FIELDS = (
     ("proxies", "socks5", "password"),
     ("upstream", "password"),
 )
+
+
+def fresh_default_config() -> dict[str, Any]:
+    """First-run defaults with this computer's own IPv4 address prefilled.
+
+    Detection is only applied when no configuration file exists yet; a saved
+    configuration is always honored as-is. Falls back to loopback when no
+    private RFC1918 address can be detected.
+    """
+    address = detect_system_ipv4()
+    patch: dict[str, Any] = {
+        "proxies": {
+            "http": {"bindAddress": address},
+            "socks5": {"bindAddress": address},
+        }
+    }
+    return _merge(DEFAULT_CONFIG, patch)
 
 
 def _merge(base: dict[str, Any], patch: dict[str, Any]) -> dict[str, Any]:
@@ -252,7 +270,7 @@ class ConfigStore:
     def load(self) -> dict[str, Any]:
         with self._lock:
             if not self.path.exists():
-                self._config = validate_config(DEFAULT_CONFIG)
+                self._config = validate_config(fresh_default_config())
                 return copy.deepcopy(self._config)
             try:
                 disk = json.loads(self.path.read_text(encoding="utf-8"))

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ipaddress
 import sys
+from pathlib import Path
 from queue import Empty
 from typing import Any
 
@@ -13,6 +14,47 @@ from .paths import resource_root
 
 class DesktopUnavailable(RuntimeError):
     """Raised when this Python build cannot create a native desktop window."""
+
+
+def _validated_endpoint(value: str, label: str) -> tuple[str, int]:
+    try:
+        return parse_proxy_endpoint(value)
+    except ConfigError as exc:
+        raise ConfigError(f"{label}: {exc}") from exc
+
+
+def build_listener_update(
+    *,
+    http_enabled: bool,
+    socks_enabled: bool,
+    http_endpoint: str,
+    socks_endpoint: str,
+    auth_enabled: bool,
+    username: str,
+    password: str,
+) -> dict[str, Any]:
+    """Build the config patch for starting any combination of listeners.
+
+    Both listeners may be enabled at the same time. Listeners that stay disabled
+    keep their saved address, port, and credentials untouched.
+    """
+    patch: dict[str, Any] = {"proxies": {}}
+    endpoints = {"http": http_endpoint, "socks5": socks_endpoint}
+    for name, enabled in (("http", http_enabled), ("socks5", socks_enabled)):
+        item: dict[str, Any] = {"enabled": bool(enabled)}
+        if enabled:
+            label = "HTTP" if name == "http" else "SOCKS5"
+            address, port = _validated_endpoint(endpoints[name], label)
+            item.update({
+                "bindAddress": address,
+                "port": port,
+                "authEnabled": bool(auth_enabled),
+                "username": username if auth_enabled else "",
+                "password": password if auth_enabled else "",
+                "clearPassword": not auth_enabled,
+            })
+        patch["proxies"][name] = item
+    return patch
 
 
 def parse_proxy_endpoint(value: str) -> tuple[str, int]:
@@ -75,25 +117,28 @@ _TEXT: dict[str, dict[str, str]] = {
         "status_stopped": "Not running",
         "status_running": "Proxy is running",
         "status_error": "Could not start",
-        "protocol": "Proxy type",
+        "listeners": "Listeners",
         "http": "HTTP",
         "socks": "SOCKS5",
-        "endpoint": "Address (IP:port)",
-        "endpoint_help": "Use 127.0.0.1 for this computer only. To allow another device, enter this computer’s private IPv4 address.",
-        "password": "Require a username and password",
+        "st_running": "Running on {endpoint}",
+        "st_off": "Not running",
+        "st_error": "Could not start",
+        "pick_one": "Turn on at least one listener (HTTP, SOCKS5, or both at the same time).",
+        "endpoint": "Listener addresses (IP:port)",
+        "endpoint_help": "This computer’s IPv4 address was detected automatically. Keep it for LAN clients, or enter 127.0.0.1 to allow only this computer.",
+        "password": "Require a username and password (applies to both listeners)",
         "username": "Username",
         "secret": "Password",
-        "lan_warning": "LAN access is not encrypted. Use a password and restrict this port with your computer’s firewall. ProxyHub will not change firewall or system proxy settings.",
-        "howto": "Enter the address in the app that should use the proxy. This IP only controls incoming clients; it does not change your public IP. System proxy settings are never changed automatically.",
-        "start": "Start proxy",
-        "stop": "Stop proxy",
+        "lan_warning": "LAN access is not encrypted. Use a password and restrict these ports with your computer’s firewall. ProxyHub will not change firewall or system proxy settings.",
+        "howto": "Both listeners can run at the same time. Enter each address in the apps that should use the proxy. This IP only controls incoming clients; it does not change your public IP. System proxy settings are never changed automatically.",
+        "start": "Start listeners",
+        "stop": "Stop listeners",
         "copy": "Copy address",
         "copied": "Address copied.",
         "quit": "Exit",
         "quit_confirm": "The proxy will stop when you exit. Exit ProxyHub?",
         "auth_required": "Enter both a username and password, or turn off password protection.",
         "password_saved": "A password is already saved. Enter a new one to replace it.",
-        "address_not_running": "Stopped · address saved",
         "listener_error": "The address could not be opened. Check that this IP belongs to this computer and that the port is free.",
     },
     "fa": {
@@ -112,25 +157,28 @@ _TEXT: dict[str, dict[str, str]] = {
         "status_stopped": "در حال اجرا نیست",
         "status_running": "پروکسی فعال است",
         "status_error": "شروع نشد",
-        "protocol": "نوع پروکسی",
+        "listeners": "شنونده‌ها",
         "http": "HTTP",
         "socks": "SOCKS5",
-        "endpoint": "نشانی (IP:port)",
-        "endpoint_help": "برای استفاده فقط روی همین رایانه، 127.0.0.1 را نگه دارید. برای اتصال دستگاه دیگر، IPv4 خصوصی همین رایانه را وارد کنید.",
-        "password": "الزام نام کاربری و گذرواژه",
+        "st_running": "فعال روی {endpoint}",
+        "st_off": "در حال اجرا نیست",
+        "st_error": "شروع نشد",
+        "pick_one": "حداقل یک شنونده را فعال کنید (HTTP، SOCKS5 یا هر دو با هم).",
+        "endpoint": "نشانی‌های شنونده (IP:port)",
+        "endpoint_help": "IPv4 خصوصی همین رایانه به‌طور خودکار شناسایی شد. برای کلاینت‌های LAN آن را نگه دارید یا برای دسترسی فقط همین رایانه، 127.0.0.1 را وارد کنید.",
+        "password": "الزام نام کاربری و گذرواژه (برای هر دو شنونده)",
         "username": "نام کاربری",
         "secret": "گذرواژه",
-        "lan_warning": "ترافیک LAN رمزگذاری نمی‌شود. گذرواژه بگذارید و دسترسی این درگاه را با فایروال رایانه محدود کنید. ProxyHub فایروال یا تنظیم پروکسی سیستم را تغییر نمی‌دهد.",
-        "howto": "نشانی بالا را در برنامه‌ای که باید از پروکسی استفاده کند وارد کنید. این IP فقط اتصال کلاینت ورودی را تنظیم می‌کند و IP عمومی را عوض نمی‌کند. تنظیم پروکسی سیستم خودکار تغییر نمی‌کند.",
-        "start": "شروع پروکسی",
-        "stop": "توقف پروکسی",
+        "lan_warning": "ترافیک LAN رمزگذاری نمی‌شود. گذرواژه بگذارید و دسترسی این درگاه‌ها را با فایروال رایانه محدود کنید. ProxyHub فایروال یا تنظیم پروکسی سیستم را تغییر نمی‌دهد.",
+        "howto": "هر دو شنونده می‌توانند هم‌زمان فعال باشند. هر نشانی را در برنامه‌ای که باید از پروکسی استفاده کند وارد کنید. این IP فقط اتصال کلاینت ورودی را تنظیم می‌کند و IP عمومی را عوض نمی‌کند. تنظیم پروکسی سیستم خودکار تغییر نمی‌کند.",
+        "start": "شروع شنونده‌ها",
+        "stop": "توقف شنونده‌ها",
         "copy": "کپی نشانی",
         "copied": "نشانی کپی شد.",
         "quit": "خروج",
         "quit_confirm": "با خروج، پروکسی متوقف می‌شود. از ProxyHub خارج شوید؟",
         "auth_required": "نام کاربری و گذرواژه را وارد کنید یا محافظت با گذرواژه را خاموش کنید.",
         "password_saved": "گذرواژه ذخیره شده است؛ برای جایگزینی گذرواژهٔ تازه وارد کنید.",
-        "address_not_running": "متوقف · نشانی ذخیره شد",
         "listener_error": "بازکردن این نشانی ممکن نشد. بررسی کنید IP متعلق به همین رایانه و درگاه آزاد باشد.",
     },
 }
@@ -145,8 +193,9 @@ class DesktopApplication:
         self.manager = manager
         cfg = config.get()
         self.language = cfg["ui"].get("language", "en")
-        self.protocol = cfg["ui"].get("proxyProtocol", "http")
         self.running = False
+        self.running_listeners: set[str] = set()
+        self._listener_status_kind: dict[str, str] = {"http": "off", "socks5": "off"}
         self.root: Any = None
         self.tk: Any = None
         self.ttk: Any = None
@@ -199,8 +248,8 @@ class DesktopApplication:
         tk = self.tk
         ttk = self.ttk
         self.root.title(self.tr("title"))
-        self.root.geometry("700x760")
-        self.root.minsize(560, 660)
+        self.root.geometry("720x910")
+        self.root.minsize(600, 800)
         self.root.configure(background="#0b111b")
         self.root.protocol("WM_DELETE_WINDOW", self._quit)
         self.root.columnconfigure(0, weight=1)
@@ -236,12 +285,17 @@ class DesktopApplication:
         style.configure("Logs.Treeview.Heading", background="#172536", foreground="#c9d5e4", font=("Segoe UI", 9, "bold"), padding=(6, 6))
         style.map("Logs.Treeview", background=[("selected", "#24425c")], foreground=[("selected", "#ffffff")])
 
+        # Load the caption/tab icons before the widgets that need them are created.
+        self._load_brand_icon()
         self.notebook = ttk.Notebook(self.root)
         self.notebook.grid(row=0, column=0, sticky="nsew")
         self.proxy_tab = ttk.Frame(self.notebook, style="App.TFrame")
         self.logs_tab = ttk.Frame(self.notebook, style="App.TFrame")
-        self.notebook.add(self.proxy_tab, text=self.tr("tab_proxy"))
-        self.notebook.add(self.logs_tab, text=self.tr("tab_logs"))
+        tab_options: dict[str, Any] = {"compound": "left", "padding": (12, 7)}
+        if self.tab_icon is not None:
+            tab_options["image"] = self.tab_icon
+        self.notebook.add(self.proxy_tab, text=self.tr("tab_proxy"), **tab_options)
+        self.notebook.add(self.logs_tab, text=self.tr("tab_logs"), **tab_options)
         self.proxy_tab.columnconfigure(0, weight=1)
         self.proxy_tab.rowconfigure(0, weight=1)
         self.logs_tab.columnconfigure(0, weight=1)
@@ -254,7 +308,6 @@ class DesktopApplication:
         header = ttk.Frame(main, style="App.TFrame")
         header.grid(row=0, column=0, sticky="ew", pady=(0, 16))
         header.columnconfigure(1, weight=1)
-        self._load_brand_icon()
         if self.logo is not None:
             logo_display = self.logo.subsample(max(1, self.logo.width() // 84), max(1, self.logo.height() // 84))
             ttk.Label(header, image=logo_display, style="App.TLabel").grid(row=0, column=0, rowspan=2, padx=(0, 14), sticky="w")
@@ -283,42 +336,54 @@ class DesktopApplication:
         self.endpoint_status_var = tk.StringVar(value="")
         ttk.Label(status_line, textvariable=self.endpoint_status_var, style="CardMuted.TLabel", font=("Consolas", 9)).grid(row=0, column=2, sticky="e")
 
-        protocol_label = ttk.Label(card, text=self.tr("protocol"), style="Field.TLabel")
-        protocol_label.grid(row=1, column=0, sticky="w")
-        self.widgets["protocol"] = protocol_label
-        self.protocol_var = tk.StringVar(value=self.protocol)
-        choices = ttk.Frame(card, style="Card.TFrame")
-        choices.grid(row=2, column=0, sticky="w", pady=(5, 14))
-        self.http_radio = ttk.Radiobutton(choices, text="HTTP", variable=self.protocol_var, value="http", command=self._protocol_changed)
-        self.http_radio.grid(row=0, column=0, padx=(0, 18))
-        self.socks_radio = ttk.Radiobutton(choices, text="SOCKS5", variable=self.protocol_var, value="socks5", command=self._protocol_changed)
-        self.socks_radio.grid(row=0, column=1)
+        proxies = self.config.get()["proxies"]
+        listeners_label = ttk.Label(card, text=self.tr("listeners"), style="Field.TLabel")
+        listeners_label.grid(row=1, column=0, sticky="w")
+        self.widgets["listeners"] = listeners_label
 
-        endpoint_label = ttk.Label(card, text=self.tr("endpoint"), style="Field.TLabel")
-        endpoint_label.grid(row=3, column=0, sticky="w")
-        self.widgets["endpoint"] = endpoint_label
-        endpoint_row = ttk.Frame(card, style="Card.TFrame")
-        endpoint_row.grid(row=4, column=0, sticky="ew", pady=(6, 3))
-        endpoint_row.columnconfigure(0, weight=1)
-        selected = self.config.get()["proxies"][self.protocol]
-        self.endpoint_var = tk.StringVar(value=f"{selected['bindAddress']}:{selected['port']}")
-        self.endpoint_entry = ttk.Entry(endpoint_row, textvariable=self.endpoint_var, font=("Consolas", 12))
-        self.endpoint_entry.grid(row=0, column=0, sticky="ew")
-        self.copy_button = ttk.Button(endpoint_row, text=self.tr("copy"), style="Quiet.TButton", command=self._copy_endpoint)
-        self.copy_button.grid(row=0, column=1, padx=(8, 0))
+        def listener_row(row: int, name: str, key: str) -> None:
+            item = proxies[name]
+            enabled_var = tk.BooleanVar(value=bool(item["enabled"]))
+            endpoint_var = tk.StringVar(value=f"{item['bindAddress']}:{item['port']}")
+            status_var = tk.StringVar(value=self.tr("st_off"))
+            set_vars = {"http": "http", "socks5": "socks"}[name]
+            frame = ttk.Frame(card, style="Card.TFrame")
+            frame.grid(row=row, column=0, sticky="ew", pady=(8 if row > 2 else 6, 0))
+            frame.columnconfigure(1, weight=1)
+            check = ttk.Checkbutton(frame, text=self.tr(key), variable=enabled_var, command=self._listener_toggled)
+            check.grid(row=0, column=0, sticky="w", padx=(0, 10))
+            entry = ttk.Entry(frame, textvariable=endpoint_var, font=("Consolas", 11))
+            entry.grid(row=0, column=1, sticky="ew", padx=(0, 8))
+            copy_button = ttk.Button(frame, text=self.tr("copy"), style="Quiet.TButton", command=lambda n=name: self._copy_endpoint(n))
+            copy_button.grid(row=0, column=2)
+            status_label = ttk.Label(card, textvariable=status_var, style="CardMuted.TLabel", font=("Segoe UI", 8))
+            status_label.grid(row=row + 1, column=0, sticky="w", pady=(2, 0), padx=(2, 0))
+            setattr(self, f"{set_vars}_enabled_var", enabled_var)
+            setattr(self, f"{set_vars}_endpoint_var", endpoint_var)
+            setattr(self, f"{set_vars}_endpoint_entry", entry)
+            setattr(self, f"{set_vars}_check", check)
+            setattr(self, f"{set_vars}_copy_button", copy_button)
+            setattr(self, f"{set_vars}_status_var", status_var)
+            setattr(self, f"{set_vars}_status_label", status_label)
+            self.widgets[key] = check
+            self.widgets[f"copy_{key}"] = copy_button
+
+        listener_row(2, "http", "http")
+        listener_row(4, "socks5", "socks")
         endpoint_help = ttk.Label(card, text=self.tr("endpoint_help"), style="CardMuted.TLabel", wraplength=490, justify="left")
-        endpoint_help.grid(row=5, column=0, sticky="ew", pady=(2, 14))
+        endpoint_help.grid(row=6, column=0, sticky="ew", pady=(12, 14))
         self.widgets["endpoint_help"] = endpoint_help
 
-        self.auth_var = tk.BooleanVar(value=bool(selected["authEnabled"]))
+        auth_sources = [proxies["http"], proxies["socks5"]]
+        self.auth_var = tk.BooleanVar(value=any(bool(item["authEnabled"]) for item in auth_sources))
         self.auth_check = ttk.Checkbutton(card, text=self.tr("password"), variable=self.auth_var, command=self._sync_auth_fields)
-        self.auth_check.grid(row=6, column=0, sticky="w", pady=(0, 7))
+        self.auth_check.grid(row=7, column=0, sticky="w", pady=(0, 7))
         self.widgets["password"] = self.auth_check
         self.credentials = ttk.Frame(card, style="Card.TFrame")
-        self.credentials.grid(row=7, column=0, sticky="ew")
+        self.credentials.grid(row=8, column=0, sticky="ew")
         self.credentials.columnconfigure(0, weight=1)
         self.credentials.columnconfigure(1, weight=1)
-        self.username_var = tk.StringVar(value=selected["username"])
+        self.username_var = tk.StringVar(value=next((item["username"] for item in auth_sources if item["username"]), ""))
         self.password_var = tk.StringVar(value="")
         user_col = ttk.Frame(self.credentials, style="Card.TFrame")
         user_col.grid(row=0, column=0, sticky="ew", padx=(0, 8))
@@ -336,7 +401,7 @@ class DesktopApplication:
         self.widgets["secret"] = password_label
         self.password_entry = ttk.Entry(pass_col, textvariable=self.password_var, show="•")
         self.password_entry.grid(row=1, column=0, sticky="ew")
-        self.password_saved = bool(selected.get("password"))
+        self.password_saved = any(bool(item.get("password")) for item in auth_sources)
         self.password_note_var = tk.StringVar(value=self.tr("password_saved") if self.password_saved else "")
         self.password_note = ttk.Label(self.credentials, textvariable=self.password_note_var, style="CardMuted.TLabel", wraplength=480, justify="left")
         self.password_note.grid(row=1, column=0, columnspan=2, sticky="w", pady=(5, 0))
@@ -366,7 +431,10 @@ class DesktopApplication:
         message = ttk.Label(main, textvariable=self.message_var, style="Muted.TLabel", wraplength=520, justify="left")
         message.grid(row=5, column=0, sticky="ew", pady=(10, 0))
         self._build_logs_view()
-        self.endpoint_entry.bind("<Return>", lambda _event: self._start() if not self.running else None)
+        for entry in (self.http_endpoint_entry, self.socks_endpoint_entry):
+            entry.bind("<Return>", lambda _event: self._start() if not self.running else None)
+        self._listener_toggled()
+        self._render_listener_statuses()
 
     def _build_logs_view(self) -> None:
         ttk = self.ttk
@@ -457,51 +525,94 @@ class DesktopApplication:
     def _load_brand_icon(self) -> None:
         tk = self.tk
         root = resource_root()
-        logo_path = root / "assets" / "CyrusAsha-Banner-256.png"
-        icon_path = root / "assets" / "CyrusAsha-Icon.ico"
-        try:
-            self.logo = tk.PhotoImage(file=str(logo_path))
-            self.root.iconphoto(True, self.logo)
-        except (tk.TclError, OSError):
+        banner_path = root / "assets" / "CyrusAsha-Banner-256.png"
+        ico_path = root / "assets" / "CyrusAsha-Icon.ico"
+        small_paths = [root / "assets" / f"CyrusAsha-Icon-{size}.png" for size in (16, 32, 48, 128)]
+        tab_icon_path = root / "assets" / "CyrusAsha-Icon-16.png"
+
+        def _photo(path: Path) -> Any:
+            try:
+                return tk.PhotoImage(file=str(path))
+            except (tk.TclError, OSError):
+                return None
+
+        self.brand_banner = _photo(banner_path)
+        self.tab_icon = _photo(tab_icon_path)
+        self.title_icons = [icon for icon in (_photo(path) for path in small_paths) if icon is not None]
+        if self.brand_banner is not None and not self.title_icons:
+            # Fall back to the banner so the caption at least shows brand artwork.
+            self.title_icons = [self.brand_banner]
+        icon_applied = False
+        if self.title_icons:
+            try:
+                self.root.iconphoto(True, *self.title_icons)
+                self.logo = self.brand_banner if self.brand_banner is not None else self.title_icons[0]
+                icon_applied = True
+            except (tk.TclError, OSError):
+                self.logo = self.brand_banner
+        else:
             self.logo = None
         if sys.platform == "win32":
             try:
-                if icon_path.exists():
-                    self.root.iconbitmap(default=str(icon_path))
+                if ico_path.exists():
+                    self.root.iconbitmap(default=str(ico_path))
+                    icon_applied = True
             except (tk.TclError, OSError):
                 pass
+        if not icon_applied:
+            self.events.publish(
+                level="WARN", component="CyrusAsha.UI", protocol="UI",
+                message="The window icon could not be loaded; the window uses the default system icon.",
+            )
 
     def _toggle_language(self) -> None:
         self.language = "fa" if self.language == "en" else "en"
         self.config.update({"ui": {"language": self.language}})
         self.root.title(self.tr("title"))
-        self.notebook.tab(self.proxy_tab, text=self.tr("tab_proxy"))
-        self.notebook.tab(self.logs_tab, text=self.tr("tab_logs"))
+        self.notebook.tab(self.proxy_tab, text=self.tr("tab_proxy"), compound="left")
+        self.notebook.tab(self.logs_tab, text=self.tr("tab_logs"), compound="left")
         self.logs_title.configure(text=self.tr("logs_title"))
         self.logs_hint.configure(text=self.tr("logs_hint"))
         for column, title in (("time", "time_utc"), ("level", "level"), ("client", "client_ip"), ("event", "event")):
             self.log_tree.heading(column, text=self.tr(title))
         for key, widget in self.widgets.items():
-            if key in {"title", "subtitle", "protocol", "endpoint", "endpoint_help", "password", "username", "secret", "lan_warning", "howto", "start", "stop", "quit"}:
+            if key in {"title", "subtitle", "listeners", "endpoint", "endpoint_help", "password", "username", "secret", "lan_warning", "howto", "start", "stop", "quit", "http", "socks"}:
                 widget.configure(text=self.tr(key))
+        self.http_copy_button.configure(text=self.tr("copy"))
+        self.socks_copy_button.configure(text=self.tr("copy"))
         self.password_note_var.set(self.tr("password_saved") if self.password_saved else "")
         self.language_button.configure(text="فارسی" if self.language == "en" else "English")
         self.status_var.set(self.tr("status_running" if self.running else "status_stopped"))
-        self.copy_button.configure(text=self.tr("copy"))
+        self._render_listener_statuses()
         self._refresh_connected_clients()
 
-    def _protocol_changed(self) -> None:
+    def _listener_toggled(self) -> None:
         if self.running:
             return
-        self.protocol = self.protocol_var.get()
-        selected = self.config.get()["proxies"][self.protocol]
-        self.endpoint_var.set(f"{selected['bindAddress']}:{selected['port']}")
-        self.auth_var.set(bool(selected["authEnabled"]))
-        self.username_var.set(selected["username"])
-        self.password_var.set("")
-        self.password_saved = bool(selected.get("password"))
-        self.password_note_var.set(self.tr("password_saved") if self.password_saved else "")
-        self._sync_auth_fields()
+        for prefix in ("http", "socks"):
+            enabled = bool(getattr(self, f"{prefix}_enabled_var").get())
+            widget_state = "normal" if enabled else "disabled"
+            getattr(self, f"{prefix}_endpoint_entry").configure(state=widget_state)
+            getattr(self, f"{prefix}_copy_button").configure(state=widget_state)
+
+    def _render_listener_statuses(self) -> None:
+        cfg = self.config.get()
+        for name, prefix in (("http", "http"), ("socks5", "socks")):
+            kind = self._listener_status_kind.get(name, "off")
+            status_var = getattr(self, f"{prefix}_status_var", None)
+            status_label = getattr(self, f"{prefix}_status_label", None)
+            if status_var is None or status_label is None:
+                continue
+            if kind == "running":
+                endpoint = f"{cfg['proxies'][name]['bindAddress']}:{cfg['proxies'][name]['port']}"
+                status_var.set(self.tr("st_running").format(endpoint=endpoint))
+                status_label.configure(foreground="#43d6a2")
+            elif kind == "error":
+                status_var.set(self.tr("st_error"))
+                status_label.configure(foreground="#ff8294")
+            else:
+                status_var.set(self.tr("st_off"))
+                status_label.configure(foreground="#9aabc0")
 
     def _sync_auth_fields(self) -> None:
         if not hasattr(self, "credentials"):
@@ -515,8 +626,13 @@ class DesktopApplication:
         self.password_entry.configure(state=credential_state)
 
     def _set_form_state(self, state: str) -> None:
-        for widget in (self.http_radio, self.socks_radio, self.endpoint_entry, self.copy_button, self.auth_check):
+        for widget in (self.http_check, self.socks_check, self.auth_check):
             widget.configure(state=state)
+        if state == "disabled":
+            for widget in (self.http_endpoint_entry, self.socks_endpoint_entry, self.http_copy_button, self.socks_copy_button):
+                widget.configure(state="disabled")
+        else:
+            self._listener_toggled()
         credential_state = state if self.auth_var.get() else "disabled"
         self.username_entry.configure(state=credential_state)
         self.password_entry.configure(state=credential_state)
@@ -524,47 +640,61 @@ class DesktopApplication:
     def _start(self) -> None:
         if self.running:
             return
-        protocol = self.protocol_var.get()
+        http_on = bool(self.http_enabled_var.get())
+        socks_on = bool(self.socks_enabled_var.get())
         try:
-            address, port = parse_proxy_endpoint(self.endpoint_var.get())
+            if not (http_on or socks_on):
+                raise ConfigError(self.tr("pick_one"))
             auth_enabled = bool(self.auth_var.get())
             username = self.username_var.get().strip()
             password = self.password_var.get()
             if auth_enabled and (not username or (not password and not self.password_saved)):
                 raise ConfigError(self.tr("auth_required"))
-            patch: dict[str, Any] = {
-                "ui": {"proxyProtocol": protocol},
-                "proxies": {
-                    "http": {"enabled": protocol == "http"},
-                    "socks5": {"enabled": protocol == "socks5"},
-                    protocol: {
-                        "enabled": True,
-                        "bindAddress": address,
-                        "port": port,
-                        "authEnabled": auth_enabled,
-                        "username": username if auth_enabled else "",
-                        "password": password if auth_enabled else "",
-                        "clearPassword": not auth_enabled,
-                    },
-                },
-            }
+            patch = build_listener_update(
+                http_enabled=http_on,
+                socks_enabled=socks_on,
+                http_endpoint=self.http_endpoint_var.get(),
+                socks_endpoint=self.socks_endpoint_var.get(),
+                auth_enabled=auth_enabled,
+                username=username,
+                password=password,
+            )
             self.config.update(patch)
             state = self.manager.apply_config()
-            current = state[protocol]
-            if not current["running"]:
-                self.message_var.set(current.get("error") or self.tr("listener_error"))
+            enabled = {"http": http_on, "socks5": socks_on}
+            running_endpoints: list[str] = []
+            errors: list[str] = []
+            for name in ("http", "socks5"):
+                if not enabled[name]:
+                    self._listener_status_kind[name] = "off"
+                    continue
+                current = state[name]
+                label = "HTTP" if name == "http" else "SOCKS5"
+                if current["running"]:
+                    self._listener_status_kind[name] = "running"
+                    running_endpoints.append(f"{label} {current['endpoint']}")
+                else:
+                    self._listener_status_kind[name] = "error"
+                    errors.append(f"{label}: {current.get('error') or self.tr('listener_error')}")
+            self._render_listener_statuses()
+            self.running_listeners = {name for name in ("http", "socks5") if self._listener_status_kind[name] == "running"}
+            if not self.running_listeners:
+                self.running = False
                 self.status_var.set(self.tr("status_error"))
                 self.status_dot.configure(foreground="#ff7085")
+                self.message_var.set(" · ".join(errors) or self.tr("listener_error"))
                 return
-            self.protocol = protocol
             self.running = True
             self.password_var.set("")
-            self.password_saved = bool(self.config.get()["proxies"][protocol].get("password"))
+            self.password_saved = any(
+                bool(item.get("password")) for item in (self.config.get()["proxies"][name] for name in ("http", "socks5"))
+            )
             self.password_note_var.set(self.tr("password_saved") if self.password_saved else "")
-            self.endpoint_status_var.set(current["endpoint"])
+            self.endpoint_status_var.set(" · ".join(running_endpoints))
             self.status_var.set(self.tr("status_running"))
             self.status_dot.configure(foreground="#43d6a2")
-            self.message_var.set("")
+            # Surface partial failures without hiding listeners that did start.
+            self.message_var.set(" · ".join(errors))
             self._set_form_state("disabled")
             self.start_button.configure(state="disabled")
             self.stop_button.configure(state="normal")
@@ -576,8 +706,13 @@ class DesktopApplication:
     def _stop(self) -> None:
         if not self.running:
             return
-        self.manager.stop(self.protocol)
+        for name in tuple(self.running_listeners) or ("http", "socks5"):
+            self.manager.stop(name)
+        self.running_listeners.clear()
         self.running = False
+        for name in ("http", "socks5"):
+            self._listener_status_kind[name] = "off"
+        self._render_listener_statuses()
         self.endpoint_status_var.set("")
         self.status_var.set(self.tr("status_stopped"))
         self.status_dot.configure(foreground="#f1b76b")
@@ -586,8 +721,11 @@ class DesktopApplication:
         self.start_button.configure(state="normal")
         self.stop_button.configure(state="disabled")
 
-    def _copy_endpoint(self) -> None:
-        value = self.endpoint_status_var.get() or self.endpoint_var.get().strip()
+    def _copy_endpoint(self, name: str | None = None) -> None:
+        if name is None:
+            name = next(iter(self.running_listeners), "http") if self.running_listeners else "http"
+        prefix = "http" if name == "http" else "socks"
+        value = getattr(self, f"{prefix}_endpoint_var").get().strip()
         self.root.clipboard_clear()
         self.root.clipboard_append(value)
         self.message_var.set(self.tr("copied"))

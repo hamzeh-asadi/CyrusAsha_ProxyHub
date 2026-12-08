@@ -17,7 +17,7 @@
 
 ## 2. Primary user outcome
 
-A Windows 10/11 user downloads one trusted release artifact and double-clicks it to open a small native window visible in the taskbar. The user chooses HTTP or SOCKS5, enters one `IPv4:port`, optionally sets a username/password, and presses Start. Only one listener is exposed at a time. The user must not need to install Python, Node.js, Rust, Docker, a package manager, a Windows service, or a third-party runtime. The release artifact must carry every runtime component it needs.
+A Windows 10/11 user downloads one trusted release artifact and double-clicks it to open a small native window visible in the taskbar. The user can tick HTTP, SOCKS5, or both, enters each `IPv4:port` (this computer’s IPv4 is detected and suggested on first run), optionally sets a shared username/password, and presses Start. Both listeners can be active at the same time. The user must not need to install Python, Node.js, Rust, Docker, a package manager, a Windows service, or a third-party runtime. The release artifact must carry every runtime component it needs.
 
 The product must not require administrator privileges for normal operation, change Windows-wide proxy settings automatically, alter DNS/hosts/firewall/VPN/adapter settings, install a root certificate, or silently start at boot. The user chooses which client uses the local proxy. Do not require or assume every Windows account needs access; listeners are per-user and loopback-only by default.
 
@@ -54,7 +54,7 @@ If upstream engines are not actually packaged, say clearly that the implementati
 ## 6. User interface
 
 - Provide one small native, taskbar-visible window with English and Persian labels. Do not make a novice navigate a multi-page dashboard or a row of advanced menus.
-- The main window has one protocol choice (HTTP or SOCKS5), one `IPv4:port` input, an optional username/password section, a clear running/stopped status, Copy, Start, and Stop controls, and one short security/use note.
+- The main window has two listener rows (HTTP and SOCKS5, each with its own `IPv4:port` input and enable tick), an optional shared username/password section, a clear per-listener and overall running status, Copy, Start, and Stop controls, and one short security/use note. The window caption and tabs carry the CyrusAsha icon.
 - Default to `127.0.0.1` and the familiar port for the selected protocol. Explain that another LAN device needs the host computer's own private IPv4; validate before applying and show a plain-language bind error.
 - Keep the app process independent of any browser tab. Minimize leaves it running; explicit Stop or Exit shuts down the listener. Use the same approved brand artwork for the full in-window logo and platform application/taskbar icon.
 - Never change Windows system proxy settings, firewall, VPN, or adapter settings automatically. Do not redisplay a saved secret; blank credentials keep existing values, and auth can be turned off by the user.
@@ -109,7 +109,7 @@ Deliver incrementally. For each release, list implemented features, unsupported 
 
 ## 11. Current implementation status / وضعیت پیاده‌سازی فعلی
 
-**English.** The repository currently contains the Python-standard-library proxy core, a bilingual native Tk window with **Proxy** and **Activity & logs** tabs, per-user config, Windows DPAPI secret protection, tests, and release build workflows. The Proxy tab exposes one active HTTP or SOCKS5 listener with one endpoint field; it defaults to loopback and may use a specific private RFC1918 address for trusted LAN clients. Activity & logs shows live client IPs and the newest 300 events; optional local JSONL persistence is off by default. The browser dashboard remains only as a loopback fallback when Tk is unavailable; the native window needs no dashboard port, and the fallback asks the OS for a free loopback port if its preferred port 9090 is occupied. Proxy endpoint ports remain user-editable and fail clearly rather than changing silently. LAN clients require deliberate authentication and firewall configuration, and the client-to-proxy hop is not encrypted. Full Privoxy/3proxy binaries are not currently shipped.
+**English.** The repository currently contains the Python-standard-library proxy core, a bilingual native Tk window with **Proxy** and **Activity & logs** tabs, per-user config, Windows DPAPI secret protection, tests, and release build workflows. The Proxy tab exposes both the HTTP and SOCKS5 listeners side by side with one endpoint field each; first run suggests this computer’s detected private RFC1918 IPv4 (loopback fallback) and saved configuration is preferred thereafter; a specific private RFC1918 address is used for trusted LAN clients. Activity & logs shows live client IPs and the newest 300 events; optional local JSONL persistence is off by default. The browser dashboard remains only as a loopback fallback when Tk is unavailable; the native window needs no dashboard port, and the fallback asks the OS for a free loopback port if its preferred port 9090 is occupied. Proxy endpoint ports remain user-editable and fail clearly rather than changing silently. LAN clients require deliberate authentication and firewall configuration, and the client-to-proxy hop is not encrypted. Full Privoxy/3proxy binaries are not currently shipped.
 
 <div dir="rtl">
 

@@ -5,7 +5,7 @@
 
 **Your laptop. Your route. Your rules.**
 
-A portable desktop proxy app: choose HTTP or SOCKS5, enter one `IP:port`, press Start, and use the Activity & logs tab to see live client IPs and recent events.
+A portable desktop proxy app: turn on HTTP and/or SOCKS5, enter each `IP:port` (auto-detected from this computer by default), press Start, and use the Activity & logs tab to see live client IPs and recent events.
 
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows)](#download--run--دانلود-و-اجرا)
 [![Runtime](https://img.shields.io/badge/end--user%20runtime-bundled-success)](#zero-prerequisites--پیش%E2%80%8Cنیاز-صفر)
@@ -20,19 +20,19 @@ A portable desktop proxy app: choose HTTP or SOCKS5, enter one `IP:port`, press 
 
 ## What this project is / این پروژه چیست؟
 
-**English.** CyrusAsha_ProxyHub is a small Windows-first desktop proxy. One native window has **Proxy** and **Activity & logs** tabs: choose HTTP or SOCKS5, enter one `IPv4:port`, optionally require a username and password, and start or stop the listener; the second tab shows active client IPs and recent program events. The window is a normal taskbar app; closing a browser is unrelated, and minimizing the app leaves the proxy running. The portable `.exe` includes its runtime and CyrusAsha app icon; no Python, Node.js, Docker, or installer is needed.
+**English.** CyrusAsha_ProxyHub is a small Windows-first desktop proxy. One native window has **Proxy** and **Activity & logs** tabs: tick **HTTP**, **SOCKS5**, or both — they can run at the same time — enter each `IPv4:port` (this computer’s IPv4 address is detected and suggested on first run), optionally require a username and password for both listeners, and start or stop them together; the second tab shows active client IPs and recent program events. The window is a normal taskbar app; closing a browser is unrelated, and minimizing the app leaves the proxy running. The portable `.exe` includes its runtime and CyrusAsha app icon; no Python, Node.js, Docker, or installer is needed.
 
 <div dir="rtl">
 
-**فارسی.** `CyrusAsha_ProxyHub` یک پروکسی دسکتاپ ساده با اولویت ویندوز است. یک پنجرهٔ بومی دو زبانهٔ **Proxy** و **Activity & logs** دارد: HTTP یا SOCKS5 را انتخاب می‌کنید، یک `IPv4:port` وارد می‌کنید، در صورت نیاز نام کاربری و گذرواژه می‌گذارید و شنونده را روشن یا خاموش می‌کنید؛ زبانهٔ دوم IP کلاینت‌های متصل و رخدادهای اخیر را نشان می‌دهد. پنجره مثل برنامهٔ عادی در Taskbar دیده می‌شود؛ بستن مرورگر اثری ندارد و کوچک‌کردن پنجره پروکسی را روشن نگه می‌دارد. فایل قابل‌حمل `.exe` محیط اجرا و آیکن CyrusAsha را همراه دارد و به Python، Node.js، Docker یا نصب‌کننده نیاز نیست.
+**فارسی.** `CyrusAsha_ProxyHub` یک پروکسی دسکتاپ ساده با اولویت ویندوز است. یک پنجرهٔ بومی دو زبانهٔ **Proxy** و **Activity & logs** دارد: **HTTP**، **SOCKS5** یا هر دو را هم‌زمان فعال می‌کنید، نشانی `IPv4:port` هر شنونده را وارد می‌کنید (IPv4 خود رایانه در اولین اجرا به‌صور خودکار شناسایی و پیشنهاد می‌شود)، در صورت نیاز نام کاربری و گذرواژهٔ مشترک می‌گذارید و شنونده‌ها را با هم روشن یا خاموش می‌کنید؛ زبانهٔ دوم IP کلاینت‌های متصل و رخدادهای اخیر را نشان می‌دهد. پنجره مثل برنامهٔ عادی در Taskbar دیده می‌شود؛ بستن مرورگر اثری ندارد و کوچک‌کردن پنجره پروکسی را روشن نگه می‌دارد. فایل قابل‌حمل `.exe` محیط اجرا و آیکن CyrusAsha را همراه دارد و به Python، Node.js، Docker یا نصب‌کننده نیاز نیست.
 
 </div>
 
-**Scope.** The proxy core provides HTTP forwarding, HTTPS `CONNECT`, and SOCKS TCP connections. The **Proxy** tab intentionally exposes only the essentials: one protocol, one `IPv4:port`, optional client credentials, and Start/Stop. The **Activity & logs** tab adds live client-IP visibility and recent events without changing listener settings. This is not a complete Privoxy or 3proxy replacement.
+**Scope.** The proxy core provides HTTP forwarding, HTTPS `CONNECT`, and SOCKS TCP connections. The **Proxy** tab intentionally exposes only the essentials: both listeners side by side, one `IPv4:port` each, one shared optional credential section, and Start/Stop. The **Activity & logs** tab adds live client-IP visibility and recent events without changing listener settings. This is not a complete Privoxy or 3proxy replacement.
 
 <div dir="rtl">
 
-**محدوده.** هستهٔ پروکسی، عبور HTTP، تونل HTTPS با `CONNECT` و اتصال TCP در SOCKS را فراهم می‌کند. زبانهٔ **Proxy** فقط موارد ضروری را دارد: یک پروتکل، یک `IPv4:port`، اطلاعات ورود اختیاری و شروع/توقف. زبانهٔ **Activity & logs** برای دیدن IP کلاینت‌های متصل و رویدادهای اخیر است و تنظیم شنونده را تغییر نمی‌دهد. این برنامه جایگزین کامل Privoxy یا 3proxy نیست.
+**محدوده.** هستهٔ پروکسی، عبور HTTP، تونل HTTPS با `CONNECT` و اتصال TCP در SOCKS را فراهم می‌کند. زبانهٔ **Proxy** فقط موارد ضروری را دارد: هر دو شنونده در کنار هم با یک `IPv4:port` جدا، یک بخش اطلاعات ورود مشترک و شروع/توقف. زبانهٔ **Activity & logs** برای دیدن IP کلاینت‌های متصل و رویدادهای اخیر است و تنظیم شنونده را تغییر نمی‌دهد. این برنامه جایگزین کامل Privoxy یا 3proxy نیست.
 
 </div>
 
@@ -42,11 +42,11 @@ A portable desktop proxy app: choose HTTP or SOCKS5, enter one `IP:port`, press 
 
 ### English
 
-1. Download `CyrusAsha_ProxyHub-Windows-x64.exe` from the [v0.1.0-alpha.4 pre-release](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.4). This is an **alpha pre-release**, not a stable release.
+1. Download `CyrusAsha_ProxyHub-Windows-x64.exe` from the [v0.1.0-alpha.5 pre-release](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.5). This is an **alpha pre-release**, not a stable release.
 2. Verify the file against `SHA256SUMS.txt` from that release. In PowerShell, run `Get-FileHash .\CyrusAsha_ProxyHub-Windows-x64.exe -Algorithm SHA256` and compare the hash with the matching manifest entry.
 3. Double-click the `.exe`. The native window opens and appears in the taskbar; no browser or administrator rights are needed.
-4. Select **HTTP** or **SOCKS5**, enter one address such as `127.0.0.1:8118`, and click **Start proxy**. Enter that same type, IP, and port in the app that should use the proxy. ProxyHub never changes Windows' system-wide proxy settings automatically.
-5. Minimize the window to keep the proxy running. Click **Stop proxy** or exit the app to stop it.
+4. Keep **HTTP**, **SOCKS5**, or both ticked, review the prefilled address (this computer’s IPv4, e.g. `192.168.1.25:8118`), and click **Start listeners**. Enter that same type, IP, and port in the app that should use the proxy. ProxyHub never changes Windows' system-wide proxy settings automatically.
+5. Minimize the window to keep the proxy running. Click **Stop listeners** or exit the app to stop them.
 
 The same release page has the Linux x64 and macOS arm64 artifacts, license notices, and the SHA-256 manifest. Use only the artifact for your operating system.
 
@@ -54,7 +54,7 @@ The native desktop window does not need an application/dashboard port. On Python
 
 ### Optional LAN sharing
 
-The default address is `127.0.0.1:8118` for HTTP (or `127.0.0.1:1080` for SOCKS5), which allows connections from this computer only. To share it on a trusted LAN, enter the ProxyHub computer's private IPv4 address and chosen port, for example `172.16.2.136:34567`. That IP must already belong to this computer; do not use a router address or `0.0.0.0`.
+On first run ProxyHub detects this computer's private IPv4 address and prefills it in both listener fields, for example `172.16.2.136` with ports `8118` (HTTP) and `1080` (SOCKS5); that lets other devices on your LAN reach the proxy. To use this computer only, enter `127.0.0.1` instead. To share on a trusted LAN, keep the detected address (or another private IPv4 assigned to this computer) and a chosen port, for example `172.16.2.136:34567`. That IP must already belong to this computer; do not use a router address or `0.0.0.0`.
 
 LAN traffic is not encrypted. Turn on the optional username/password and use your operating-system firewall to allow only intended devices on a trusted private network. ProxyHub does not change firewall rules. Never expose a listener to a public or untrusted network. See the [LAN security notes](docs/USER-GUIDE.md#optional-lan-access).
 
@@ -64,15 +64,15 @@ If Windows SmartScreen warns about an unsigned/unfamiliar executable, that is a 
 
 ### فارسی
 
-۱. فایل `CyrusAsha_ProxyHub-Windows-x64.exe` را از [پیش‌انتشار `v0.1.0-alpha.4`](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.4) دریافت کنید. این نسخه **آلفا و پیش‌انتشار** است، نه نسخهٔ پایدار.
+۱. فایل `CyrusAsha_ProxyHub-Windows-x64.exe` را از [پیش‌انتشار `v0.1.0-alpha.5`](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.5) دریافت کنید. این نسخه **آلفا و پیش‌انتشار** است، نه نسخهٔ پایدار.
 
 ۲. فایل را با `SHA256SUMS.txt` همان صفحه بررسی کنید. در PowerShell دستور `Get-FileHash .\CyrusAsha_ProxyHub-Windows-x64.exe -Algorithm SHA256` را اجرا و هش را با سطر متناظر در مانیفست مقایسه کنید.
 
 ۳. روی فایل `.exe` دوبار کلیک کنید. پنجرهٔ بومی برنامه مستقیم باز می‌شود و در Taskbar دیده می‌شود؛ مرورگر و دسترسی مدیر لازم نیست.
 
-۴. **HTTP** یا **SOCKS5** را انتخاب کنید، یک نشانی مانند `127.0.0.1:8118` وارد و **Start proxy** را بزنید. برای استفاده، همان نوع پروکسی، IP و درگاه را در برنامهٔ موردنظرتان وارد کنید. ProxyHub تنظیم سراسری پروکسی ویندوز را خودکار تغییر نمی‌دهد.
+۴. **HTTP**، **SOCKS5** یا هر دو را هم‌زمان فعال کنید، نشانی هر شنونده (IPv4 خود رایانه در اولین اجرا به‌طور خودکار قرار می‌گیرد) را وارد و **شروع شنونده‌ها** را بزنید. برای استفاده، همان نوع پروکسی، IP و درگاه را در برنامهٔ موردنظرتان وارد کنید. ProxyHub تنظیم سراسری پروکسی ویندوز را خودکار تغییر نمی‌دهد.
 
-۵. برای ادامهٔ کار، پنجره را کوچک کنید؛ پروکسی فعال می‌ماند. با **Stop proxy** یا خروج از برنامه، شنونده متوقف می‌شود.
+۵. برای ادامهٔ کار، پنجره را کوچک کنید؛ پروکسی فعال می‌ماند. با **توقف شنونده‌ها** یا خروج از برنامه، شنونده‌ها متوقف می‌شوند.
 
 همان صفحه خروجی Linux x64 و macOS arm64، اطلاعیه‌های مجوز و مانیفست SHA-256 را هم دارد. فقط فایل متناسب با سیستم‌عامل خود را اجرا کنید.
 
@@ -80,7 +80,7 @@ If Windows SmartScreen warns about an unsigned/unfamiliar executable, that is a 
 
 ### اشتراک‌گذاری اختیاری در LAN
 
-نشانی پیش‌فرض برای HTTP برابر `127.0.0.1:8118` و برای SOCKS5 برابر `127.0.0.1:1080` است؛ این نشانی‌ها فقط از همین رایانه در دسترس‌اند. برای اتصال LAN، IP خصوصی همین رایانه و درگاه دلخواه را وارد کنید؛ برای نمونه `172.16.2.136:34567`. این IP باید از قبل روی رایانه تنظیم شده باشد؛ IP روتر یا `0.0.0.0` را وارد نکنید.
+در اولین اجرا، IPv4 خصوصی همین رایانه به‌طور خودکار شناسایی و در هر دو فیلد قرار می‌گیرد (برای نمونه `172.16.2.136` با درگاه `8118` برای HTTP و `1080` برای SOCKS5) تا دستگاه‌های دیگر در LAN بتوانند وصل شوند. برای دسترسی فقط از همین رایانه، `127.0.0.1` را وارد کنید. برای LAN، همان آدرس شناسایی‌شده (یا هر IPv4 خصوصی دیگرِ متعلق به این رایانه) و درگاه دلخواه را نگه دارید؛ برای نمونه `172.16.2.136:34567`. این IP باید از قبل روی رایانه تنظیم شده باشد؛ IP روتر یا `0.0.0.0` را وارد نکنید.
 
 ترافیک LAN رمزگذاری نمی‌شود. نام کاربری/گذرواژهٔ اختیاری را روشن کنید و با فایروال سیستم فقط به دستگاه‌های موردنظر در شبکهٔ مورداعتماد اجازه دهید. ProxyHub قواعد فایروال را تغییر نمی‌دهد. شنونده را در شبکهٔ عمومی یا نامطمئن در دسترس نگذارید. [نکات امنیتی LAN](docs/USER-GUIDE.md#optional-lan-access) را ببینید.
 
@@ -127,8 +127,8 @@ curl.exe --proxy socks5h://127.0.0.1:1080 https://example.com/
 | **HTTP forward proxy** with HTTP request forwarding and HTTPS `CONNECT` tunneling. | **پروکسی عبوری HTTP** برای درخواست‌های HTTP و تونل HTTPS با `CONNECT`. |
 | **SOCKS4, SOCKS4a, and SOCKS5 TCP CONNECT.** SOCKS5 username/password authentication is supported. | **اتصال TCP در SOCKS4، SOCKS4a و SOCKS5.** احراز هویت نام‌کاربری/گذرواژه در SOCKS5 پشتیبانی می‌شود. |
 | **Optional local HTTP Basic authentication** and SOCKS5 username/password authentication. | **احراز هویت اختیاری HTTP Basic محلی** و احراز هویت نام‌کاربری/گذرواژه در SOCKS5. |
-| **One active listener at a time**: select HTTP or SOCKS5 and set one bind address and port. The safe default is `127.0.0.1`; private LAN IPv4 is opt-in. | **در هر لحظه یک شنونده**: HTTP یا SOCKS5 را انتخاب و یک IP و درگاه تعیین کنید. پیش‌فرض امن `127.0.0.1` است؛ IPv4 خصوصی LAN اختیاری است. |
-| **A bilingual desktop window** with one endpoint field, optional credentials, Start/Stop controls, and an Activity & Logs tab showing active client IPs and recent events. | **پنجرهٔ دسکتاپ دوزبانه** با یک فیلد IP:port، اطلاعات ورود اختیاری، کنترل شروع/توقف و زبانهٔ رخدادها و گزارش‌ها برای IP کلاینت‌های متصل و رویدادهای اخیر. |
+| **Two listeners, side by side**: HTTP and SOCKS5 can run at the same time, each with its own bind address and port. First run suggests this computer’s detected IPv4; `127.0.0.1` is always accepted for this-computer-only use. | **دو شنونده در کنار هم**: HTTP و SOCKS5 می‌توانند هم‌زمان فعال باشند؛ هر کدام نشانی و درگاه خودشان را دارند. در اولین اجرا IPv4 همین رایانه پیشنهاد می‌شود؛ `127.0.0.1` هم برای استفادهٔ فقط این رایانه همیشه پذیرفته می‌شود. |
+| **A bilingual desktop window** with two listener rows, one shared optional credential section, Start/Stop controls, and an Activity & Logs tab showing active client IPs and recent events. The window caption and tabs carry the CyrusAsha icon. | **پنجرهٔ دسکتاپ دوزبانه** با دو ردیف شنونده، یک بخش ورود مشترک اختیاری، کنترل شروع/توقف و زبانهٔ رخدادها و گزارش‌ها برای IP کلاینت‌های متصل و رویدادهای اخیر. آیکن CyrusAsha در نوار عنوان و زبانه‌ها نمایش داده می‌شود. |
 | **No external web fonts, CDN scripts, telemetry, cloud service, or automatic system proxy changes.** | **بدون فونت وب، اسکریپت CDN، تله‌متری، سرویس ابری یا تغییر خودکار تنظیمات پروکسی سیستم.** |
 
 ---

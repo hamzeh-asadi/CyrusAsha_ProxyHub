@@ -66,11 +66,11 @@ node --check cyrusasha_proxyhub/web/app.js
 python -m cyrusasha_proxyhub
 ```
 
-**English.** The command opens the native one-window app when Tk is available; otherwise it uses the loopback browser fallback. Listeners start only after the user clicks **Start proxy**. The app uses the per-user config path unless `--config PATH` is supplied. `Ctrl+C` stops a source-launched process.
+**English.** The command opens the native one-window app when Tk is available; otherwise it uses the loopback browser fallback. Listeners start only after the user clicks **Start listeners**. The app uses the per-user config path unless `--config PATH` is supplied. `Ctrl+C` stops a source-launched process.
 
 <div dir="rtl">
 
-**فارسی.** اگر Tk در دسترس باشد، این دستور پنجرهٔ بومی و ساده را باز می‌کند؛ در غیر این صورت از رابط مرورگری Loopback استفاده می‌شود. شنونده‌ها فقط پس از زدن **Start proxy** روشن می‌شوند. برنامه از مسیر تنظیمات کاربر استفاده می‌کند، مگر این‌که `--config PATH` بدهید. `Ctrl+C` اجرای سورس را متوقف می‌کند.
+**فارسی.** اگر Tk در دسترس باشد، این دستور پنجرهٔ بومی و ساده را باز می‌کند؛ در غیر این صورت از رابط مرورگری Loopback استفاده می‌شود. شنونده‌ها فقط پس از زدن **شروع شنونده‌ها** روشن می‌شوند. برنامه از مسیر تنظیمات کاربر استفاده می‌کند، مگر این‌که `--config PATH` بدهید. `Ctrl+C` اجرای سورس را متوقف می‌کند.
 
 </div>
 
@@ -79,7 +79,7 @@ python -m cyrusasha_proxyhub
 ```text
 cyrusasha_proxyhub/   Python-standard-library proxy core and desktop UI
   app.py              Process lifecycle, desktop launch, and CLI
-  desktop.py          One-window Tk app with a single endpoint field
+  desktop.py          One-window Tk app with two listener rows (HTTP + SOCKS5, usable together)
   config.py           Validation, atomic persistence, DPAPI hooks
   events.py           Bounded event bus and JSONL/CSV exports
   manager.py          Configurable IPv4 proxy-listener lifecycle
@@ -104,7 +104,7 @@ scripts/smoke_windows.ps1  Verify bundled runtime, taskbar window, and listener
 
 ## 5. Local safety checklist / فهرست ایمنی محلی
 
-- Default proxy listeners to `127.0.0.1`; an explicit LAN bind must be a specific RFC1918 private IPv4 assigned to the computer. Keep the dashboard loopback-only and test wildcard/public/IPv6 rejection and bind errors. / شنونده‌های پروکسی را به‌طور پیش‌فرض روی `127.0.0.1` بگذارید؛ اتصال اختیاری LAN باید IPv4 خصوصی RFC1918 مشخص و تنظیم‌شده روی همین رایانه باشد. داشبورد را Loopback نگه دارید و رد Wildcard/IP عمومی/IPv6 و خطاهای Bind را بیازمایید.
+- First run prefills this computer’s detected private RFC1918 IPv4 in both listener fields (falling back to `127.0.0.1`); bind addresses remain limited to loopback or a specific RFC1918 private IPv4 assigned to the computer — wildcard, public, IPv6, and hostnames are rejected. Keep the dashboard loopback-only and test wildcard/public/IPv6 rejection and bind errors. / در اولین اجرا IPv4 خصوصی RFC1918 همین رایانه در هر دو فیلد شنونده قرار می‌گیرد (در غیر این صورت `127.0.0.1`)؛ اتصال اختیاری LAN باید IPv4 خصوصی RFC1918 مشخص و تنظیم‌شده روی همین رایانه باشد. داشبورد را Loopback نگه دارید و رد Wildcard/IP عمومی/IPv6 و خطاهای Bind را بیازمایید.
 - Do not add CORS headers. Require the fresh UI token for API mutation and SSE. / سربرگ CORS اضافه نکنید؛ برای تغییر API و SSE توکن تازهٔ رابط را بخواهید.
 - Never log proxy credentials, query strings, cookies, authorization headers, or bodies. / گذرواژه، Query، کوکی، سربرگ Authorization یا بدنه را گزارش نکنید.
 - Test secret redaction on disk and in API responses. / حذف راز را روی دیسک و در پاسخ API بیازمایید.
