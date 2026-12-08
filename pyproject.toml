@@ -1,0 +1,12 @@
+[project]
+name = "cyrusasha-proxyhub"
+version = "0.1.0"
+description = "Portable local HTTP and SOCKS proxy control center"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "CyrusAsha" }]
+dependencies = []
+
+[tool.unittest]
+start-directory = "tests"

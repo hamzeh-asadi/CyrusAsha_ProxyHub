@@ -1,0 +1,55 @@
+from __future__ import annotations
+
+import os
+import platform
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / "dist"
+BUILD = ROOT / "build" / "pyinstaller"
+
+
+def output_filename() -> str:
+    machine = platform.machine().lower()
+    if sys.platform == "win32":
+        return "CyrusAsha_ProxyHub-Windows-x64.exe" if machine in {"amd64", "x86_64"} else f"CyrusAsha_ProxyHub-Windows-{machine}.exe"
+    if sys.platform == "darwin":
+        suffix = "arm64" if machine in {"arm64", "aarch64"} else "x64"
+        return f"CyrusAsha_ProxyHub-macOS-{suffix}"
+    suffix = "arm64" if machine in {"arm64", "aarch64"} else "x64"
+    return f"CyrusAsha_ProxyHub-Linux-{suffix}"
+
+
+def main() -> int:
+    executable = "CyrusAsha_ProxyHub.exe" if sys.platform == "win32" else "CyrusAsha_ProxyHub"
+    command = [
+        sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile",
+        "--name", "CyrusAsha_ProxyHub",
+        "--distpath", str(DIST), "--workpath", str(BUILD), "--specpath", str(BUILD),
+        "--add-data", f"{ROOT / 'cyrusasha_proxyhub' / 'web'}{os.pathsep}cyrusasha_proxyhub/web",
+        "--add-data", f"{ROOT / 'assets' / 'CyrusAsha-Banner.png'}{os.pathsep}assets",
+        "--add-data", f"{ROOT / 'LICENSE'}{os.pathsep}licenses",
+        "--add-data", f"{ROOT / 'assets' / 'CYRUSASHA-ARTWORK-LICENSE.txt'}{os.pathsep}licenses",
+    ]
+    if sys.platform == "win32":
+        # A double-click launch should open the local dashboard without a console window.
+        command.append("--windowed")
+    command.append(str(ROOT / "launcher.py"))
+    print("Packaging CyrusAsha ProxyHub as a single-file executable…")
+    subprocess.run(command, cwd=ROOT, check=True)
+    source = DIST / executable
+    target = DIST / output_filename()
+    if not source.exists():
+        raise FileNotFoundError(f"PyInstaller did not produce {source}")
+    if source != target:
+        shutil.copy2(source, target)
+        source.unlink()
+    print(f"Built: {target.relative_to(ROOT)} ({target.stat().st_size:,} bytes)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

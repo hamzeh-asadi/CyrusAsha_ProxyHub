@@ -1,0 +1,23 @@
+# Build artifacts
+build/
+dist/
+.venv/
+__pycache__/
+.ruff_cache/
+*.py[cod]
+*.spec
+
+# Local configuration, logs, and credentials
+config.json
+CyrusAsha_ProxyHub.config.json
+*.log
+logs/
+
+# Editor / OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.tmp
+*.bak
