@@ -22,9 +22,27 @@ class ConfigTests(unittest.TestCase):
         config = self.store.get()
         self.assertTrue(config["proxies"]["http"]["enabled"])
         self.assertTrue(config["proxies"]["socks5"]["enabled"])
+        self.assertEqual(config["proxies"]["http"]["bindAddress"], "127.0.0.1")
+        self.assertEqual(config["proxies"]["socks5"]["bindAddress"], "127.0.0.1")
+        legacy = validate_config({"proxies":{"http":{"port":8118},"socks5":{"port":1080}}})
+        self.assertEqual(legacy["proxies"]["http"]["bindAddress"], "127.0.0.1")
+        self.assertEqual(legacy["proxies"]["socks5"]["bindAddress"], "127.0.0.1")
         self.assertEqual(config["proxies"]["http"]["port"], 8118)
         self.assertEqual(config["proxies"]["socks5"]["port"], 1080)
         self.assertEqual(config["ui"]["port"], 9090)
+
+    def test_bind_addresses_accept_literal_ipv4_and_normalize_whitespace(self):
+        cfg = validate_config({"proxies": {
+            "http": {"bindAddress": " 172.16.2.136 "},
+            "socks5": {"bindAddress": "192.168.1.20"},
+        }})
+        self.assertEqual(cfg["proxies"]["http"]["bindAddress"], "172.16.2.136")
+        self.assertEqual(cfg["proxies"]["socks5"]["bindAddress"], "192.168.1.20")
+
+    def test_bind_addresses_reject_hostnames_ipv6_and_wildcard(self):
+        for address in ("localhost", "::1", "0.0.0.0", "8.8.8.8", "224.0.0.1", "255.255.255.255", "999.0.0.1"):
+            with self.subTest(address=address), self.assertRaises(ConfigError):
+                validate_config({"proxies": {"http": {"bindAddress": address}}})
 
     def test_ports_below_1024_and_collisions_are_rejected(self):
         with self.assertRaises(ConfigError):

@@ -1,6 +1,6 @@
 # CyrusAsha_ProxyHub User Guide / راهنمای کاربر CyrusAsha_ProxyHub
 
-> **Version / نسخه:** 0.1.0 · **Windows-first / اولویت ویندوز** · **Local only / فقط محلی**
+> **Version / نسخه:** 0.1.0 · **Windows-first / اولویت ویندوز** · **Loopback by default / پیش‌فرض Loopback**
 
 ## 1. Before you start / پیش از شروع
 
@@ -12,39 +12,67 @@
 
 </div>
 
-**English.** ProxyHub uses a browser already available on the computer to display its local dashboard. The dashboard is not hosted on the Internet, and the app does not open a public listener. If a security prompt appears, verify the executable and release checksum before deciding what to do.
+**English.** ProxyHub uses a browser already available on the computer to display its local dashboard. The dashboard is never hosted on the Internet. Proxy listeners are loopback-only by default; LAN access requires an explicit private IPv4 bind for a specific listener. The app does not bind to all interfaces or change firewall rules. If a security prompt appears, verify the executable and release checksum before deciding what to do.
 
 <div dir="rtl">
 
-**فارسی.** ProxyHub برای نمایش داشبورد محلی از مرورگری استفاده می‌کند که از قبل روی رایانه هست. داشبورد روی اینترنت میزبانی نمی‌شود و برنامه شنوندهٔ عمومی باز نمی‌کند. اگر هشدار امنیتی دیدید، قبل از تصمیم‌گیری فایل اجرایی و چک‌سام انتشار را بررسی کنید.
+**فارسی.** ProxyHub برای نمایش داشبورد محلی از مرورگری استفاده می‌کند که از قبل روی رایانه هست. داشبورد هیچ‌وقت روی اینترنت میزبانی نمی‌شود. شنونده‌های پروکسی به‌طور پیش‌فرض فقط Loopback هستند؛ دسترسی LAN به انتخاب صریح IPv4 خصوصی برای شنونده‌ای مشخص نیاز دارد. برنامه به همهٔ رابط‌ها Bind نمی‌شود و قواعد فایروال را تغییر نمی‌دهد. اگر هشدار امنیتی دیدید، پیش از تصمیم‌گیری فایل اجرایی و چک‌سام انتشار را بررسی کنید.
 
 </div>
 
 ## 2. First launch / اجرای نخست
 
-**English.** Double-click `CyrusAsha_ProxyHub-Windows-x64.exe`. It starts two loopback listeners and opens `http://127.0.0.1:9090/` in the default browser. If dashboard port 9090 is already occupied, ProxyHub tries the next available local port and records that choice in its configuration. If a proxy port is occupied, that individual listener reports an error in the dashboard; change its port under **Proxy listeners** and save.
+**English.** Double-click `CyrusAsha_ProxyHub-Windows-x64.exe`. It starts two proxy listeners with loopback-only defaults and opens `http://127.0.0.1:9090/` in the default browser. The dashboard always remains on loopback, even when a proxy listener is configured for LAN access. If dashboard port 9090 is already occupied, ProxyHub tries the next available local port and records that choice in its configuration. If a proxy cannot bind to its configured IP/port, that listener reports the operating-system error in the dashboard; verify the IP belongs to this computer and that the port is free.
 
 <div dir="rtl">
 
-**فارسی.** روی `CyrusAsha_ProxyHub-Windows-x64.exe` دوبار کلیک کنید. دو شنوندهٔ Loopback را فعال می‌کند و `http://127.0.0.1:9090/` را در مرورگر پیش‌فرض باز می‌کند. اگر درگاه داشبورد ۹۰۹۰ اشغال باشد، ProxyHub درگاه محلی آزاد بعدی را امتحان و انتخاب را در تنظیمات ثبت می‌کند. اگر درگاه پروکسی اشغال باشد، همان شنونده در داشبورد خطا می‌دهد؛ در بخش **Proxy listeners** درگاهش را تغییر دهید و ذخیره کنید.
+**فارسی.** روی `CyrusAsha_ProxyHub-Windows-x64.exe` دوبار کلیک کنید. دو شنوندهٔ پروکسی با پیش‌فرض Loopback شروع می‌شوند و `http://127.0.0.1:9090/` در مرورگر پیش‌فرض باز می‌شود. داشبورد حتی وقتی شنوندهٔ پروکسی برای LAN تنظیم شده باشد، همیشه فقط روی Loopback می‌ماند. اگر درگاه داشبورد ۹۰۹۰ اشغال باشد، ProxyHub درگاه محلی آزاد بعدی را امتحان و انتخاب را در تنظیمات ثبت می‌کند. اگر شنونده نتواند به IP/درگاه تنظیم‌شده متصل شود، خطای سیستم‌عامل در داشبورد نمایش داده می‌شود؛ مطمئن شوید IP روی همین رایانه تنظیم است و درگاه آزاد است.
 
 </div>
 
-**English.** Default endpoints are `HTTP 127.0.0.1:8118` and `SOCKS 127.0.0.1:1080`. Both are limited to this computer. No Windows proxy setting is changed automatically, so unrelated applications keep their existing network behavior.
+**English.** Default endpoints are `HTTP 127.0.0.1:8118` and `SOCKS 127.0.0.1:1080`. They are reachable only from this computer unless you explicitly set a private bind IP under **Proxy listeners**. No Windows proxy setting is changed automatically, so unrelated applications keep their existing network behavior.
 
 <div dir="rtl">
 
-**فارسی.** نقاط اتصال پیش‌فرض `HTTP 127.0.0.1:8118` و `SOCKS 127.0.0.1:1080` هستند و فقط روی همین رایانه دسترس‌پذیرند. تنظیم پروکسی ویندوز خودکار تغییر نمی‌کند؛ بنابراین برنامه‌های دیگر رفتار شبکهٔ قبلی خود را حفظ می‌کنند.
+**فارسی.** نقاط اتصال پیش‌فرض `HTTP 127.0.0.1:8118` و `SOCKS 127.0.0.1:1080` هستند و فقط روی همین رایانه دسترس‌پذیرند، مگر آن‌که در **Proxy listeners** یک IP خصوصی برای شنونده انتخاب کنید. تنظیم پروکسی ویندوز خودکار تغییر نمی‌کند؛ بنابراین برنامه‌های دیگر رفتار شبکهٔ قبلی خود را حفظ می‌کنند.
+
+</div>
+
+<a id="optional-lan-access"></a>
+
+### Optional LAN access / دسترسی LAN (اختیاری)
+
+**English.** To let another device use one of the proxies:
+
+1. Find the **private IPv4 address assigned to the computer running ProxyHub** in Windows network settings. It must be one of that computer's own addresses, in the private `10.0.0.0/8`, `172.16.0.0/12`, or `192.168.0.0/16` ranges. A value such as `192.168.1.1` is valid only if it belongs to this computer; it is often the router's address.
+2. In **Proxy listeners**, enter that IP in the listener's **Listen IP address** field, set a port, and save. For example, if the ProxyHub computer owns `172.16.2.136`, an HTTP listener can use IP `172.16.2.136` and port `34567`. Use `127.0.0.1` to restore local-only access. `0.0.0.0`, hostnames, public IPs, and IPv6 addresses are not accepted.
+3. On the **other device**, configure its HTTP or SOCKS proxy host as the ProxyHub computer's address and use the port shown in the dashboard. In the example, enter host `172.16.2.136` and port `34567`. Do not enter `127.0.0.1` on the other device; there it refers to that other device itself.
+
+HTTP and SOCKS listeners can use different addresses and ports. If the chosen IP is not assigned to the ProxyHub computer, the operating system rejects the bind; the listener stays stopped and its error appears in the dashboard. The dashboard itself always binds to `127.0.0.1` and cannot be opened from LAN devices. Changing a listener address affects inbound clients only; it does not select an outbound adapter or change VPN routing.
+
+**Security.** Use LAN mode only on a trusted private network. Enable HTTP client authentication and SOCKS5 authentication, then configure the operating-system firewall to allow only the required listener ports and intended devices on a private network profile. ProxyHub never creates firewall rules; changing them may require administrator approval. Authentication helps prevent casual use but **does not encrypt** the client-to-proxy connection or its credentials. Do not expose a listener to guest/public Wi-Fi, the public Internet, or an untrusted network, and do not set up router port forwarding for it.
+
+<div dir="rtl">
+
+**فارسی.** برای استفادهٔ دستگاهی دیگر از یکی از پروکسی‌ها:
+
+۱. **نشانی IPv4 خصوصیِ تنظیم‌شده روی رایانه‌ای که ProxyHub را اجرا می‌کند** پیدا کنید. این نشانی باید یکی از IPهای خود همان رایانه و در یکی از محدوده‌های خصوصی `10.0.0.0/8`، `172.16.0.0/12` یا `192.168.0.0/16` باشد. نشانی‌ای مثل `192.168.1.1` فقط وقتی معتبر است که متعلق به همین رایانه باشد؛ این نشانی اغلب IP روتر است.
+۲. در **Proxy listeners**، آن IP را در فیلد **Listen IP address** شنونده وارد کنید، درگاه را تعیین و ذخیره کنید. برای نمونه، اگر IP رایانهٔ ProxyHub برابر `172.16.2.136` است، شنوندهٔ HTTP می‌تواند از IP `172.16.2.136` و درگاه `34567` استفاده کند. برای بازگشت به دسترسی فقط محلی، `127.0.0.1` را وارد کنید. `0.0.0.0`، نام میزبان، IP عمومی و IPv6 پذیرفته نمی‌شوند.
+۳. در **دستگاه دیگر**، میزبان پروکسی HTTP یا SOCKS را برابر IP رایانهٔ ProxyHub و درگاه را برابر مقداری بگذارید که داشبورد نشان می‌دهد. در نمونه، میزبان `172.16.2.136` و درگاه `34567` است. در دستگاه دیگر `127.0.0.1` را وارد نکنید؛ آن نشانی به خود همان دستگاه اشاره می‌کند.
+
+شنونده‌های HTTP و SOCKS می‌توانند IP و درگاه جداگانه داشته باشند. اگر IP انتخاب‌شده روی رایانهٔ ProxyHub تنظیم نشده باشد، سیستم‌عامل اتصال را رد می‌کند؛ شنونده متوقف می‌ماند و خطا در داشبورد نمایش داده می‌شود. خود داشبورد همیشه روی `127.0.0.1` است و از دستگاه LAN باز نمی‌شود. تغییر نشانی شنونده فقط روی کلاینت‌های ورودی اثر دارد و رابط خروجی یا مسیر VPN را انتخاب نمی‌کند.
+
+**امنیت.** حالت LAN را فقط در شبکهٔ خصوصی و مورداعتماد به‌کار ببرید. احراز هویت کلاینت HTTP و SOCKS5 را فعال و سپس فایروال سیستم‌عامل را طوری تنظیم کنید که فقط درگاه‌های لازم و دستگاه‌های موردنظر در نمایهٔ شبکهٔ خصوصی مجاز باشند. ProxyHub قاعدهٔ فایروال ایجاد نمی‌کند؛ تغییر آن ممکن است تأیید مدیر سیستم بخواهد. احراز هویت استفادهٔ اتفاقی را کم می‌کند، اما اتصال کلاینت تا پروکسی و اطلاعات ورود را **رمزگذاری نمی‌کند**. شنونده را در Wi‑Fi مهمان/عمومی، اینترنت عمومی یا شبکهٔ نامطمئن در دسترس نگذارید و برای آن Port Forwarding روتر نسازید.
 
 </div>
 
 ## 3. Use the HTTP proxy / استفاده از پروکسی HTTP
 
-**English.** In the client app's proxy settings, choose an HTTP proxy and enter host `127.0.0.1`, port `8118`. HTTP requests are forwarded, and HTTPS uses the standard `CONNECT` tunnel. The tunnel passes encrypted bytes through; it does not decrypt TLS or inspect page contents.
+**English.** In the client app's proxy settings, choose an HTTP proxy and enter host `127.0.0.1`, port `8118` when the client runs on the same computer. A client on another device must use the ProxyHub computer's configured LAN address and port instead. HTTP requests are forwarded, and HTTPS uses the standard `CONNECT` tunnel. The tunnel passes encrypted bytes through; it does not decrypt TLS or inspect page contents.
 
 <div dir="rtl">
 
-**فارسی.** در تنظیم پروکسی برنامهٔ کلاینت، HTTP proxy را انتخاب و میزبان `127.0.0.1` و درگاه `8118` را وارد کنید. درخواست‌های HTTP عبور داده می‌شوند و HTTPS از تونل استاندارد `CONNECT` استفاده می‌کند. تونل فقط بایت‌های رمزگذاری‌شده را عبور می‌دهد و TLS یا محتوای صفحه را رمزگشایی/بازرسی نمی‌کند.
+**فارسی.** در تنظیم پروکسی برنامهٔ کلاینت، HTTP proxy را انتخاب کنید؛ اگر کلاینت روی همین رایانه است، میزبان `127.0.0.1` و درگاه `8118` را وارد کنید. کلاینتی که روی دستگاه دیگری است باید از IP شبکه و درگاهی استفاده کند که برای رایانهٔ ProxyHub تنظیم شده است. درخواست‌های HTTP عبور داده می‌شوند و HTTPS از تونل استاندارد `CONNECT` استفاده می‌کند. تونل فقط بایت‌های رمزگذاری‌شده را عبور می‌دهد و TLS یا محتوای صفحه را رمزگشایی/بازرسی نمی‌کند.
 
 </div>
 
@@ -58,11 +86,11 @@
 
 ## 4. Use SOCKS / استفاده از SOCKS
 
-**English.** In a browser or application that supports SOCKS, enter host `127.0.0.1` and port `1080`. The listener accepts SOCKS4, SOCKS4a, and SOCKS5 **TCP CONNECT**. SOCKS5 is recommended for new clients; SOCKS4 does not have the same username/password mechanism.
+**English.** In a browser or application on the ProxyHub computer that supports SOCKS, enter host `127.0.0.1` and port `1080`. A LAN client uses the ProxyHub computer's configured private IP and SOCKS port. The listener accepts SOCKS4, SOCKS4a, and SOCKS5 **TCP CONNECT**. SOCKS5 is recommended for new clients; SOCKS4 does not have the same username/password mechanism.
 
 <div dir="rtl">
 
-**فارسی.** در مرورگر یا برنامه‌ای که SOCKS را پشتیبانی می‌کند، میزبان `127.0.0.1` و درگاه `1080` را وارد کنید. شنونده SOCKS4، SOCKS4a و **TCP CONNECT** در SOCKS5 را می‌پذیرد. برای کلاینت‌های جدید SOCKS5 پیشنهاد می‌شود؛ SOCKS4 سازوکار نام‌کاربری/گذرواژهٔ مشابهی ندارد.
+**فارسی.** در مرورگر یا برنامه‌ای روی رایانهٔ ProxyHub که SOCKS را پشتیبانی می‌کند، میزبان `127.0.0.1` و درگاه `1080` را وارد کنید. کلاینت LAN از IP خصوصی تنظیم‌شده برای رایانهٔ ProxyHub و درگاه SOCKS استفاده می‌کند. شنونده SOCKS4، SOCKS4a و **TCP CONNECT** در SOCKS5 را می‌پذیرد. برای کلاینت‌های جدید SOCKS5 پیشنهاد می‌شود؛ SOCKS4 سازوکار نام‌کاربری/گذرواژهٔ مشابهی ندارد.
 
 </div>
 
@@ -159,7 +187,8 @@
 | Symptom / نشانه | English | فارسی |
 |---|---|---|
 | Dashboard does not open / داشبورد باز نمی‌شود | Try `http://127.0.0.1:9090/`; check `%LOCALAPPDATA%\CyrusAsha\ProxyHub\logs\startup.log`. If 9090 is busy, the app may select a nearby port. | `http://127.0.0.1:9090/` را امتحان کنید و `%LOCALAPPDATA%\CyrusAsha\ProxyHub\logs\startup.log` را ببینید. اگر ۹۰۹۰ اشغال باشد برنامه ممکن است درگاه محلی نزدیک دیگری انتخاب کند. |
-| Listener is offline / شنونده آفلاین است | Check its error tooltip, change the port to a free value above 1023, and save. | راهنمای خطای شنونده را ببینید، درگاه آزاد بالاتر از ۱۰۲۳ انتخاب و ذخیره کنید. |
+| Listener is offline / شنونده آفلاین است | Check the error tooltip. Confirm the bind IP is assigned to this computer and choose a free port above 1023. Save to retry. | راهنمای خطا را ببینید. مطمئن شوید IP شنونده روی همین رایانه تنظیم است و درگاهی آزاد بالاتر از ۱۰۲۳ انتخاب کنید؛ سپس دوباره ذخیره کنید. |
+| Another LAN device cannot connect / دستگاه LAN متصل نمی‌شود | Use the ProxyHub computer's private IP and configured port (not `127.0.0.1` on the client); verify both devices can reach the same private network, the listener is running, and the OS firewall allows only the intended clients on the private profile. | از IP خصوصی رایانهٔ ProxyHub و درگاه تنظیم‌شده استفاده کنید (نه `127.0.0.1` روی کلاینت)؛ دسترسی هر دو دستگاه به همان شبکهٔ خصوصی، فعال‌بودن شنونده و مجازبودن کلاینت موردنظر در فایروال/نمایهٔ خصوصی را بررسی کنید. |
 | Cannot reach a website / سایت در دسترس نیست | Verify the client proxy host/port, DNS, VPN route/policy, destination availability, and optional upstream credentials. | میزبان/درگاه کلاینت، DNS، مسیر/سیاست VPN، دسترسی مقصد و اطلاعات بالادست اختیاری را بررسی کنید. |
 | SOCKS client refuses to connect / کلاینت SOCKS اتصال را رد می‌کند | Select SOCKS5 (or SOCKS4/4a) on port 1080. UDP and BIND are not supported. If authentication is enabled, supply the SOCKS5 credentials. | SOCKS5 (یا SOCKS4/4a) را روی درگاه ۱۰۸۰ انتخاب کنید. UDP و BIND پشتیبانی نمی‌شوند. اگر احراز هویت روشن است اطلاعات SOCKS5 را وارد کنید. |
 | SmartScreen warning / هشدار SmartScreen | Verify the source and checksum. Do not disable Windows security globally just to run an unfamiliar binary. | منبع و چک‌سام را بررسی کنید. فقط برای اجرای فایل ناشناس، امنیت ویندوز را به‌طور سراسری خاموش نکنید. |

@@ -22,7 +22,7 @@
 
 ## Controls / کنترل‌ها
 
-- **Loopback binding:** HTTP, SOCKS, and UI listen on `127.0.0.1`, not `0.0.0.0`. / **اتصال Loopback:** HTTP، SOCKS و رابط روی `127.0.0.1` هستند، نه `0.0.0.0`.
+- **Safe listener binding:** HTTP and SOCKS default to `127.0.0.1`; an explicit per-listener RFC1918 IPv4 address is allowed for LAN use. `0.0.0.0`, public IPs, multicast/broadcast, and IPv6 are rejected. The dashboard always binds to `127.0.0.1`. / **اتصال امن شنونده:** HTTP و SOCKS به‌طور پیش‌فرض روی `127.0.0.1` هستند؛ برای LAN می‌توان IPv4 خصوصی RFC1918 مشخصی را جداگانه برای هر شنونده انتخاب کرد. `0.0.0.0`، IP عمومی، multicast/broadcast و IPv6 رد می‌شوند. داشبورد همیشه به `127.0.0.1` متصل است.
 - **Local UI access:** a per-run token, host/origin checks, no permissive CORS, and no API credentials in browser storage. / **دسترسی رابط محلی:** توکن برای هر اجرا، بررسی Host/Origin، نبود CORS باز و نبود اطلاعات ورود API در حافظهٔ مرورگر.
 - **Secret handling:** API responses redact passwords. Windows persistence uses DPAPI for the current user; other builds keep passwords in memory only. / **مدیریت راز:** پاسخ API گذرواژه‌ها را حذف می‌کند. ذخیرهٔ ویندوز از DPAPI کاربر فعلی استفاده می‌کند؛ نسخه‌های دیگر گذرواژه را فقط در حافظه نگه می‌دارند.
 - **Log minimization:** no URL path/query, payload, cookie, or authorization values. / **کمینه‌سازی گزارش:** مسیر/Query URL، payload، کوکی یا مقدار Authorization ذخیره نمی‌شود.
@@ -31,18 +31,18 @@
 
 ## Known limitations / محدودیت‌های شناخته‌شده
 
-**English.** A local proxy is a powerful network capability: any process running as the same Windows user can usually connect to a loopback port. Optional client authentication can reduce accidental use by ordinary proxy clients, but it is not a security boundary against a hostile process under the same account. Plain HTTP proxy traffic remains visible on the local network path unless protected by TLS to the destination or an encrypted upstream. DNS behavior follows the selected direct/upstream route.
+**English.** A proxy is a powerful network capability. With the default loopback bind, processes on the same computer can usually connect; with an explicit private-LAN bind, other reachable devices can connect subject to routing and firewall policy. Client authentication can reduce casual/unauthorized use, but is not a security boundary against a hostile process under the same account, and HTTP Basic/SOCKS5 credentials plus client-to-proxy traffic are not encrypted on the LAN. Use only trusted networks, enable authentication, and restrict inbound access in the OS firewall. DNS behavior follows the selected direct/upstream route.
 
 <div dir="rtl">
 
-**فارسی.** پروکسی محلی توان شبکه‌ای قدرتمندی است: معمولاً هر فرایندی زیر همان حساب ویندوز می‌تواند به درگاه Loopback وصل شود. احراز هویت اختیاری استفادهٔ ناخواسته توسط کلاینت‌های عادی را کم می‌کند، اما مرز امنیتی در برابر فرایند مخرب تحت همان حساب نیست. ترافیک HTTP ساده در مسیر شبکه قابل مشاهده است، مگر آن‌که مقصد TLS یا بالادست رمزگذاری‌شده باشد. رفتار DNS تابع مسیر مستقیم/بالادست انتخاب‌شده است.
+**فارسی.** پروکسی توان شبکه‌ای قدرتمندی است. با پیش‌فرض Loopback، معمولاً فرایندهای همین رایانه می‌توانند وصل شوند؛ با IP خصوصی LAN که کاربر انتخاب کرده باشد، دستگاه‌های دیگر نیز در صورت دسترسی مسیریابی و عبور از فایروال متصل می‌شوند. احراز هویت استفادهٔ اتفاقی/غیرمجاز را کم می‌کند، اما در برابر فرایند مخرب زیر همان حساب مرز امنیتی نیست؛ اطلاعات ورود HTTP Basic/SOCKS5 و ترافیک کلاینت تا پروکسی در LAN رمزگذاری نمی‌شوند. فقط در شبکهٔ مورداعتماد استفاده کنید، احراز هویت را فعال کنید و دسترسی ورودی را در فایروال سیستم‌عامل محدود کنید. رفتار DNS تابع مسیر مستقیم/بالادست انتخاب‌شده است.
 
 </div>
 
-**English.** This alpha does not provide SOCKS UDP/BIND, a full Privoxy rules engine, full 3proxy feature parity, TLS inspection, DoH, a Windows service, or public/LAN mode. A signed Windows executable, code-signing verification, and clean Windows 10/11 release audit are not yet claimed.
+**English.** This alpha does not provide SOCKS UDP/BIND, a full Privoxy rules engine, full 3proxy feature parity, TLS inspection, DoH, a Windows service, wildcard/public-IP listeners, IPv6 listeners, or a public-Internet access mode. Trusted-LAN access is available only by explicitly selecting a specific RFC1918 IPv4 address; authentication is off by default and the user must configure firewall restrictions. A signed Windows executable, code-signing verification, and clean Windows 10/11 release audit are not yet claimed.
 
 <div dir="rtl">
 
-**فارسی.** این نسخهٔ اولیه SOCKS UDP/BIND، موتور کامل قواعد Privoxy، برابری کامل قابلیت‌های 3proxy، بازرسی TLS، DoH، سرویس ویندوز یا حالت عمومی/LAN ندارد. فایل اجرایی امضاشدهٔ ویندوز، بررسی امضای کد و ممیزی انتشار روی Windows 10/11 تمیز نیز هنوز ادعا نمی‌شوند.
+**فارسی.** این نسخهٔ اولیه SOCKS UDP/BIND، موتور کامل قواعد Privoxy، برابری کامل قابلیت‌های 3proxy، بازرسی TLS، DoH، سرویس ویندوز، شنوندهٔ Wildcard/IP عمومی، شنوندهٔ IPv6 یا دسترسی عمومی از اینترنت را ندارد. دسترسی LAN مورداعتماد فقط با انتخاب صریح IPv4 خصوصی RFC1918 مشخص ممکن است؛ احراز هویت به‌طور پیش‌فرض خاموش است و کاربر باید محدودیت فایروال را تنظیم کند. فایل اجرایی امضاشدهٔ ویندوز، بررسی امضای کد و ممیزی انتشار روی Windows 10/11 تمیز نیز هنوز ادعا نمی‌شوند.
 
 </div>

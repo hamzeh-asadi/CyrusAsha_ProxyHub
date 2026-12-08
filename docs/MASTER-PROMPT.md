@@ -33,7 +33,7 @@ The product must not require administrator privileges for normal operation, chan
 
 - Provide an HTTP forward proxy and an HTTPS `CONNECT` tunnel, plus SOCKS5 TCP `CONNECT`. Add SOCKS4/4a only when its behavior is tested and documented. Do not claim SOCKS UDP `ASSOCIATE`, SOCKS `BIND`, FTP proxying, port mapping, or other 3proxy services unless implemented and tested.
 - HTTPS `CONNECT` is a byte tunnel. Do not call it HTTPS inspection, TLS decryption, content filtering, or MITM. Do not generate/install certificates or intercept TLS by default.
-- Bind proxy listeners and the dashboard to `127.0.0.1` by default. Reject non-loopback access unless an explicit, conspicuous, security-reviewed LAN mode is added later.
+- Bind proxy listeners and the dashboard to `127.0.0.1` by default. Allow an explicit per-listener LAN bind only to a specific RFC1918 private IPv4 address assigned to the host computer; reject `0.0.0.0`, public IPs, multicast/broadcast, and IPv6. Keep the dashboard loopback-only in every mode. Make LAN mode conspicuous, require clear authentication/firewall guidance, and explain that client-to-proxy traffic is not encrypted.
 - Use the operating system's ordinary socket routing for direct outbound traffic. Windows already chooses the active route, interface, DNS resolver, and connected VPN path. Do not claim that the application creates a VPN, bypasses policy, forces a specific adapter, or guarantees censorship circumvention.
 - Optionally support a user-configured HTTP or SOCKS5 upstream. Keep credentials out of logs and protect persisted Windows secrets with DPAPI or an equally suitable OS store. Never persist passwords in plaintext.
 - Any domain bypass/block rules must have documented matching semantics and tests. A simple hostname list is not equivalent to Privoxy actions, regex filtering, or an ad-block engine.
@@ -55,7 +55,7 @@ If upstream engines are not actually packaged, say clearly that the implementati
 
 - Provide a local, responsive dashboard with English and Persian translations and correct RTL layout. Every user-facing setting, validation error, empty state, and security warning must have both translations.
 - Views: dashboard/status, HTTP/SOCKS listeners, upstream, hostname rules, live logs, settings, and about.
-- Allow port, enable/disable, and supported authentication/upstream settings to be changed in the UI; validate before applying; apply changes safely and report restarts/errors.
+- Allow each listener's bind address and port, enable/disable state, and supported authentication/upstream settings to be changed in the UI; validate before applying; apply changes safely and report effective endpoints, restarts, and bind errors.
 - Show the effective local endpoints and route mode. Never change client or Windows system proxy settings without an explicit, separate user action and an undo path.
 - Do not show secrets after saving. Provide an explicit way to replace or clear them.
 
@@ -68,7 +68,7 @@ If upstream engines are not actually packaged, say clearly that the implementati
 
 ## 8. Security requirements
 
-- Loopback-only binding; same-origin UI APIs; no permissive CORS; a per-run UI session token; input validation; safe static-file serving; bounded request headers and log memory.
+- Loopback binding by default; optional per-listener RFC1918 LAN binding only to a specific local IPv4; reject wildcard/public/IPv6 addresses; keep the dashboard loopback-only. Preserve same-origin UI APIs, no permissive CORS, a per-run UI session token, input validation, safe static-file serving, and bounded request headers/log memory.
 - Use unprivileged ports by default. Do not run as administrator, install a service, change firewall policy, or add a system certificate.
 - Protect configuration writes with atomic replacement and safe file permissions. On Windows, encrypt persisted credentials using DPAPI for the current user.
 - Include a threat model and reproducible security checklist. Treat upstream input, client input, and log text as untrusted; render UI values as text rather than executable HTML.
@@ -77,15 +77,15 @@ If upstream engines are not actually packaged, say clearly that the implementati
 
 Before a release, require:
 
-- Unit and loopback integration tests for HTTP forwarding, HTTPS CONNECT, SOCKS handshakes, auth success/failure, filtering, upstream success/failure, config validation, secret redaction, and shutdown.
+- Unit and integration tests for HTTP forwarding, HTTPS CONNECT, SOCKS handshakes, auth success/failure, filtering, upstream success/failure, bind-address validation, default loopback and explicit LAN listener binding, bind errors, secret redaction, and shutdown.
 - A clean Windows 10/11 test that launches the release `.exe` without Python/Node/Rust/Docker installed and without administrator rights.
-- Tests confirming no listener accepts a non-loopback connection, system proxy settings remain unchanged, config/log files remain under the user's profile, and no secret appears in exported logs.
+- Tests confirming proxy listeners default to loopback, an explicitly selected private IPv4 binds only that interface address, wildcard/public/IPv6 binds are rejected, the dashboard remains loopback-only, system proxy settings remain unchanged, config/log files stay under the user's profile, and no secret appears in exported logs.
 - `curl.exe` verification for HTTP and SOCKS5 from the packaged build, plus a direct-route test on Wi-Fi and a test with a Windows-routed VPN when one is available.
 - CI build artifacts, checksums, versioned release notes, and a documented upgrade/rollback path. Do not claim cross-platform support until the same acceptance tests pass on each OS.
 
 ## 10. Scope and reporting
 
-Deliver incrementally. For each release, list implemented features, unsupported features, tested OS/builds, artifact names, and known limitations. Privoxy regex/action files, full 3proxy protocol/service parity, SOCKS UDP/BIND, TLS interception, DNS-over-HTTPS, split tunneling beyond tested domain rules, system-wide proxy automation, tray/startup integration, and remote access are out of scope until separately designed, implemented, and tested.
+Deliver incrementally. For each release, list implemented features, unsupported features, tested OS/builds, artifact names, and known limitations. Privoxy regex/action files, full 3proxy protocol/service parity, SOCKS UDP/BIND, TLS interception, DNS-over-HTTPS, split tunneling beyond tested domain rules, system-wide proxy automation, tray/startup integration, and public-Internet exposure are out of scope until separately designed, implemented, and tested. Trusted-LAN access may be supported only as an explicit, authenticated, firewall-restricted bind to a specific private IPv4 address; never expose the dashboard or a wildcard listener.
 ```
 
 ## Why the original draft needed corrections / چرا پیش‌نویس اولیه اصلاح شد؟
@@ -108,10 +108,10 @@ Deliver incrementally. For each release, list implemented features, unsupported 
 
 ## 11. Current implementation status / وضعیت پیاده‌سازی فعلی
 
-**English.** The repository currently contains the local Python-standard-library proxy implementation, a no-CDN bilingual dashboard, per-user config, Windows DPAPI secret protection, tests, and release build workflows. The exact delivered and excluded features are tracked in the README and User Guide. Full Privoxy/3proxy binaries are not currently shipped.
+**English.** The repository currently contains the Python-standard-library proxy implementation, a no-CDN bilingual dashboard, per-user config, Windows DPAPI secret protection, tests, and release build workflows. Proxy listeners default to loopback and can be explicitly bound per listener to a specific private RFC1918 IPv4 for trusted LAN clients; the dashboard remains loopback-only. LAN clients require deliberate authentication and firewall configuration, and the client-to-proxy hop is not encrypted. The exact delivered and excluded features are tracked in the README and User Guide. Full Privoxy/3proxy binaries are not currently shipped.
 
 <div dir="rtl">
 
-**فارسی.** مخزن در حال حاضر پیاده‌سازی پروکسی محلی بر پایهٔ کتابخانهٔ استاندارد Python، داشبورد دوزبانهٔ بدون CDN، تنظیمات کاربر، محافظت DPAPI برای گذرواژهٔ ویندوز، آزمون‌ها و گردش‌کار ساخت انتشار را دارد. قابلیت‌های تحویل‌شده و کنارگذاشته‌شده دقیقاً در README و راهنمای کاربر ثبت شده‌اند. باینری کامل Privoxy/3proxy در حال حاضر همراه پروژه نیست.
+**فارسی.** مخزن پیاده‌سازی پروکسی بر پایهٔ کتابخانهٔ استاندارد Python، داشبورد دوزبانهٔ بدون CDN، تنظیمات کاربر، محافظت DPAPI از گذرواژهٔ ویندوز، آزمون‌ها و گردش‌کار ساخت انتشار را دارد. شنونده‌های پروکسی به‌طور پیش‌فرض Loopback هستند و برای کلاینت LAN می‌توان هر شنونده را آگاهانه به IPv4 خصوصی RFC1918 مشخصی متصل کرد؛ داشبورد همچنان فقط Loopback است. استفادهٔ LAN به تنظیم احراز هویت و فایروال نیاز دارد و مسیر کلاینت تا پروکسی رمزگذاری نمی‌شود. قابلیت‌های تحویل‌شده و کنارگذاشته‌شده در README و راهنمای کاربر ثبت شده‌اند. باینری کامل Privoxy/3proxy همراه پروژه نیست.
 
 </div>

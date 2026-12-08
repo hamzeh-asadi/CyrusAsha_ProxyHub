@@ -71,6 +71,18 @@ class UIServerTests(unittest.TestCase):
         self.assertEqual(result["config"]["ui"]["language"], "fa")
         self.assertFalse(result["proxies"]["http"]["running"])
 
+    def test_config_api_round_trips_a_proxy_bind_address(self):
+        result = json.loads(self.request(
+            "/api/config",
+            method="POST",
+            body={"proxies":{"http":{"enabled":False,"bindAddress":"127.0.0.2","port":34567}}},
+        ).read())
+        self.assertEqual(result["config"]["proxies"]["http"]["bindAddress"], "127.0.0.2")
+        self.assertEqual(result["proxies"]["http"]["bindAddress"], "127.0.0.2")
+        self.assertEqual(result["proxies"]["http"]["endpoint"], "127.0.0.2:34567")
+        self.assertFalse(result["proxies"]["http"]["running"])
+        self.assertEqual(self.ui.server.server_address[0], "127.0.0.1")
+
     def test_browser_origin_from_a_different_site_is_rejected(self):
         req = Request(self.ui.url + "api/state", headers={"X-CyrusAsha-Token":self.ui.token,"Origin":"https://attacker.example"})
         with self.assertRaises(HTTPError) as error:

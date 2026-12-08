@@ -17,17 +17,23 @@ class ConfigError(ValueError):
     pass
 
 
+_PRIVATE_BIND_NETWORKS = tuple(
+    ipaddress.ip_network(cidr)
+    for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+)
+
+
 DEFAULT_CONFIG: dict[str, Any] = {
     "schemaVersion": 1,
     "ui": {"port": 9090, "language": "en", "theme": "dark", "openBrowser": True},
     "proxies": {
         "http": {
-            "enabled": True, "port": 8118, "authEnabled": False,
-            "username": "", "password": "",
+            "enabled": True, "bindAddress": "127.0.0.1", "port": 8118,
+            "authEnabled": False, "username": "", "password": "",
         },
         "socks5": {
-            "enabled": True, "port": 1080, "authEnabled": False,
-            "username": "", "password": "",
+            "enabled": True, "bindAddress": "127.0.0.1", "port": 1080,
+            "authEnabled": False, "username": "", "password": "",
         },
     },
     "upstream": {
@@ -71,6 +77,21 @@ def _port(value: Any, label: str) -> int:
     if not 1024 <= result <= 65535:
         raise ConfigError(f"{label} must be between 1024 and 65535 (no administrator rights required).")
     return result
+
+
+def _bind_address(value: Any, label: str) -> str:
+    raw = str(value or "").strip()
+    try:
+        address = ipaddress.ip_address(raw)
+    except ValueError as exc:
+        raise ConfigError(f"{label} must be an IPv4 address assigned to this computer.") from exc
+    if not isinstance(address, ipaddress.IPv4Address):
+        raise ConfigError(f"{label} must be an IPv4 address; IPv6 listener addresses are not supported.")
+    if address.is_unspecified or address.is_multicast or address == ipaddress.IPv4Address("255.255.255.255"):
+        raise ConfigError(f"{label} must be a specific, unicast IPv4 address; 0.0.0.0 is not allowed.")
+    if not address.is_loopback and not any(address in network for network in _PRIVATE_BIND_NETWORKS):
+        raise ConfigError(f"{label} must be 127.0.0.1 or a private RFC1918 IPv4 address assigned to this computer.")
+    return str(address)
 
 
 def _validate_host(value: Any, label: str, *, allow_empty: bool = False) -> str:
@@ -142,6 +163,7 @@ def validate_config(raw: dict[str, Any]) -> dict[str, Any]:
     for key, title in (("http", "HTTP proxy"), ("socks5", "SOCKS proxy")):
         item = proxies[key]
         item["enabled"] = _bool(item.get("enabled", True), f"Enable {title}")
+        item["bindAddress"] = _bind_address(item.get("bindAddress", "127.0.0.1"), f"{title} listen address")
         item["port"] = _port(item.get("port"), f"{title} port")
         item["authEnabled"] = _bool(item.get("authEnabled", False), f"{title} authentication")
         item["username"] = str(item.get("username", "")).strip()

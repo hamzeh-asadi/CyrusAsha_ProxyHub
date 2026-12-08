@@ -2,7 +2,8 @@
 
 | Check / بررسی | Required evidence / مدرک لازم |
 |---|---|
-| All listeners bind to `127.0.0.1` / همهٔ شنونده‌ها روی `127.0.0.1` هستند | Automated bind test and manual port inspection / آزمون اتصال خودکار و بررسی دستی درگاه |
+| Proxy listeners default to `127.0.0.1`; optional LAN binding is a specific RFC1918 IPv4; dashboard always stays loopback / شنونده‌های پروکسی به‌طور پیش‌فرض روی `127.0.0.1` هستند؛ اتصال اختیاری LAN فقط به IPv4 خصوصی RFC1918 مشخص است و داشبورد همیشه Loopback می‌ماند | Automated default/selected-address bind tests, wildcard/public-IP rejection, and manual port inspection / آزمون اتصال پیش‌فرض و IP انتخابی، رد Wildcard/IP عمومی و بررسی دستی درگاه |
+| LAN access warns about authentication, unencrypted client-to-proxy traffic, and firewall scope / هشدار LAN دربارهٔ احراز هویت، رمزگذاری‌نشدن مسیر کلاینت تا پروکسی و محدودیت فایروال | UI and bilingual guide review / بازبینی رابط و راهنمای دوزبانه |
 | UI APIs require a fresh local token / API رابط توکن محلی تازه می‌خواهد | Unauthorized request test / آزمون درخواست بدون مجوز |
 | Non-local `Host`/`Origin` is rejected / Host/Origin غیرمحلی رد می‌شود | Cross-origin request test / آزمون درخواست مبدأ دیگر |
 | No CORS wildcard / بدون CORS عمومی | Static header review / بررسی ایستای سربرگ‌ها |

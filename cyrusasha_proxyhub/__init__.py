@@ -1,3 +1,3 @@
-"""CyrusAsha ProxyHub — a portable, loopback-only proxy control center."""
+"""CyrusAsha ProxyHub — a portable proxy control center with local-first listeners."""
 
 __version__ = "0.1.0"
