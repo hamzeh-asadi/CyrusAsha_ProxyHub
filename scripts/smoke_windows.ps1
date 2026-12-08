@@ -4,60 +4,68 @@ param(
 
 $ErrorActionPreference = "Stop"
 $resolvedExecutable = (Resolve-Path $Executable).Path
+$processName = [IO.Path]::GetFileNameWithoutExtension($resolvedExecutable)
 
-# The application must use only its bundled Python runtime, not the developer tools
-# installed in the hosted runner. Keep only the Windows system directories on PATH.
+# The application must use only its bundled Python/Tk runtime, not developer tools
+# installed in the hosted runner. Keep only Windows system directories on PATH.
 $env:PATH = "$env:WINDIR\System32;$env:WINDIR"
 Remove-Item Env:PYTHONHOME -ErrorAction SilentlyContinue
 Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
 
-$process = Start-Process -FilePath $resolvedExecutable -ArgumentList "--no-browser" -PassThru
-$ready = $false
+$smokeFolder = Join-Path $env:TEMP ("CyrusAsha-smoke-" + [guid]::NewGuid().ToString("N"))
+$configPath = Join-Path $smokeFolder "config.json"
+New-Item -ItemType Directory -Path $smokeFolder | Out-Null
 try {
-    for ($attempt = 0; $attempt -lt 30; $attempt++) {
-        $process.Refresh()
-        if ($process.HasExited) {
-            throw "The portable executable exited before the local dashboard became ready (exit $($process.ExitCode))."
-        }
-        try {
-            $page = Invoke-WebRequest -Uri "http://127.0.0.1:9090/" -UseBasicParsing -TimeoutSec 2
-            if ($page.StatusCode -eq 200 -and $page.Content.Contains("CyrusAsha ProxyHub")) {
-                $tokenMatch = [regex]::Match($page.Content, 'name="cyrusasha-session" content="([^"]+)"')
-                if (-not $tokenMatch.Success) {
-                    throw "The dashboard did not embed its local session token."
-                }
-                $headers = @{ "X-CyrusAsha-Token" = $tokenMatch.Groups[1].Value }
-                $state = Invoke-RestMethod -Uri "http://127.0.0.1:9090/api/state" -Headers $headers -TimeoutSec 5
-                if (-not $state.proxies.http.running -or -not $state.proxies.socks5.running) {
-                    throw "The packaged app started without both expected proxy listeners."
-                }
-                if ($state.proxies.http.bindAddress -ne "127.0.0.1" -or $state.proxies.socks5.bindAddress -ne "127.0.0.1") {
-                    throw "Proxy listeners must default to IPv4 loopback."
-                }
-                if ($state.proxies.http.endpoint -ne "127.0.0.1:8118" -or $state.proxies.socks5.endpoint -ne "127.0.0.1:1080") {
-                    throw "Proxy listeners did not start at their safe default endpoints."
-                }
-                $ready = $true
+    $selfTest = Start-Process -FilePath $resolvedExecutable -ArgumentList @("--self-test", "--config", $configPath) -PassThru -Wait
+    if ($selfTest.ExitCode -ne 0) {
+        throw "The bundled proxy runtime self-test failed with exit $($selfTest.ExitCode)."
+    }
+
+    # PyInstaller one-file builds can have a monitor process and a separate GUI child.
+    # Find the actual titled window instead of assuming Start-Process returned that child.
+    $launcher = Start-Process -FilePath $resolvedExecutable -PassThru
+    $window = $null
+    for ($attempt = 0; $attempt -lt 100; $attempt++) {
+        $processes = Get-Process -Name $processName -ErrorAction SilentlyContinue
+        foreach ($candidate in $processes) {
+            $candidate.Refresh()
+            if ($candidate.MainWindowHandle -ne 0 -and $candidate.MainWindowTitle -eq "CyrusAsha ProxyHub") {
+                $window = $candidate
                 break
             }
         }
-        catch {
-            if ($attempt -eq 29) {
-                throw
-            }
+        if ($null -ne $window) {
+            break
         }
-        Start-Sleep -Milliseconds 500
+        $launcher.Refresh()
+        if ($launcher.HasExited) {
+            throw "The desktop app exited before showing its window (exit $($launcher.ExitCode))."
+        }
+        Start-Sleep -Milliseconds 300
     }
-    if (-not $ready) {
-        throw "The packaged app did not start the dashboard and both proxy listeners within 15 seconds."
+    if ($null -eq $window) {
+        $remaining = (Get-Process -Name $processName -ErrorAction SilentlyContinue |
+            ForEach-Object { "PID $($_.Id): '$($_.MainWindowTitle)'" }) -join "; "
+        throw "The desktop app did not show its taskbar window within 30 seconds. Processes: $remaining"
+    }
+
+    try {
+        [void]$window.CloseMainWindow()
+        if (-not $window.WaitForExit(5000)) {
+            Stop-Process -Id $window.Id -Force
+            $window.WaitForExit(5000)
+        }
+    }
+    finally {
+        $launcher.Refresh()
+        if (-not $launcher.HasExited -and -not $launcher.WaitForExit(5000)) {
+            Stop-Process -Id $launcher.Id -Force
+            $launcher.WaitForExit(5000)
+        }
     }
 }
 finally {
-    $process.Refresh()
-    if (-not $process.HasExited) {
-        Stop-Process -Id $process.Id -Force
-        $process.WaitForExit(5000)
-    }
+    Remove-Item $smokeFolder -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-Write-Host "Portable executable started the dashboard and both local proxies with no Python runtime on PATH."
+Write-Host "Portable desktop app opened its taskbar window and passed the bundled loopback proxy test without Python on PATH."

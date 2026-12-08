@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import socket
 import sys
 import threading
 import webbrowser
@@ -25,6 +26,39 @@ def _console_write(message: str, *, error: bool = False) -> None:
         pass
 
 
+def _free_loopback_port(excluded: set[int]) -> int:
+    for _ in range(20):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = int(probe.getsockname()[1])
+        if port not in excluded:
+            return port
+    raise OSError("Could not find a free loopback port for the bundle smoke test.")
+
+
+def _self_test(config_path: Path | None) -> int:
+    """Exercise a bundled listener without opening a browser or desktop window."""
+    config = ConfigStore(config_path)
+    events = EventBus()
+    manager = ProxyManager(config, events)
+    http_port = _free_loopback_port({config.get()["ui"]["port"]})
+    try:
+        config.update({"proxies": {
+            "http": {"enabled": True, "bindAddress": "127.0.0.1", "port": http_port},
+            "socks5": {"enabled": False},
+        }})
+        state = manager.apply_config()
+        listener = state["http"]
+        if not listener["running"]:
+            raise OSError(listener.get("error") or "The HTTP listener did not start.")
+        with socket.create_connection(("127.0.0.1", http_port), timeout=3):
+            pass
+        _console_write("CyrusAsha ProxyHub self-test passed.")
+        return 0
+    finally:
+        manager.shutdown()
+
+
 class ProxyHubApplication:
     def __init__(self, config_path: Path | None = None, *, open_browser: bool = True):
         self.config = ConfigStore(config_path)
@@ -46,13 +80,20 @@ class ProxyHubApplication:
 
     def run(self) -> int:
         try:
-            proxy_state = self.manager.start_all()
-            for name, state in proxy_state.items():
-                if state.get("error"):
-                    self.events.publish(
-                        level="ERROR", component="CyrusAsha.Core", protocol=name.upper(),
-                        target=state.get("endpoint", ""), message=state["error"],
-                    )
+            from .desktop import DesktopApplication, DesktopUnavailable
+
+            try:
+                return DesktopApplication(self.config, self.events, self.manager).run()
+            except DesktopUnavailable:
+                # Keep a browser fallback for environments that ship Python without Tk.
+                return self._run_browser_fallback()
+        except (ConfigError, OSError) as exc:
+            self._write_startup_error(exc)
+            _console_write(f"CyrusAsha ProxyHub could not start: {exc}", error=True)
+            return 1
+
+    def _run_browser_fallback(self) -> int:
+        try:
             self.ui = LocalUIServer(self.config, self.events, self.manager, self.request_shutdown)
             self._ui_thread = threading.Thread(
                 target=self.ui.serve_forever,
@@ -68,12 +109,6 @@ class ProxyHubApplication:
                 if self._ui_thread is not None and not self._ui_thread.is_alive():
                     break
             return 0
-        except KeyboardInterrupt:
-            return 0
-        except (ConfigError, OSError) as exc:
-            self._write_startup_error(exc)
-            _console_write(f"CyrusAsha ProxyHub could not start: {exc}", error=True)
-            return 1
         finally:
             self.stop_requested.set()
             self.manager.shutdown()
@@ -102,15 +137,18 @@ class ProxyHubApplication:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Portable CyrusAsha HTTP and SOCKS proxy dashboard.")
+    parser = argparse.ArgumentParser(description="CyrusAsha ProxyHub desktop proxy.")
     parser.add_argument("--config", type=Path, help="Use a custom JSON configuration file.")
-    parser.add_argument("--no-browser", action="store_true", help="Start the local services without opening a browser window.")
+    parser.add_argument("--no-browser", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--version", action="store_true", help="Print the app version and exit.")
+    parser.add_argument("--self-test", action="store_true", help=argparse.SUPPRESS)
     arguments = parser.parse_args(argv)
     if arguments.version:
         _console_write(f"CyrusAsha ProxyHub {__version__}")
         return 0
     try:
+        if arguments.self_test:
+            return _self_test(arguments.config)
         return ProxyHubApplication(arguments.config, open_browser=not arguments.no_browser).run()
     except (ConfigError, OSError) as exc:
         ProxyHubApplication._write_startup_error(exc)

@@ -56,27 +56,38 @@ class LocalUIServer:
 
     def _bind(self) -> None:
         requested = int(self.config.get()["ui"]["port"])
-        candidates = [requested]
-        candidates.extend(port for port in range(requested + 1, min(requested + 21, 65536)))
-        last_error: OSError | None = None
-        for port in candidates:
-            if not 1024 <= port <= 65535:
-                continue
+        try:
+            server = _LocalHTTPServer(("127.0.0.1", requested), _UIRequestHandler)
+        except OSError as preferred_error:
             try:
-                server = _LocalHTTPServer(("127.0.0.1", port), _UIRequestHandler)
-                server.app = self  # type: ignore[attr-defined]
-                self.server = server
-                if port != requested:
-                    self.config.set_ui_port(port)
-                    self.events.publish(
-                        level="WARN", component="CyrusAsha.Core", protocol="UI",
-                        target=f"127.0.0.1:{port}",
-                        message=f"Dashboard port {requested} was busy; using {port} instead.",
-                    )
-                return
-            except OSError as exc:
-                last_error = exc
-        raise OSError(f"Could not bind the local dashboard on ports {requested}–{candidates[-1]}.") from last_error
+                # Port 0 asks the operating system to atomically assign an available port.
+                server = _LocalHTTPServer(("127.0.0.1", 0), _UIRequestHandler)
+            except OSError as fallback_error:
+                raise OSError(
+                    f"Could not bind the local dashboard on preferred port {requested} "
+                    "or an automatically selected loopback port."
+                ) from fallback_error
+
+            port = int(server.server_port)
+            if not 1024 <= port <= 65535:
+                server.server_close()
+                raise OSError("The operating system selected an invalid local dashboard port.") from preferred_error
+            try:
+                self.config.set_ui_port(port)
+            except (ConfigError, OSError) as exc:
+                self.events.publish(
+                    level="WARN", component="CyrusAsha.Core", protocol="UI",
+                    target=f"127.0.0.1:{port}",
+                    message=f"Using the available dashboard port {port}, but could not save it for the next run ({exc.__class__.__name__}).",
+                )
+            self.events.publish(
+                level="WARN", component="CyrusAsha.Core", protocol="UI",
+                target=f"127.0.0.1:{port}",
+                message=f"Dashboard port {requested} was unavailable; automatically using free loopback port {port}.",
+            )
+
+        server.app = self  # type: ignore[attr-defined]
+        self.server = server
 
     @property
     def url(self) -> str:

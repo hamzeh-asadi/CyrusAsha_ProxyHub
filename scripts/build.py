@@ -12,6 +12,14 @@ DIST = ROOT / "dist"
 BUILD = ROOT / "build" / "pyinstaller"
 
 
+def has_tk_runtime() -> bool:
+    try:
+        import tkinter as tk
+    except ImportError:
+        return False
+    return hasattr(tk, "Tk")
+
+
 def output_filename() -> str:
     machine = platform.machine().lower()
     if sys.platform == "win32":
@@ -25,6 +33,9 @@ def output_filename() -> str:
 
 def main() -> int:
     executable = "CyrusAsha_ProxyHub.exe" if sys.platform == "win32" else "CyrusAsha_ProxyHub"
+    tkinter_available = has_tk_runtime()
+    if sys.platform == "win32" and not tkinter_available:
+        raise RuntimeError("A Windows build requires Python with Tkinter so the package can open its desktop window.")
     command = [
         sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile",
         "--name", "CyrusAsha_ProxyHub",
@@ -34,12 +45,22 @@ def main() -> int:
         "--exclude-module", "ssl",
         "--add-data", f"{ROOT / 'cyrusasha_proxyhub' / 'web'}{os.pathsep}cyrusasha_proxyhub/web",
         "--add-data", f"{ROOT / 'assets' / 'CyrusAsha-Banner.png'}{os.pathsep}assets",
+        "--add-data", f"{ROOT / 'assets' / 'CyrusAsha-Icon.ico'}{os.pathsep}assets",
+        "--add-data", f"{ROOT / 'assets' / 'CyrusAsha-Icon.icns'}{os.pathsep}assets",
         "--add-data", f"{ROOT / 'LICENSE'}{os.pathsep}licenses",
         "--add-data", f"{ROOT / 'assets' / 'CYRUSASHA-ARTWORK-LICENSE.txt'}{os.pathsep}licenses",
     ]
+    if tkinter_available:
+        # PyInstaller's Tk hook bundles Tcl/Tk and all imports used by the simple desktop window.
+        command.extend([
+            "--hidden-import", "tkinter",
+            "--hidden-import", "tkinter.ttk",
+            "--hidden-import", "tkinter.messagebox",
+        ])
     if sys.platform == "win32":
-        # A double-click launch should open the local dashboard without a console window.
-        command.append("--windowed")
+        command.extend(["--icon", str(ROOT / "assets" / "CyrusAsha-Icon.ico"), "--windowed"])
+    elif sys.platform == "darwin":
+        command.extend(["--icon", str(ROOT / "assets" / "CyrusAsha-Icon.icns")])
     elif sys.platform == "linux":
         # Remove native symbol tables from ELF components; the runtime smoke test guards this.
         command.append("--strip")

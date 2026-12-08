@@ -2,11 +2,11 @@
 
 ## 1. Design decision / تصمیم معماری
 
-**English.** The hard product constraint is a Windows double-click launch with no installed language runtime, no installer, and no system-wide modifications. The implementation therefore uses Python's standard library at source level and a PyInstaller one-file executable at release time; PyInstaller carries the interpreter and static assets inside the user-facing executable. The dashboard is plain HTML/CSS/JavaScript, served locally and opened in the existing browser. No Tauri/WebView2 runtime or Node.js build chain is required by the end-user package.
+**English.** The Windows target is a double-click desktop app with no separately installed runtime, installer, or system-wide modifications. The user-facing UI is a single Tk window: choose HTTP or SOCKS5, set one IPv4:port, optionally add client credentials, then start or stop. PyInstaller bundles Python/Tk, the artwork, and the matching app icon. A local browser UI remains only as a fallback on Python builds without Tk; the Windows package opens a taskbar-visible native window and does not launch HTML in a browser.
 
 <div dir="rtl">
 
-**فارسی.** محدودیت اصلی محصول، اجرای ویندوز با دوبار کلیک، بدون Runtime زبانی نصب‌شده، نصب‌کننده یا تغییر سراسری سیستم است. بنابراین سورس با کتابخانهٔ استاندارد Python نوشته شده و در زمان انتشار به فایل یک‌تکهٔ PyInstaller بسته‌بندی می‌شود؛ مفسر و فایل‌های رابط داخل فایل اجرایی کاربر قرار می‌گیرند. داشبورد HTML/CSS/JavaScript خالص است، محلی ارائه و در مرورگر موجود باز می‌شود. بستهٔ نهایی به Runtime تائوری/WebView2 یا زنجیرهٔ ساخت Node.js نیاز ندارد.
+**فارسی.** هدف ویندوز، برنامهٔ دسکتاپی است که با دوبار کلیک و بدون Runtime جداگانه، نصب‌کننده یا تغییر سراسری سیستم اجرا شود. رابط کاربر یک پنجرهٔ Tk است: HTTP یا SOCKS5 را انتخاب کنید، یک IPv4:port بگذارید، در صورت نیاز اطلاعات ورود بدهید و شروع/توقف کنید. PyInstaller، Python/Tk، تصویر برند و آیکن هماهنگ برنامه را بسته‌بندی می‌کند. رابط مرورگری محلی فقط در نسخه‌های Python بدون Tk نقش جایگزین دارد؛ بستهٔ ویندوز پنجرهٔ بومیِ قابل‌مشاهده در Taskbar را باز می‌کند و HTML را در مرورگر نشان نمی‌دهد.
 
 </div>
 
@@ -24,18 +24,19 @@
 flowchart LR
   Client[Local or trusted LAN client]
   subgraph Hub["CyrusAsha ProxyHub process"]
-    HTTP["HTTP forward + CONNECT\nconfigured IPv4:port (127.0.0.1:8118 default)"]
-    SOCKS["SOCKS4/4a/5 TCP CONNECT\nconfigured IPv4:port (127.0.0.1:1080 default)"]
-    Route["Domain block + bypass\nDirect / HTTP upstream / SOCKS5 upstream"]
+    HTTP["HTTP forward + CONNECT\nconfigured IPv4:port"]
+    SOCKS["SOCKS4/4a/5 TCP CONNECT\nconfigured IPv4:port"]
+    Route["Proxy routing\nOS route / configured upstream"]
     Logs["Bounded event buffer\noptional rotating JSONL"]
-    UI["Local dashboard + API + SSE\n127.0.0.1:9090"]
+    UI["One-window Tk desktop UI\none active protocol + one IP:port"]
+    Fallback["Loopback browser fallback\nonly when Tk is unavailable"]
     Config["ConfigStore\natomic JSON + DPAPI on Windows"]
   end
   OS["Windows socket API\nactive route / optional VPN"]
   Upstream["User-configured upstream\nHTTP or SOCKS5"]
   Internet["Destination service"]
-  Client --> HTTP
-  Client --> SOCKS
+  Client -->|"selected listener only"| HTTP
+  Client -.->|"alternative, not simultaneous"| SOCKS
   HTTP --> Route
   SOCKS --> Route
   Route --> Logs
@@ -44,7 +45,9 @@ flowchart LR
   OS --> Internet
   Upstream --> Internet
   UI <--> Config
-  UI <-->|"JSON API / SSE"| Logs
+  UI <--> Logs
+  Fallback <--> Config
+  Fallback <-->|"JSON API / SSE"| Logs
 ```
 
 ## 3. Request path / مسیر درخواست
@@ -67,11 +70,11 @@ flowchart LR
 
 ## 4. Threads and state / نخ‌ها و وضعیت
 
-**English.** Each proxy listener is a `ThreadingTCPServer` bound to its configured IPv4 address: loopback (`127.0.0.1`) by default, or an explicit RFC1918 private address for a trusted LAN. The configuration rejects wildcard, public, and IPv6 addresses; the operating system rejects a private IP that is not assigned to this computer. A central manager starts, stops, recreates, and reports the effective endpoint or bind error when the user saves configuration. The dashboard uses a separate `ThreadingHTTPServer` bound only to `127.0.0.1`; its REST-like JSON endpoints control the manager, and an SSE endpoint streams bounded event records to the page.
+**English.** The desktop UI writes one selected protocol, address, port, and optional credentials into `ConfigStore`; the manager stops any prior listener and starts only the selected one. Bind addresses are limited to loopback or a specific RFC1918 private IPv4. Wildcard, public IPv4, hostnames, and IPv6 are rejected; the operating system reports an error if the selected private IP is not assigned to this computer. The native UI talks directly to the manager and does not bind an application/dashboard port. The loopback `ThreadingHTTPServer` is retained only as a fallback for Python builds without Tk: it first tries the configured local UI port (9090 by default), then asks the OS for an available loopback port if that port is occupied. The fallback opens that URL and logs it; the selected port is saved when possible. Proxy listener ports remain user-controlled and report a bind error instead of changing silently.
 
 <div dir="rtl">
 
-**فارسی.** هر شنوندهٔ پروکسی یک `ThreadingTCPServer` است که به IPv4 تنظیم‌شده متصل می‌شود: پیش‌فرض آن Loopback (`127.0.0.1`) است و برای LAN مورداعتماد می‌توان IPv4 خصوصی RFC1918 مشخصی را انتخاب کرد. تنظیمات، IP عمومی، Wildcard و IPv6 را رد می‌کند؛ سیستم‌عامل نیز IP خصوصی‌ای را که روی این رایانه تنظیم نشده باشد رد می‌کند. مدیر مرکزی هنگام ذخیره، شنونده‌ها را شروع، متوقف و دوباره ایجاد می‌کند و نقطهٔ اتصال مؤثر یا خطای Bind را گزارش می‌دهد. داشبورد `ThreadingHTTPServer` جداگانه‌ای است که فقط به `127.0.0.1` متصل می‌شود؛ مسیرهای JSON شبیه REST مدیر را کنترل می‌کنند و مسیر SSE رویدادهای محدودشده را زنده به صفحه می‌فرستد.
+**فارسی.** رابط دسکتاپ یک پروتکل انتخابی، نشانی، درگاه و اطلاعات ورود اختیاری را در `ConfigStore` می‌نویسد؛ مدیر شنوندهٔ قبلی را متوقف و فقط شنوندهٔ انتخاب‌شده را شروع می‌کند. اتصال فقط به Loopback یا IPv4 خصوصی RFC1918 مشخص مجاز است. Wildcard، IPv4 عمومی، نام میزبان و IPv6 رد می‌شوند؛ اگر IP خصوصی روی همین رایانه تنظیم نشده باشد، سیستم‌عامل خطا می‌دهد. رابط بومی مستقیماً با مدیر کار می‌کند و درگاه اجرای جداگانه‌ای برای داشبورد باز نمی‌کند. `ThreadingHTTPServer` فقط برای نسخه‌های Python بدون Tk به‌عنوان جایگزین نگه داشته شده است: ابتدا درگاه محلی تنظیم‌شده (پیش‌فرض ۹۰۹۰) را امتحان می‌کند و اگر اشغال باشد، از سیستم‌عامل یک درگاه آزاد Loopback می‌گیرد. fallback همان نشانی را باز و ثبت می‌کند؛ درگاه انتخاب‌شده نیز در صورت امکان ذخیره می‌شود. درگاه شنوندهٔ پروکسی همچنان دست کاربر است و در صورت اشغال، خطا می‌دهد و بی‌صدا جابه‌جا نمی‌شود.
 
 </div>
 
@@ -103,11 +106,11 @@ flowchart LR
 
 ## 6. Packaging / بسته‌بندی
 
-**English.** The PyInstaller build runs on the target OS and produces a native one-file executable. It embeds the static dashboard and the shared brand image. Windows is built with the windowed/no-console option. GitHub Actions builds release artifacts on Windows, macOS, and Linux when a version tag is pushed; the Windows deliverable is a standalone `.exe`.
+**English.** The target-OS PyInstaller build embeds the desktop runtime and complete brand image. Windows uses a windowed executable with the same artwork compiled as its `.ico` application/taskbar icon; macOS uses the matching `.icns`. The Windows smoke test checks that the window appears and that a bundled loopback listener can accept a connection.
 
 <div dir="rtl">
 
-**فارسی.** ساخت PyInstaller روی سیستم‌عامل هدف اجرا و فایل اجرایی بومیِ یک‌تکه تولید می‌کند. داشبورد ثابت و تصویر مشترک برند داخل فایل قرار می‌گیرند. ساخت ویندوز با گزینهٔ پنجره‌ای/بدون کنسول انجام می‌شود. GitHub Actions هنگام Push تگ نسخه برای ویندوز، macOS و Linux خروجی می‌سازد؛ خروجی ویندوز یک `.exe` مستقل است.
+**فارسی.** ساخت PyInstaller روی سیستم‌عامل هدف، محیط دسکتاپ و تصویر کامل برند را بسته‌بندی می‌کند. نسخهٔ ویندوز پنجره‌ای است و همان تصویر به‌صورت آیکن `.ico` برنامه/Taskbar در فایل اجرایی قرار می‌گیرد؛ macOS از `.icns` هماهنگ استفاده می‌کند. آزمون ویندوز ظاهرشدن پنجره و پذیرش اتصال توسط شنوندهٔ Loopback بسته‌بندی‌شده را بررسی می‌کند.
 
 </div>
 
@@ -128,4 +131,4 @@ flowchart LR
 | Filtering / فیلتر | Exact hostname and subdomain block / مسدودسازی میزبان و زیر دامنه | Privoxy actions, regex filters, auto blocklists / قواعد Privoxy، Regex، فهرست خودکار |
 | Listener binding / اتصال شنونده | Per-listener IPv4; loopback default; explicit RFC1918 LAN address / IPv4 مستقل برای شنونده؛ Loopback پیش‌فرض؛ IP خصوصی RFC1918 اختیاری برای LAN | Wildcard, public, or IPv6 listener addresses / نشانی Wildcard، عمومی یا IPv6 برای شنونده |
 | Outbound route / مسیر خروجی | Direct, HTTP or SOCKS5 upstream, domain bypass / مستقیم، بالادست HTTP/SOCKS5، عبور دامنه‌ای | Arbitrary rule graph, forced outbound-interface binding / گراف قانون دلخواه، اجبار اتصال خروجی به رابط خاص |
-| Desktop / دسکتاپ | Portable executable, local browser UI / فایل اجرایی قابل‌حمل، رابط مرورگری محلی | Windows service, tray, auto-start, global proxy mutation / سرویس ویندوز، Tray، اجرای خودکار، تغییر پروکسی سراسری |
+| Desktop / دسکتاپ | Portable native window, one endpoint, taskbar icon / پنجرهٔ بومی قابل‌حمل، یک نقطهٔ اتصال، آیکن Taskbar | Windows service, tray, auto-start, global proxy mutation / سرویس ویندوز، Tray، اجرای خودکار، تغییر پروکسی سراسری |
