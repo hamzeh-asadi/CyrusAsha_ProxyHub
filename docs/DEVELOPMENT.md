@@ -52,11 +52,11 @@ node --check cyrusasha_proxyhub/web/app.js
 
 </div>
 
-**English.** Before release, also run the packaged executable on a clean Windows 10/11 user account with no Python/Node/Rust/Docker installed. Verify the dashboard, both proxy ports, manual browser/client configuration, DPAPI persistence, quit behavior, and that the system proxy setting remains unchanged. A source test on Linux is not a substitute for that Windows release test.
+**English.** The CI and release workflows smoke-test the Windows executable with `PATH` restricted to Windows system folders and `PYTHONHOME`/`PYTHONPATH` removed. The test launches the packaged app, checks the local dashboard, and confirms both proxy listeners are running; it therefore catches accidental dependence on a separately installed Python runtime. Before a public stable release, also test on a clean Windows 10/11 user account and verify manual client configuration, DPAPI persistence, quit behavior, and that system proxy settings remain unchanged. A source test on Linux is not a substitute for clean-machine acceptance.
 
 <div dir="rtl">
 
-**فارسی.** پیش از انتشار، فایل بسته‌بندی‌شده را در حساب کاربری تمیز Windows 10/11 بدون Python/Node/Rust/Docker نیز اجرا کنید. داشبورد، هر دو درگاه، تنظیم دستی مرورگر/کلاینت، ماندگاری DPAPI، خروج و ثابت‌ماندن تنظیم پروکسی سیستم را بررسی کنید. آزمون سورس روی Linux جای آزمون انتشار ویندوز را نمی‌گیرد.
+**فارسی.** گردش‌کارهای CI و انتشار، فایل اجرایی ویندوز را با `PATH` محدود به پوشه‌های سیستمی ویندوز و بدون `PYTHONHOME`/`PYTHONPATH` اجرا می‌کنند. آزمون، برنامهٔ بسته‌بندی‌شده را راه می‌اندازد، داشبورد محلی را می‌سنجد و فعال‌بودن هر دو شنوندهٔ پروکسی را تأیید می‌کند؛ بنابراین وابستگی ناخواسته به Python نصب‌شدهٔ جداگانه آشکار می‌شود. پیش از انتشار پایدار عمومی، آن را در حساب Windows 10/11 تمیز هم اجرا کنید و پیکربندی دستی کلاینت، ماندگاری DPAPI، رفتار خروج و ثابت‌ماندن تنظیم پروکسی سیستم را بسنجید. آزمون سورس روی Linux جای پذیرش نهایی روی سیستم تمیز را نمی‌گیرد.
 
 </div>
 
@@ -90,7 +90,8 @@ cyrusasha_proxyhub/   Python-standard-library application and web UI
 assets/               Shared CyrusAsha brand image and notice
 docs/                 User guide, architecture and corrected master prompt
 tests/                Loopback protocol, config and UI tests
-scripts/build.py      Native one-file PyInstaller build
+scripts/build.py      Native optimized one-file PyInstaller build
+scripts/smoke_windows.ps1  Verify bundled runtime, dashboard, and proxy listeners
 ```
 
 **English.** Keep the user-facing feature claims aligned with tests and the current support matrix. A UI form does not count as an implemented feature unless validation, runtime behavior, logs, and tests cover it.

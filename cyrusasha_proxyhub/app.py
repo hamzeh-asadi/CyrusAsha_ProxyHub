@@ -105,8 +105,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Portable, loopback-only CyrusAsha HTTP and SOCKS proxy dashboard.")
     parser.add_argument("--config", type=Path, help="Use a custom JSON configuration file.")
     parser.add_argument("--no-browser", action="store_true", help="Start the local services without opening a browser window.")
-    parser.add_argument("--version", action="version", version=f"CyrusAsha ProxyHub {__version__}")
+    parser.add_argument("--version", action="store_true", help="Print the app version and exit.")
     arguments = parser.parse_args(argv)
+    if arguments.version:
+        _console_write(f"CyrusAsha ProxyHub {__version__}")
+        return 0
     try:
         return ProxyHubApplication(arguments.config, open_browser=not arguments.no_browser).run()
     except (ConfigError, OSError) as exc:

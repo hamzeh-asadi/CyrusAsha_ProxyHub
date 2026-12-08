@@ -29,6 +29,9 @@ def main() -> int:
         sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile",
         "--name", "CyrusAsha_ProxyHub",
         "--distpath", str(DIST), "--workpath", str(BUILD), "--specpath", str(BUILD),
+        "--optimize", "2",
+        # TLS is deliberately a byte tunnel only; the app has no TLS client/server stack.
+        "--exclude-module", "ssl",
         "--add-data", f"{ROOT / 'cyrusasha_proxyhub' / 'web'}{os.pathsep}cyrusasha_proxyhub/web",
         "--add-data", f"{ROOT / 'assets' / 'CyrusAsha-Banner.png'}{os.pathsep}assets",
         "--add-data", f"{ROOT / 'LICENSE'}{os.pathsep}licenses",
@@ -37,6 +40,9 @@ def main() -> int:
     if sys.platform == "win32":
         # A double-click launch should open the local dashboard without a console window.
         command.append("--windowed")
+    elif sys.platform == "linux":
+        # Remove native symbol tables from ELF components; the runtime smoke test guards this.
+        command.append("--strip")
     command.append(str(ROOT / "launcher.py"))
     print("Packaging CyrusAsha ProxyHub as a single-file executable…")
     subprocess.run(command, cwd=ROOT, check=True)

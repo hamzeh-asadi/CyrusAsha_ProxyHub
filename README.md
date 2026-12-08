@@ -115,7 +115,7 @@ curl.exe --proxy socks5h://127.0.0.1:1080 https://example.com/
 
 ### English
 
-The intended end-user artifact is a one-file executable. PyInstaller bundles the Python runtime and the static UI into that file. Users do not install Python, Node.js, Rust, Tauri, Privoxy, 3proxy, or a package manager. The UI is plain HTML/CSS/JavaScript served on loopback and opened in the browser already available on the computer; no WebView2 runtime is required by this design.
+The intended end-user artifact is a one-file executable. PyInstaller bundles the Python runtime and the static UI into that file. Users do not install Python, Node.js, Rust, Tauri, Privoxy, 3proxy, or a package manager. The UI is plain HTML/CSS/JavaScript served on loopback and opened in the browser already available on the computer; no WebView2 runtime is required by this design. CI smoke-tests the Windows executable with `PATH` restricted to Windows system folders and `PYTHONHOME`/`PYTHONPATH` removed, then verifies the dashboard and both local proxy listeners.
 
 Building from source is a developer operation, not an end-user requirement. It needs Python 3.10+ and, to make the one-file executable, the pinned build/lint tools in `requirements-dev.txt`. The application code itself has no third-party Python runtime dependencies. PyInstaller unpacks its bundled runtime into a temporary per-run folder; this is not an installation and does not change PATH, registry, firewall, or system settings. The GitHub Actions workflow produces platform-specific artifacts when a version tag is published.
 
@@ -123,7 +123,7 @@ Building from source is a developer operation, not an end-user requirement. It n
 
 ### فارسی
 
-خروجی موردنظر برای کاربر نهایی یک فایل اجرایی است. PyInstaller محیط اجرای Python و رابط ثابت را داخل همان فایل قرار می‌دهد. کاربر Python، Node.js، Rust، Tauri، Privoxy، 3proxy یا مدیر بسته نصب نمی‌کند. رابط با HTML/CSS/JavaScript خالص روی Loopback ارائه می‌شود و در مرورگری باز می‌شود که از قبل روی رایانه موجود است؛ در این طراحی به Runtime وب‌ویو ۲ نیاز نیست.
+خروجی موردنظر برای کاربر نهایی یک فایل اجرایی است. PyInstaller محیط اجرای Python و رابط ثابت را داخل همان فایل قرار می‌دهد. کاربر Python، Node.js، Rust، Tauri، Privoxy، 3proxy یا مدیر بسته نصب نمی‌کند. رابط با HTML/CSS/JavaScript خالص روی Loopback ارائه می‌شود و در مرورگری باز می‌شود که از قبل روی رایانه موجود است؛ در این طراحی به Runtime وب‌ویو ۲ نیاز نیست. CI فایل اجرایی ویندوز را با `PATH` محدود به پوشه‌های سیستمی ویندوز و بدون `PYTHONHOME`/`PYTHONPATH` اجرا می‌کند و داشبورد و هر دو شنوندهٔ محلی را می‌سنجد.
 
 ساخت از سورس، کار توسعه‌دهنده است نه پیش‌نیاز کاربر. برای آن Python 3.10 یا جدیدتر و برای ساخت فایل یک‌تکه، ابزارهای تثبیت‌شدهٔ ساخت/بررسی موجود در `requirements-dev.txt` لازم‌اند. خود برنامه هیچ وابستگی ثالث Python در زمان اجرا ندارد. PyInstaller محیط همراه برنامه را هنگام هر اجرا در پوشه‌ای موقت باز می‌کند؛ این نصب محسوب نمی‌شود و PATH، رجیستری، فایروال یا تنظیم سیستمی را تغییر نمی‌دهد. گردش‌کار GitHub Actions با انتشار تگ نسخه، خروجی‌های مخصوص هر سیستم‌عامل را تولید می‌کند.
 
