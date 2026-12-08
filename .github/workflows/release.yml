@@ -33,13 +33,17 @@ jobs:
         run: ruff check cyrusasha_proxyhub tests scripts launcher.py
       - name: Build the one-file executable
         run: python scripts/build.py
-      - name: Verify Linux/macOS binary startup
+      - name: Verify Linux/macOS binary startup without Python on PATH
         if: runner.os != 'Windows'
         shell: bash
         run: |
           binary="$(find dist -maxdepth 1 -type f -name 'CyrusAsha_ProxyHub-*' -print -quit)"
           test -n "$binary"
-          "$binary" --version
+          PATH=/usr/bin:/bin "$binary" --version
+      - name: Smoke-test the Windows bundle without Python on PATH
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/smoke_windows.ps1
       - name: Upload platform artifact
         uses: actions/upload-artifact@v4
         with:

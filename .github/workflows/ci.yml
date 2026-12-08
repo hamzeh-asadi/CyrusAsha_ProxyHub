@@ -40,3 +40,7 @@ jobs:
         run: node --check cyrusasha_proxyhub/web/app.js
       - name: Build the portable executable
         run: python scripts/build.py
+      - name: Smoke-test the Windows bundle without Python on PATH
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/smoke_windows.ps1
