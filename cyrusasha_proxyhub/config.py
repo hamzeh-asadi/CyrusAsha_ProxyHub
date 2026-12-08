@@ -25,7 +25,7 @@ _PRIVATE_BIND_NETWORKS = tuple(
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "schemaVersion": 1,
-    "ui": {"port": 9090, "language": "en", "theme": "dark", "openBrowser": True},
+    "ui": {"port": 9090, "language": "en", "theme": "dark", "openBrowser": True, "proxyProtocol": "http"},
     "proxies": {
         "http": {
             "enabled": True, "bindAddress": "127.0.0.1", "port": 8118,
@@ -158,6 +158,8 @@ def validate_config(raw: dict[str, Any]) -> dict[str, Any]:
     ui["language"] = "fa" if ui.get("language") == "fa" else "en"
     ui["theme"] = "light" if ui.get("theme") == "light" else "dark"
     ui["openBrowser"] = _bool(ui.get("openBrowser", True), "Open browser")
+    protocol = str(ui.get("proxyProtocol", "http")).lower()
+    ui["proxyProtocol"] = protocol if protocol in {"http", "socks5"} else "http"
 
     proxies = cfg["proxies"]
     for key, title in (("http", "HTTP proxy"), ("socks5", "SOCKS proxy")):
@@ -179,13 +181,13 @@ def validate_config(raw: dict[str, Any]) -> dict[str, Any]:
         ):
             raise ConfigError("SOCKS5 username and password must each be at most 255 UTF-8 bytes.")
 
-    occupied = [ui["port"]]
+    occupied: set[int] = set()
     for key in ("http", "socks5"):
         item = proxies[key]
         if item["enabled"]:
             if item["port"] in occupied:
-                raise ConfigError("The dashboard, HTTP proxy, and SOCKS proxy must use different ports.")
-            occupied.append(item["port"])
+                raise ConfigError("HTTP and SOCKS listeners must use different ports when both are enabled.")
+            occupied.add(item["port"])
 
     upstream = cfg["upstream"]
     upstream["type"] = str(upstream.get("type", "direct")).lower()

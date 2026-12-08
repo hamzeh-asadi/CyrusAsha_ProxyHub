@@ -11,19 +11,19 @@
 
 - Product/repository name: CyrusAsha_ProxyHub.
 - Repository: https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub
-- Product description: a Windows-first, portable, local HTTP/SOCKS proxy control center with a bilingual configuration dashboard and privacy-conscious logs.
+- Product description: a Windows-first, portable local HTTP/SOCKS proxy with one simple bilingual desktop window.
 - Use the shared CyrusAsha artwork already credited in `assets/`; do not invent or replace the brand mark.
 - Keep the product name, file names, UI title, logs, documentation, and release artifacts under the CyrusAsha_ProxyHub namespace.
 
 ## 2. Primary user outcome
 
-A Windows 10/11 user downloads one trusted release artifact, double-clicks it, and can immediately open a local dashboard and use local HTTP and SOCKS proxy endpoints. The user must not need to install Python, Node.js, Rust, Docker, a package manager, a Windows service, or a third-party runtime. The release artifact must carry every runtime component it needs.
+A Windows 10/11 user downloads one trusted release artifact and double-clicks it to open a small native window visible in the taskbar. The user chooses HTTP or SOCKS5, enters one `IPv4:port`, optionally sets a username/password, and presses Start. Only one listener is exposed at a time. The user must not need to install Python, Node.js, Rust, Docker, a package manager, a Windows service, or a third-party runtime. The release artifact must carry every runtime component it needs.
 
 The product must not require administrator privileges for normal operation, change Windows-wide proxy settings automatically, alter DNS/hosts/firewall/VPN/adapter settings, install a root certificate, or silently start at boot. The user chooses which client uses the local proxy. Do not require or assume every Windows account needs access; listeners are per-user and loopback-only by default.
 
 ## 3. Architecture and build rules
 
-- Prefer a small, auditable backend and a plain local web UI. A one-file Windows executable may be built with a compiled/native runtime or a bundler that includes its runtime; validate the final artifact on a clean Windows 10/11 machine with no development tools installed.
+- Prefer a small, auditable backend and one native desktop window with only the settings a first-time user needs. A one-file Windows executable may be built with a compiled/native runtime or a bundler that includes its runtime; validate the final artifact on a clean Windows 10/11 machine with no development tools installed.
 - Do not call Tauri/WebView2, Electron, Python, Node, or any other component “zero prerequisite” unless the shipped artifact actually includes or is guaranteed to use an OS-provided runtime. Windows WebView2 is not an unconditional prerequisite-free assumption.
 - Keep frontend assets local and embedded or bundled. No CDN, remote font, analytics, telemetry, cloud control plane, or remote JavaScript is permitted at runtime.
 - Do not download executables or source code at first launch. Pin and verify build inputs in CI. Include the applicable license notices for every bundled upstream binary and asset.
@@ -53,11 +53,11 @@ If upstream engines are not actually packaged, say clearly that the implementati
 
 ## 6. User interface
 
-- Provide a local, responsive dashboard with English and Persian translations and correct RTL layout. Every user-facing setting, validation error, empty state, and security warning must have both translations.
-- Views: dashboard/status, HTTP/SOCKS listeners, upstream, hostname rules, live logs, settings, and about.
-- Allow each listener's bind address and port, enable/disable state, and supported authentication/upstream settings to be changed in the UI; validate before applying; apply changes safely and report effective endpoints, restarts, and bind errors.
-- Show the effective local endpoints and route mode. Never change client or Windows system proxy settings without an explicit, separate user action and an undo path.
-- Do not show secrets after saving. Provide an explicit way to replace or clear them.
+- Provide one small native, taskbar-visible window with English and Persian labels. Do not make a novice navigate a multi-page dashboard or a row of advanced menus.
+- The main window has one protocol choice (HTTP or SOCKS5), one `IPv4:port` input, an optional username/password section, a clear running/stopped status, Copy, Start, and Stop controls, and one short security/use note.
+- Default to `127.0.0.1` and the familiar port for the selected protocol. Explain that another LAN device needs the host computer's own private IPv4; validate before applying and show a plain-language bind error.
+- Keep the app process independent of any browser tab. Minimize leaves it running; explicit Stop or Exit shuts down the listener. Use the same approved brand artwork for the full in-window logo and platform application/taskbar icon.
+- Never change Windows system proxy settings, firewall, VPN, or adapter settings automatically. Do not redisplay a saved secret; blank credentials keep existing values, and auth can be turned off by the user.
 
 ## 7. Logs and privacy
 
@@ -79,7 +79,8 @@ Before a release, require:
 
 - Unit and integration tests for HTTP forwarding, HTTPS CONNECT, SOCKS handshakes, auth success/failure, filtering, upstream success/failure, bind-address validation, default loopback and explicit LAN listener binding, bind errors, secret redaction, and shutdown.
 - A clean Windows 10/11 test that launches the release `.exe` without Python/Node/Rust/Docker installed and without administrator rights.
-- Tests confirming proxy listeners default to loopback, an explicitly selected private IPv4 binds only that interface address, wildcard/public/IPv6 binds are rejected, the dashboard remains loopback-only, system proxy settings remain unchanged, config/log files stay under the user's profile, and no secret appears in exported logs.
+- Tests confirming the desktop default is loopback, the one selected private IPv4 bind is applied, wildcard/public/IPv6 binds are rejected, any browser fallback stays loopback-only, system proxy settings remain unchanged, config/log files stay under the user's profile, and no secret appears in logs.
+- A clean Windows launch verifies the native window and matching CyrusAsha taskbar icon; closing a browser must not stop the desktop process.
 - `curl.exe` verification for HTTP and SOCKS5 from the packaged build, plus a direct-route test on Wi-Fi and a test with a Windows-routed VPN when one is available.
 - CI build artifacts, checksums, versioned release notes, and a documented upgrade/rollback path. Do not claim cross-platform support until the same acceptance tests pass on each OS.
 
@@ -108,10 +109,10 @@ Deliver incrementally. For each release, list implemented features, unsupported 
 
 ## 11. Current implementation status / وضعیت پیاده‌سازی فعلی
 
-**English.** The repository currently contains the Python-standard-library proxy implementation, a no-CDN bilingual dashboard, per-user config, Windows DPAPI secret protection, tests, and release build workflows. Proxy listeners default to loopback and can be explicitly bound per listener to a specific private RFC1918 IPv4 for trusted LAN clients; the dashboard remains loopback-only. LAN clients require deliberate authentication and firewall configuration, and the client-to-proxy hop is not encrypted. The exact delivered and excluded features are tracked in the README and User Guide. Full Privoxy/3proxy binaries are not currently shipped.
+**English.** The repository currently contains the Python-standard-library proxy core, a simple bilingual Tk desktop window, per-user config, Windows DPAPI secret protection, tests, and release build workflows. The desktop app exposes one active HTTP or SOCKS5 listener with one endpoint field; it defaults to loopback and may use a specific private RFC1918 address for trusted LAN clients. The browser dashboard remains only as a loopback fallback when Tk is unavailable. LAN clients require deliberate authentication and firewall configuration, and the client-to-proxy hop is not encrypted. Full Privoxy/3proxy binaries are not currently shipped.
 
 <div dir="rtl">
 
-**فارسی.** مخزن پیاده‌سازی پروکسی بر پایهٔ کتابخانهٔ استاندارد Python، داشبورد دوزبانهٔ بدون CDN، تنظیمات کاربر، محافظت DPAPI از گذرواژهٔ ویندوز، آزمون‌ها و گردش‌کار ساخت انتشار را دارد. شنونده‌های پروکسی به‌طور پیش‌فرض Loopback هستند و برای کلاینت LAN می‌توان هر شنونده را آگاهانه به IPv4 خصوصی RFC1918 مشخصی متصل کرد؛ داشبورد همچنان فقط Loopback است. استفادهٔ LAN به تنظیم احراز هویت و فایروال نیاز دارد و مسیر کلاینت تا پروکسی رمزگذاری نمی‌شود. قابلیت‌های تحویل‌شده و کنارگذاشته‌شده در README و راهنمای کاربر ثبت شده‌اند. باینری کامل Privoxy/3proxy همراه پروژه نیست.
+**فارسی.** مخزن هستهٔ پروکسی بر پایهٔ کتابخانهٔ استاندارد Python، پنجرهٔ سادهٔ دسکتاپ Tk به فارسی و انگلیسی، تنظیمات کاربر، محافظت DPAPI از گذرواژهٔ ویندوز، آزمون‌ها و گردش‌کار ساخت انتشار را دارد. برنامهٔ دسکتاپ در هر لحظه یک شنوندهٔ HTTP یا SOCKS5 و یک فیلد نشانی دارد؛ پیش‌فرض Loopback است و برای کلاینت LAN مورداعتماد می‌توان IPv4 خصوصی RFC1918 مشخصی را انتخاب کرد. داشبورد مرورگری فقط در نسخه‌های بدون Tk و روی Loopback باقی مانده است. استفادهٔ LAN به احراز هویت و تنظیم فایروال نیاز دارد و مسیر کلاینت تا پروکسی رمزگذاری نمی‌شود. باینری کامل Privoxy/3proxy همراه پروژه نیست.
 
 </div>

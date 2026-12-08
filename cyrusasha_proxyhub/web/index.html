@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a0e18">
+  <meta name="theme-color" content="#0b111b">
   <meta name="cyrusasha-session" content="__SESSION_TOKEN__">
   <title>CyrusAsha ProxyHub</title>
   <link rel="icon" href="/assets/CyrusAsha-Banner.png" type="image/png">
@@ -11,196 +11,60 @@
   <script defer src="/app.js"></script>
 </head>
 <body>
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand-lockup">
-        <div class="brand-mark"><img src="/assets/CyrusAsha-Banner.png" alt="CyrusAsha" /></div>
-        <div class="brand-copy">
-          <strong>CyrusAsha</strong>
-          <span>PROXYHUB · LOCAL</span>
-        </div>
+  <main class="app-card">
+    <header class="brand-row">
+      <img class="brand-image" src="/assets/CyrusAsha-Banner.png" alt="CyrusAsha">
+      <div class="brand-copy">
+        <h1>CyrusAsha ProxyHub</h1>
+        <p data-en="A simple proxy. One address. Ready." data-fa="پروکسی ساده؛ یک نشانی؛ آمادهٔ استفاده.">A simple proxy. One address. Ready.</p>
       </div>
-      <div class="sidebar-rule"></div>
-      <div class="nav-caption" data-i18n="nav.workspace">WORKSPACE</div>
-      <nav class="main-nav" aria-label="Main navigation">
-        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">◈</span><span data-i18n="nav.dashboard">Dashboard</span></button>
-        <button class="nav-item" data-page="proxies"><span class="nav-icon">⛓</span><span data-i18n="nav.proxies">Proxy listeners</span><span class="nav-count" id="listener-count">2</span></button>
-        <button class="nav-item" data-page="upstream"><span class="nav-icon">↗</span><span data-i18n="nav.upstream">Upstream route</span></button>
-        <button class="nav-item" data-page="filtering"><span class="nav-icon">⌁</span><span data-i18n="nav.filtering">Domain rules</span></button>
-        <button class="nav-item" data-page="logs"><span class="nav-icon">≋</span><span data-i18n="nav.logs">Live logs</span><span class="live-dot"></span></button>
-      </nav>
-      <div class="nav-caption secondary-caption" data-i18n="nav.manage">MANAGE</div>
-      <nav class="main-nav">
-        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span data-i18n="nav.settings">Settings & about</span></button>
-      </nav>
-      <div class="sidebar-spacer"></div>
-      <div class="sidebar-status">
-        <span class="status-pulse" id="sidebar-pulse"></span>
-        <div><strong id="sidebar-status-text">Starting locally</strong><small data-i18n="sidebar.onlyyou">Dashboard is local only</small></div>
+      <button class="language-button" id="language-toggle" type="button" aria-label="Switch language">فارسی</button>
+    </header>
+
+    <section class="status-card" aria-live="polite">
+      <span class="status-dot" id="status-dot"></span>
+      <strong id="status-text">Not running</strong>
+      <code id="status-endpoint"></code>
+    </section>
+
+    <section class="form-card">
+      <fieldset class="protocol-fieldset">
+        <legend data-en="Proxy type" data-fa="نوع پروکسی">Proxy type</legend>
+        <label class="protocol-choice"><input type="radio" name="protocol" value="http" checked><span>HTTP</span></label>
+        <label class="protocol-choice"><input type="radio" name="protocol" value="socks5"><span>SOCKS5</span></label>
+      </fieldset>
+
+      <label class="field-label" for="endpoint" data-en="Address (IP:port)" data-fa="نشانی (IP:port)">Address (IP:port)</label>
+      <div class="endpoint-row">
+        <input id="endpoint" type="text" inputmode="decimal" value="127.0.0.1:8118" autocomplete="off" spellcheck="false" aria-describedby="endpoint-help">
+        <button class="button button-secondary" id="copy-button" type="button" data-en="Copy" data-fa="کپی">Copy</button>
       </div>
-      <div class="sidebar-foot"><span>CYRUSASHA</span><span class="foot-version" id="sidebar-version">v0.1.0</span></div>
-    </aside>
+      <p class="hint" id="endpoint-help" data-en="127.0.0.1 is this computer only. For LAN, use this computer's private IPv4 address." data-fa="127.0.0.1 فقط همین رایانه است. برای LAN، IPv4 خصوصی همین رایانه را وارد کنید.">127.0.0.1 is this computer only. For LAN, use this computer's private IPv4 address.</p>
 
-    <main class="main-content">
-      <header class="topbar">
-        <div class="breadcrumbs"><span>CyrusAsha</span><span class="crumb-slash">/</span><strong id="page-title">Dashboard</strong></div>
-        <div class="top-actions">
-          <div class="local-pill"><span class="local-lock">▣</span><span data-i18n="top.localonly">LOCAL DASHBOARD</span></div>
-          <button class="icon-button language-button" id="language-toggle" title="Switch language">فا</button>
-          <button class="button button-primary top-save" id="save-button"><span class="save-icon">✓</span><span data-i18n="action.save">Save changes</span></button>
-        </div>
-      </header>
-
-      <div class="page-wrap">
-        <section class="page active" id="page-dashboard">
-          <div class="hero-row">
-            <div>
-              <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="dash.eyebrow">PRIVATE BY DEFAULT · POWERED BY YOUR ROUTE</span></div>
-              <h1 data-i18n-html="dash.title">Your laptop. Your route.<br><em>Your rules.</em></h1>
-              <p class="hero-copy" data-i18n="dash.subtitle">A local control room for HTTP and SOCKS traffic. Nothing is sent to a CyrusAsha cloud.</p>
-            </div>
-            <div class="hero-orbit" aria-hidden="true"><div class="orbit-core">CA</div><span class="orbit-dot orbit-dot-a"></span><span class="orbit-dot orbit-dot-b"></span><span class="orbit-dot orbit-dot-c"></span></div>
-          </div>
-
-          <div class="overview-grid">
-            <article class="metric-card metric-highlight">
-              <div class="metric-top"><span data-i18n="dash.metric.requests">Requests observed</span><span class="metric-mark">↗</span></div>
-              <div class="metric-value" id="metric-requests">0</div>
-              <div class="metric-foot"><span class="metric-indicator"></span><span data-i18n="dash.metric.buffer">In the current log buffer</span></div>
-              <div class="metric-spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            </article>
-            <article class="metric-card">
-              <div class="metric-top"><span data-i18n="dash.metric.minute">Requests · last minute</span><span class="metric-mark">◷</span></div>
-              <div class="metric-value" id="metric-minute">0</div>
-              <div class="metric-foot"><span class="metric-indicator cyan"></span><span data-i18n="dash.metric.live">Live activity</span></div>
-            </article>
-            <article class="metric-card">
-              <div class="metric-top"><span data-i18n="dash.metric.errors">Warnings & errors</span><span class="metric-mark">!</span></div>
-              <div class="metric-value" id="metric-errors">0</div>
-              <div class="metric-foot"><span class="metric-indicator amber"></span><span data-i18n="dash.metric.buffer">In the current log buffer</span></div>
-            </article>
-          </div>
-
-          <div class="section-heading"><div><div class="section-kicker" data-i18n="dash.listeners.kicker">PROXY ENDPOINTS</div><h2 data-i18n="dash.listeners.title">Proxy listeners</h2></div><button class="text-link" data-go="proxies"><span data-i18n="action.configure">Configure</span><span>→</span></button></div>
-          <div class="listener-grid">
-            <article class="listener-card listener-http">
-              <div class="listener-head"><div class="protocol-icon http-icon">H</div><div><div class="listener-name">HTTP <span data-i18n="proxy.forward">Forward proxy</span></div><div class="listener-desc" data-i18n="proxy.httpdesc">Web requests and HTTPS CONNECT tunnels</div></div><div class="listener-status" id="http-status"><i></i><span data-i18n="status.starting">Starting</span></div></div>
-              <div class="endpoint-row"><span class="endpoint-label" data-i18n="proxy.endpoint">PROXY ENDPOINT</span><code id="http-endpoint">127.0.0.1:8118</code><button class="copy-button" data-copy="http-endpoint" title="Copy endpoint">▢</button></div>
-              <div class="listener-bottom"><span class="traffic-count"><b id="http-requests">0</b> <span data-i18n="dash.requests">requests</span></span><button class="button button-quiet listener-toggle" data-listener="http">Stop</button></div>
-            </article>
-            <article class="listener-card listener-socks">
-              <div class="listener-head"><div class="protocol-icon socks-icon">S</div><div><div class="listener-name">SOCKS <span data-i18n="proxy.socks4">SOCKS4 / 4a / 5</span></div><div class="listener-desc" data-i18n="proxy.socksdesc">TCP CONNECT · optional username/password</div></div><div class="listener-status" id="socks5-status"><i></i><span data-i18n="status.starting">Starting</span></div></div>
-              <div class="endpoint-row"><span class="endpoint-label" data-i18n="proxy.endpoint">PROXY ENDPOINT</span><code id="socks5-endpoint">127.0.0.1:1080</code><button class="copy-button" data-copy="socks5-endpoint" title="Copy endpoint">▢</button></div>
-              <div class="listener-bottom"><span class="traffic-count"><b id="socks5-requests">0</b> <span data-i18n="dash.requests">requests</span></span><button class="button button-quiet listener-toggle" data-listener="socks5">Stop</button></div>
-            </article>
-          </div>
-
-          <div class="dashboard-lower">
-            <section class="panel recent-panel">
-              <div class="panel-heading"><div><div class="section-kicker" data-i18n="dash.activity.kicker">TRAFFIC MONITOR</div><h3 data-i18n="dash.activity.title">Recent activity</h3></div><button class="text-link" data-go="logs"><span data-i18n="action.viewall">View all</span><span>→</span></button></div>
-              <div class="recent-list" id="recent-list"><div class="empty-state"><span class="empty-glyph">⌁</span><span data-i18n="logs.empty">No requests yet. Point a client at one of the local endpoints.</span></div></div>
-            </section>
-            <aside class="route-card">
-              <div class="route-card-top"><span class="route-symbol">⌘</span><span class="route-chip" id="route-chip">DIRECT</span></div>
-              <div class="section-kicker" data-i18n="dash.route.kicker">OUTBOUND ROUTE</div>
-              <h3 id="route-title">Operating system route</h3>
-              <p id="route-copy" data-i18n="dash.route.direct">Direct mode follows Windows' active network route. If a VPN is connected and selected by Windows, its route is used automatically.</p>
-              <button class="text-link" data-go="upstream"><span data-i18n="action.route">Route settings</span><span>→</span></button>
-            </aside>
-          </div>
-          <div class="note-banner"><span class="note-icon">ⓘ</span><div><strong data-i18n="security.localtitle">Proxy listeners are private by default</strong><span data-i18n="security.localcopy">They bind to 127.0.0.1 unless you choose a private IP assigned to this computer. A LAN address lets other devices connect; the dashboard remains loopback-only. Enable proxy authentication and restrict access with your firewall. ProxyHub never changes firewall rules.</span></div><button class="note-close" aria-label="Dismiss" id="dismiss-note">×</button></div>
-        </section>
-
-        <section class="page" id="page-proxies">
-          <div class="page-intro"><div class="section-kicker" data-i18n="proxies.kicker">LISTENERS · DEFAULT LOOPBACK</div><h1 data-i18n="proxies.title">Proxy listeners</h1><p data-i18n="proxies.subtitle">Choose a bind IP and port for each listener. 127.0.0.1 is this device only; a computer's private LAN IP lets other devices on that network connect. Changes restart the listeners immediately.</p></div>
-          <div class="notice-card warning-card"><span class="notice-icon">!</span><div><strong data-i18n="security.lanTitle">LAN access: authenticate and restrict the port</strong><p data-i18n="security.lanCopy">Use only on a trusted network. Enable client authentication and use your OS firewall to limit who can reach the listener. ProxyHub does not change firewall rules. Client-to-proxy traffic and credentials are not encrypted on the LAN; the dashboard remains loopback-only.</p></div></div>
-          <div class="config-grid">
-            <article class="panel config-panel">
-              <div class="config-panel-head"><div class="protocol-icon http-icon">H</div><div><h2>HTTP</h2><p data-i18n="proxy.httpdesc">Web requests and HTTPS CONNECT tunnels</p></div><label class="switch"><input type="checkbox" id="http-enabled"><span class="switch-track"></span></label></div>
-              <div class="form-grid two-col"><label class="field"><span data-i18n="field.bindaddress">Listen IP address</span><input id="http-bind-address" type="text" inputmode="decimal" maxlength="15" value="127.0.0.1" placeholder="127.0.0.1" autocomplete="off" spellcheck="false"><small data-i18n="hint.bindaddress">Use a private IPv4 address assigned to this computer; 127.0.0.1 stays local.</small></label><label class="field"><span data-i18n="field.listenport">Listen port</span><input id="http-port" type="number" min="1024" max="65535" value="8118"><small data-i18n="hint.port">Ports 1024+ · change the address to enable LAN access</small></label></div>
-              <label class="field"><span data-i18n="field.proxytype">Protocol</span><input value="HTTP / HTTPS CONNECT" readonly class="readonly-field"><small data-i18n="hint.connect">CONNECT tunnels TLS; it does not decrypt HTTPS.</small></label>
-              <div class="setting-row"><div><strong data-i18n="field.auth">Require client authentication</strong><small data-i18n="hint.authhttp">Basic authentication for HTTP proxy clients</small></div><label class="switch"><input type="checkbox" id="http-auth"><span class="switch-track"></span></label></div>
-              <div class="form-grid two-col credential-fields" id="http-credentials"><label class="field"><span data-i18n="field.username">Username</span><input id="http-username" autocomplete="off" maxlength="255"></label><label class="field"><span data-i18n="field.password">Password</span><div class="password-wrap"><input id="http-password" type="password" autocomplete="new-password" maxlength="255"><button type="button" class="reveal-button" data-reveal="http-password">◉</button></div><small id="http-password-state" class="secret-note"></small></label></div>
-              <label class="clear-secret"><input id="http-clear-password" type="checkbox"><span data-i18n="field.clearpassword">Clear the saved password</span></label>
-              <div class="panel-footer"><span class="footer-lock">▣</span><span data-i18n="security.noexposure">LAN access depends on this bind IP</span><span class="spacer"></span><span class="endpoint-mini" id="http-config-endpoint">127.0.0.1:8118</span></div>
-            </article>
-            <article class="panel config-panel">
-              <div class="config-panel-head"><div class="protocol-icon socks-icon">S</div><div><h2>SOCKS</h2><p data-i18n="proxy.socksdesc">TCP CONNECT · SOCKS4 / 4a / 5</p></div><label class="switch"><input type="checkbox" id="socks-enabled"><span class="switch-track"></span></label></div>
-              <div class="form-grid two-col"><label class="field"><span data-i18n="field.bindaddress">Listen IP address</span><input id="socks-bind-address" type="text" inputmode="decimal" maxlength="15" value="127.0.0.1" placeholder="127.0.0.1" autocomplete="off" spellcheck="false"><small data-i18n="hint.bindaddress">Use a private IPv4 address assigned to this computer; 127.0.0.1 stays local.</small></label><label class="field"><span data-i18n="field.listenport">Listen port</span><input id="socks-port" type="number" min="1024" max="65535" value="1080"><small data-i18n="hint.port">Ports 1024+ · change the address to enable LAN access</small></label></div>
-              <label class="field"><span data-i18n="field.proxytype">Protocol</span><input value="SOCKS4 / 4a / 5" readonly class="readonly-field"><small data-i18n="hint.socks">TCP CONNECT only; UDP ASSOCIATE and BIND are not included.</small></label>
-              <div class="setting-row"><div><strong data-i18n="field.auth">Require client authentication</strong><small data-i18n="hint.authsocks">Username/password is available to SOCKS5 clients</small></div><label class="switch"><input type="checkbox" id="socks-auth"><span class="switch-track"></span></label></div>
-              <div class="form-grid two-col credential-fields" id="socks-credentials"><label class="field"><span data-i18n="field.username">Username</span><input id="socks-username" autocomplete="off" maxlength="255"></label><label class="field"><span data-i18n="field.password">Password</span><div class="password-wrap"><input id="socks-password" type="password" autocomplete="new-password" maxlength="255"><button type="button" class="reveal-button" data-reveal="socks-password">◉</button></div><small id="socks-password-state" class="secret-note"></small></label></div>
-              <label class="clear-secret"><input id="socks-clear-password" type="checkbox"><span data-i18n="field.clearpassword">Clear the saved password</span></label>
-              <div class="panel-footer"><span class="footer-lock">▣</span><span data-i18n="security.noexposure">LAN access depends on this bind IP</span><span class="spacer"></span><span class="endpoint-mini" id="socks-config-endpoint">127.0.0.1:1080</span></div>
-            </article>
-          </div>
-          <div class="notice-card warning-card"><span class="notice-icon">!</span><div><strong data-i18n="proxy.captitle">Implementation scope</strong><p data-i18n="proxy.caps">This portable alpha provides native local HTTP/CONNECT and SOCKS4/4a/5 TCP CONNECT listeners. It does not ship Privoxy's action/filter engine or all 3proxy modules; see the guide for the supported subset.</p></div></div>
-        </section>
-
-        <section class="page" id="page-upstream">
-          <div class="page-intro"><div class="section-kicker" data-i18n="upstream.kicker">OUTBOUND · SYSTEM ROUTING</div><h1 data-i18n="upstream.title">Where traffic goes</h1><p data-i18n="upstream.subtitle">By default, ProxyHub opens ordinary operating-system sockets. Windows chooses the active interface and route.</p></div>
-          <div class="upstream-layout">
-            <section class="panel upstream-panel">
-              <div class="panel-heading"><div><div class="section-kicker" data-i18n="upstream.mode">ROUTE MODE</div><h3 data-i18n="upstream.select">Select an outbound route</h3></div><div class="route-illustration">↗</div></div>
-              <label class="field"><span data-i18n="field.upstreamtype">Upstream type</span><select id="upstream-type"><option value="direct" data-i18n="upstream.direct">Direct · use Windows route</option><option value="http">HTTP forward proxy</option><option value="socks5">SOCKS5 upstream</option></select></label>
-              <div id="upstream-fields" class="upstream-fields">
-                <div class="form-grid two-col"><label class="field"><span data-i18n="field.host">Host / IP</span><input id="upstream-host" placeholder="proxy.example.net" autocomplete="off"></label><label class="field"><span data-i18n="field.port">Port</span><input id="upstream-port" type="number" min="1024" max="65535" value="8080"></label></div>
-                <div class="form-grid two-col"><label class="field"><span data-i18n="field.usernameoptional">Username (optional)</span><input id="upstream-username" autocomplete="off" maxlength="255"></label><label class="field"><span data-i18n="field.passwordoptional">Password (optional)</span><div class="password-wrap"><input id="upstream-password" type="password" autocomplete="new-password" maxlength="255"><button type="button" class="reveal-button" data-reveal="upstream-password">◉</button></div><small id="upstream-password-state" class="secret-note"></small></label></div>
-                <label class="clear-secret"><input id="upstream-clear-password" type="checkbox"><span data-i18n="field.clearpassword">Clear the saved password</span></label>
-                <div class="form-grid two-col"><label class="field"><span data-i18n="field.timeout">Connect timeout · seconds</span><input id="upstream-timeout" type="number" min="2" max="120" value="12"></label><label class="field"><span data-i18n="field.bypass">Bypass upstream for these domains</span><textarea id="bypass-domains" rows="3" placeholder="intranet.example.com"></textarea></label></div>
-              </div>
-              <div class="upstream-actions"><button class="button button-primary" id="test-upstream"><span>⌁</span><span data-i18n="action.testupstream">Test upstream</span></button><span class="test-result" id="upstream-test-result"></span></div>
-              <div class="panel-footer"><span class="footer-lock">▣</span><span data-i18n="upstream.localonly">Proxy credentials stay in this user's profile</span></div>
-            </section>
-            <aside class="route-info-stack">
-              <div class="route-info-card"><div class="info-number">01</div><div><strong data-i18n="upstream.systemtitle">System route = VPN-aware</strong><p data-i18n="upstream.systemcopy">If Windows routes traffic through an active VPN, ProxyHub uses that route without changing VPN or adapter settings.</p></div></div>
-              <div class="route-info-card"><div class="info-number">02</div><div><strong data-i18n="upstream.credentialsTitle">Credential protection</strong><p data-i18n="upstream.credentialsCopy">On Windows, saved passwords are protected with the current user's DPAPI. On other builds, credentials are session-only.</p></div></div>
-              <div class="route-info-card caution"><div class="info-number">!</div><div><strong data-i18n="upstream.notvpnTitle">Not a VPN</strong><p data-i18n="upstream.notvpnCopy">ProxyHub does not create a tunnel by itself, bypass restrictions, or guarantee a specific route. It follows Windows networking and the upstream you configure.</p></div></div>
-            </aside>
-          </div>
-        </section>
-
-        <section class="page" id="page-filtering">
-          <div class="page-intro"><div class="section-kicker" data-i18n="filter.kicker">LOCAL POLICY · HOST MATCH</div><h1 data-i18n="filter.title">Domain rules</h1><p data-i18n="filter.subtitle">Block a host and its subdomains on both local proxy listeners. Rules are local and editable here.</p></div>
-          <div class="filter-layout">
-            <section class="panel filter-panel"><div class="panel-heading"><div><div class="section-kicker" data-i18n="filter.blocklist">BLOCK LIST</div><h3 data-i18n="filter.editor">Blocked domains</h3></div><span class="rule-count" id="rule-count">0 rules</span></div>
-              <label class="field"><span data-i18n="filter.entries">One domain per line</span><textarea id="blocked-domains" class="domain-editor" rows="12" placeholder="ads.example.com&#10;tracker.example.org&#10;telemetry.example.net"></textarea><small data-i18n="filter.matchhint">A rule for example.com also matches sub.example.com. No wildcards or URL paths.</small></label>
-              <div class="panel-footer"><span class="footer-lock">⌁</span><span data-i18n="filter.applies">Applied to HTTP requests, CONNECT targets, and SOCKS destinations</span></div>
-            </section>
-            <aside class="filter-explainer"><div class="filter-shield">⌁</div><div class="section-kicker" data-i18n="filter.how">HOW MATCHING WORKS</div><h3 data-i18n-html="filter.simple">Small rules.<br>Clear behavior.</h3><ol><li data-i18n-html="filter.step1">Enter a hostname such as <code>ads.example.com</code>.</li><li data-i18n="filter.step2">The exact host and all its subdomains are denied.</li><li data-i18n="filter.step3">A blocked request is recorded as HTTP 403 or a SOCKS refusal.</li></ol><div class="scope-note"><strong data-i18n="filter.scopeTitle">Not a full Privoxy filter engine</strong><span data-i18n="filter.scopeCopy">This alpha implements host-level blocking only. It does not inspect encrypted HTTPS contents or rewrite page content.</span></div></aside>
-          </div>
-        </section>
-
-        <section class="page" id="page-logs">
-          <div class="page-intro log-intro"><div><div class="section-kicker" data-i18n="logs.kicker">OBSERVABILITY · REAL TIME</div><h1 data-i18n="logs.title">Live logs</h1><p data-i18n="logs.subtitle">Structured local request events from both listeners. Query strings and credentials are not recorded.</p></div><div class="log-live-indicator"><i></i><span data-i18n="logs.streaming">STREAMING</span></div></div>
-          <div class="log-toolbar panel"><div class="log-filters"><label class="filter-control"><span data-i18n="logs.level">Level</span><select id="log-level"><option value="all" data-i18n="logs.alllevels">All levels</option><option>INFO</option><option>WARN</option><option>ERROR</option></select></label><label class="filter-control"><span data-i18n="logs.protocol">Protocol</span><select id="log-protocol"><option value="all" data-i18n="logs.allprotocols">All protocols</option><option>HTTP</option><option>CONNECT</option><option>SOCKS5</option><option>SOCKS4/4a</option></select></label><label class="filter-control search-control"><span data-i18n="logs.search">Search</span><input id="log-search" type="search" placeholder="Domain, method, status…"></label></div><div class="log-actions"><button class="button button-quiet" id="export-json">JSONL</button><button class="button button-quiet" id="export-csv">CSV</button><button class="button button-danger-quiet" id="clear-logs" data-i18n="action.clear">Clear</button></div></div>
-          <div class="panel log-table-panel"><div class="log-table-wrap"><table class="log-table"><thead><tr><th data-i18n="logs.time">TIME</th><th data-i18n="logs.level">LEVEL</th><th data-i18n="logs.protocol">PROTOCOL</th><th data-i18n="logs.method">METHOD</th><th data-i18n="logs.target">TARGET</th><th data-i18n="logs.status">STATUS</th><th data-i18n="logs.duration">DURATION</th><th data-i18n="logs.bytes">BYTES</th></tr></thead><tbody id="log-rows"></tbody></table><div class="empty-state table-empty" id="logs-empty"><span class="empty-glyph">≋</span><span data-i18n="logs.empty">No requests yet. Point a client at one of the local endpoints.</span></div></div><div class="log-table-foot"><span id="log-row-count">0 events</span><span data-i18n="logs.retention">Recent events stay in memory; optional JSONL rotation is available in Settings.</span></div></div>
-          <div class="log-footnote"><span class="note-icon">ⓘ</span><span data-i18n="logs.privacy">Log target fields contain host and port only. Request paths, query values, and proxy passwords are deliberately omitted.</span></div>
-        </section>
-
-        <section class="page" id="page-settings">
-          <div class="page-intro"><div class="section-kicker" data-i18n="settings.kicker">PREFERENCES · LOCAL DATA</div><h1 data-i18n="settings.title">Settings & about</h1><p data-i18n="settings.subtitle">Tune the dashboard, event retention, and local diagnostics. Nothing is sent outside this device.</p></div>
-          <div class="settings-layout">
-            <section class="panel settings-panel"><div class="section-kicker" data-i18n="settings.interface">INTERFACE</div><h3 data-i18n="settings.display">Display preferences</h3>
-              <div class="form-grid two-col"><label class="field"><span data-i18n="settings.language">Language</span><select id="ui-language"><option value="en">English</option><option value="fa">فارسی</option></select></label><label class="field"><span data-i18n="settings.theme">Theme</span><select id="ui-theme"><option value="dark" data-i18n="settings.dark">Midnight · dark</option><option value="light" data-i18n="settings.light">Daylight · light</option></select></label></div>
-              <div class="setting-row"><div><strong data-i18n="settings.openbrowser">Open dashboard in default browser</strong><small data-i18n="settings.openbrowserhint">Uses the browser already available on your device.</small></div><label class="switch"><input type="checkbox" id="ui-open-browser"><span class="switch-track"></span></label></div>
-            </section>
-            <section class="panel settings-panel"><div class="section-kicker" data-i18n="settings.logs">LOGS & RETENTION</div><h3 data-i18n="settings.storage">Local event storage</h3>
-              <label class="field"><span data-i18n="settings.maxentries">Maximum in-memory events</span><select id="log-max-entries"><option value="1000">1,000</option><option value="5000">5,000</option><option value="10000">10,000</option><option value="25000">25,000</option><option value="50000">50,000</option><option value="100000">100,000</option></select><small data-i18n="settings.inmemoryhint">Oldest events are discarded when this limit is reached.</small></label>
-              <div class="setting-row"><div><strong data-i18n="settings.persist">Write rotating JSONL log files</strong><small data-i18n="settings.persistHint">Stores request metadata in this user's profile; no payloads or query strings.</small></div><label class="switch"><input type="checkbox" id="log-persist"><span class="switch-track"></span></label></div>
-              <div class="path-display"><span class="path-icon">▤</span><code id="log-path">Not enabled</code></div>
-            </section>
-            <section class="panel about-panel"><div class="about-brand"><img src="/assets/CyrusAsha-Banner.png" alt="CyrusAsha"/><div><div class="section-kicker">CODE · INTELLIGENCE · ORDER</div><h3>CyrusAsha ProxyHub</h3><span id="about-version">Portable local proxy suite · v0.1.0</span></div></div><div class="about-copy"><p data-i18n="about.summary">A no-runtime-prerequisite Windows package target built with Python's standard library and a bundled executable. ProxyHub does not install services, change system proxy settings, or require administrator privileges.</p><a href="https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub" target="_blank" rel="noreferrer" class="repo-link">github.com/hamzeh-asadi/CyrusAsha_ProxyHub <span>↗</span></a><div class="license-line" data-i18n="about.license">Project code: MIT · Shared CyrusAsha artwork is credited in assets/.</div><div class="license-links"><a href="/licenses/LICENSE" data-i18n="about.projectlicense">Project MIT license</a><a href="/licenses/CYRUSASHA-ARTWORK-LICENSE.txt" data-i18n="about.artworklicense">CyrusAsha artwork notice</a></div></div><div class="about-actions"><button class="button button-quiet" id="open-guide" data-i18n="about.guide">Open quick guide</button><button class="button button-danger-quiet" id="quit-app" data-i18n="about.quit">Quit ProxyHub</button></div></section>
-          </div>
-        </section>
-
-        <footer class="page-footer"><span>CYRUSASHA PROXYHUB</span><span data-i18n="footer.local">LOCAL SOFTWARE · NO TELEMETRY</span><span id="footer-route">127.0.0.1</span></footer>
+      <label class="auth-choice"><input id="auth-enabled" type="checkbox"><span data-en="Require username and password (optional)" data-fa="الزام نام کاربری و گذرواژه (اختیاری)">Require username and password (optional)</span></label>
+      <div class="credentials hidden" id="credentials">
+        <label class="field-wrap"><span class="field-label" data-en="Username" data-fa="نام کاربری">Username</span><input id="username" type="text" autocomplete="off" maxlength="255"></label>
+        <label class="field-wrap"><span class="field-label" data-en="Password" data-fa="گذرواژه">Password</span><input id="password" type="password" autocomplete="new-password" maxlength="255"></label>
+        <small class="hint" id="password-help"></small>
       </div>
-    </main>
-  </div>
-  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="true"></div>
-  <dialog id="confirm-dialog" class="confirm-dialog"><form method="dialog"><div class="dialog-symbol">⏻</div><h3 data-i18n="about.quitConfirm">Quit CyrusAsha ProxyHub?</h3><p data-i18n="about.quitCopy">The local dashboard and both proxy listeners will stop.</p><div class="dialog-actions"><button class="button button-quiet" value="cancel" data-i18n="action.cancel">Cancel</button><button class="button button-danger" value="quit" data-i18n="about.quit">Quit ProxyHub</button></div></form></dialog>
+
+      <div class="safety-note">
+        <strong data-en="For LAN use" data-fa="برای استفاده در LAN">For LAN use</strong>
+        <p data-en="LAN traffic is not encrypted. Use a password and restrict this port with your computer's firewall. ProxyHub never changes firewall or system proxy settings." data-fa="ترافیک LAN رمزگذاری نمی‌شود. گذرواژه بگذارید و این درگاه را با فایروال رایانه محدود کنید. ProxyHub فایروال یا تنظیم پروکسی سیستم را تغییر نمی‌دهد.">LAN traffic is not encrypted. Use a password and restrict this port with your computer's firewall. ProxyHub never changes firewall or system proxy settings.</p>
+      </div>
+
+      <p class="howto" data-en="Enter this address in the app that should use the proxy. This field controls incoming connections; it does not change your public IP." data-fa="این نشانی را در برنامه‌ای که باید از پروکسی استفاده کند وارد کنید. این فیلد اتصال ورودی را تنظیم می‌کند و IP عمومی را عوض نمی‌کند.">Enter this address in the app that should use the proxy. This field controls incoming connections; it does not change your public IP.</p>
+      <p class="lifecycle-note" data-en="Closing this page will not stop ProxyHub. Use Exit to close the app and stop its listener." data-fa="بستن این صفحه ProxyHub را متوقف نمی‌کند؛ برای خروج از برنامه و توقف شنونده، دکمهٔ خروج را بزنید.">Closing this page will not stop ProxyHub. Use Exit to close the app and stop its listener.</p>
+
+      <p class="message" id="message" role="status"></p>
+      <div class="actions">
+        <button class="button button-primary" id="start-button" type="button" data-en="Start proxy" data-fa="شروع پروکسی">Start proxy</button>
+        <button class="button button-secondary" id="stop-button" type="button" disabled data-en="Stop" data-fa="توقف">Stop</button>
+        <button class="button button-quiet" id="quit-button" type="button" data-en="Exit" data-fa="خروج">Exit</button>
+      </div>
+    </section>
+
+    <footer data-en="DASHBOARD LOOPBACK ONLY · LISTENER IP CONFIGURABLE · NO SYSTEM CHANGES" data-fa="داشبورد فقط Loopback · IP شنونده قابل تنظیم · بدون تغییر سیستم">DASHBOARD LOOPBACK ONLY · LISTENER IP CONFIGURABLE · NO SYSTEM CHANGES</footer>
+  </main>
 </body>
 </html>

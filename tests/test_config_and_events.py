@@ -30,6 +30,11 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(config["proxies"]["http"]["port"], 8118)
         self.assertEqual(config["proxies"]["socks5"]["port"], 1080)
         self.assertEqual(config["ui"]["port"], 9090)
+        self.assertEqual(config["ui"]["proxyProtocol"], "http")
+
+    def test_desktop_protocol_is_limited_to_http_or_socks5(self):
+        self.assertEqual(validate_config({"ui":{"proxyProtocol":"socks5"}})["ui"]["proxyProtocol"], "socks5")
+        self.assertEqual(validate_config({"ui":{"proxyProtocol":"unknown"}})["ui"]["proxyProtocol"], "http")
 
     def test_bind_addresses_accept_literal_ipv4_and_normalize_whitespace(self):
         cfg = validate_config({"proxies": {
@@ -44,11 +49,14 @@ class ConfigTests(unittest.TestCase):
             with self.subTest(address=address), self.assertRaises(ConfigError):
                 validate_config({"proxies": {"http": {"bindAddress": address}}})
 
-    def test_ports_below_1024_and_collisions_are_rejected(self):
+    def test_ports_below_1024_and_listener_collisions_are_rejected(self):
         with self.assertRaises(ConfigError):
             validate_config({"proxies":{"http":{"port":80}}})
         with self.assertRaises(ConfigError):
-            validate_config({"ui":{"port":8118}})
+            validate_config({"proxies":{"http":{"port":34567},"socks5":{"port":34567}}})
+        # The native desktop does not bind a dashboard port; on a fallback build,
+        # the local dashboard automatically selects a nearby port if needed.
+        self.assertEqual(validate_config({"ui":{"port":8118}})["ui"]["port"], 8118)
 
     def test_domains_are_normalized_and_parent_matches_subdomains(self):
         cfg = validate_config({"filter":{"blockedDomains":[".Example.COM.","example.com"]}})
@@ -69,6 +77,13 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(on_disk["upstream"]["password"], "")
         else:
             self.assertTrue(on_disk["upstream"]["password"].startswith("dpapi:v1:"))
+
+    def test_disabling_password_auth_clears_the_saved_secret(self):
+        self.store.update({"proxies":{"http":{"authEnabled":True,"username":"user","password":"secret"}}})
+        updated = self.store.update({"proxies":{"http":{"authEnabled":False,"username":"","password":"","clearPassword":True}}})
+        self.assertEqual(updated["proxies"]["http"]["password"], "")
+        on_disk = json.loads(self.path.read_text(encoding="utf-8"))
+        self.assertEqual(on_disk["proxies"]["http"]["password"], "")
 
     def test_invalid_update_does_not_replace_existing_file(self):
         self.store.update({"ui":{"language":"fa"}})

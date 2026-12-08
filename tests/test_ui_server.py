@@ -52,6 +52,10 @@ class UIServerTests(unittest.TestCase):
         html = self.request("/").read().decode()
         self.assertIn(self.ui.token, html)
         self.assertIn("CyrusAsha ProxyHub", html)
+        self.assertIn("DASHBOARD LOOPBACK ONLY · LISTENER IP CONFIGURABLE", html)
+        self.assertIn("Closing this page will not stop ProxyHub", html)
+        css = self.request("/styles.css").read().decode()
+        self.assertIn("object-fit:contain", css)
         image = self.request("/assets/CyrusAsha-Banner.png").read()
         self.assertTrue(image.startswith(b"\x89PNG\r\n\x1a\n"))
         self.assertIn(b"MIT License", self.request("/licenses/LICENSE").read())
@@ -70,6 +74,35 @@ class UIServerTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(result["config"]["ui"]["language"], "fa")
         self.assertFalse(result["proxies"]["http"]["running"])
+
+    def test_fallback_config_starts_only_the_selected_listener_and_can_stop_it(self):
+        probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+        probe.close()
+
+        started = json.loads(self.request(
+            "/api/config",
+            method="POST",
+            body={
+                "ui": {"proxyProtocol": "http"},
+                "proxies": {
+                    "http": {"enabled": True, "bindAddress": "127.0.0.1", "port": port},
+                    "socks5": {"enabled": False},
+                },
+            },
+        ).read())
+        self.assertTrue(started["proxies"]["http"]["running"])
+        self.assertFalse(started["proxies"]["socks5"]["running"])
+        self.assertEqual(started["proxies"]["http"]["endpoint"], f"127.0.0.1:{port}")
+
+        stopped = json.loads(self.request(
+            "/api/config",
+            method="POST",
+            body={"proxies": {"http": {"enabled": False}, "socks5": {"enabled": False}}},
+        ).read())
+        self.assertFalse(stopped["proxies"]["http"]["running"])
+        self.assertFalse(stopped["proxies"]["socks5"]["running"])
 
     def test_config_api_round_trips_a_proxy_bind_address(self):
         result = json.loads(self.request(

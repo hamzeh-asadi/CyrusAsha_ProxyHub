@@ -2,11 +2,11 @@
 
 ## 1. Source requirements / نیازمندی‌های سورس
 
-**English.** Runtime application code uses Python 3.10+ standard-library modules only. For local tests, Python 3.10+ is enough. Node.js is optional and is used only for `node --check` on the plain JavaScript file; it is not needed by the packaged app or its build.
+**English.** Runtime code uses Python 3.10+ standard-library modules and Tkinter for the native desktop window. The Windows build must use a Python distribution that includes Tk; PyInstaller bundles its Tcl/Tk runtime. Python builds without Tk retain the loopback browser fallback. Node.js is optional and used only to syntax-check the legacy fallback UI.
 
 <div dir="rtl">
 
-**فارسی.** کد برنامه در زمان اجرا فقط از کتابخانهٔ استاندارد Python نسخهٔ 3.10 یا بالاتر استفاده می‌کند. برای آزمون محلی Python 3.10+ کافی است. Node.js اختیاری است و فقط برای `node --check` فایل JavaScript خالص به‌کار می‌رود؛ برنامهٔ بسته‌بندی‌شده یا ساخت آن به Node نیاز ندارد.
+**فارسی.** کد اجرا از کتابخانهٔ استاندارد Python 3.10+ و Tkinter برای پنجرهٔ بومی دسکتاپ استفاده می‌کند. ساخت ویندوز باید با توزیع Python دارای Tk انجام شود؛ PyInstaller محیط Tcl/Tk را بسته‌بندی می‌کند. نسخه‌های Python بدون Tk رابط مرورگری Loopback را به‌عنوان جایگزین دارند. Node.js اختیاری است و فقط برای بررسی نحو رابط جایگزین قدیمی به‌کار می‌رود.
 
 </div>
 
@@ -52,46 +52,46 @@ node --check cyrusasha_proxyhub/web/app.js
 
 </div>
 
-**English.** The CI and release workflows smoke-test the Windows executable with `PATH` restricted to Windows system folders and `PYTHONHOME`/`PYTHONPATH` removed. The test launches the packaged app, checks the local dashboard, and confirms both proxy listeners are running; it therefore catches accidental dependence on a separately installed Python runtime. Before a public stable release, also test on a clean Windows 10/11 user account and verify manual client configuration, DPAPI persistence, quit behavior, and that system proxy settings remain unchanged. A source test on Linux is not a substitute for clean-machine acceptance.
+**English.** The Windows smoke workflow restricts `PATH` to Windows system folders and removes `PYTHONHOME`/`PYTHONPATH`. It runs a bundled loopback-listener self-test, then launches the native window and verifies its taskbar-visible window title. This catches missing Python/Tk runtimes and broken app startup. Before a stable release, also verify manual client setup, optional password behavior, clean exit, and unchanged system proxy settings on a clean Windows 10/11 account.
 
 <div dir="rtl">
 
-**فارسی.** گردش‌کارهای CI و انتشار، فایل اجرایی ویندوز را با `PATH` محدود به پوشه‌های سیستمی ویندوز و بدون `PYTHONHOME`/`PYTHONPATH` اجرا می‌کنند. آزمون، برنامهٔ بسته‌بندی‌شده را راه می‌اندازد، داشبورد محلی را می‌سنجد و فعال‌بودن هر دو شنوندهٔ پروکسی را تأیید می‌کند؛ بنابراین وابستگی ناخواسته به Python نصب‌شدهٔ جداگانه آشکار می‌شود. پیش از انتشار پایدار عمومی، آن را در حساب Windows 10/11 تمیز هم اجرا کنید و پیکربندی دستی کلاینت، ماندگاری DPAPI، رفتار خروج و ثابت‌ماندن تنظیم پروکسی سیستم را بسنجید. آزمون سورس روی Linux جای پذیرش نهایی روی سیستم تمیز را نمی‌گیرد.
+**فارسی.** آزمون ویندوز `PATH` را به پوشه‌های سیستمی محدود و `PYTHONHOME`/`PYTHONPATH` را حذف می‌کند. ابتدا خودآزمایی شنوندهٔ Loopback بسته‌بندی‌شده را اجرا می‌کند، سپس پنجرهٔ بومی را باز و عنوان پنجرهٔ قابل‌مشاهده در Taskbar را بررسی می‌کند. این کار Runtime ناقص Python/Tk یا شروع‌نشدن برنامه را آشکار می‌کند. پیش از انتشار پایدار، تنظیم دستی کلاینت، گذرواژهٔ اختیاری، خروج تمیز و ثابت‌ماندن تنظیم پروکسی سیستم را در حساب Windows 10/11 تمیز هم بررسی کنید.
 
 </div>
 
 ## 3. Run from source / اجرای سورس
 
 ```bash
-python -m cyrusasha_proxyhub --no-browser
+python -m cyrusasha_proxyhub
 ```
 
-**English.** The command starts the local listeners and dashboard without opening a browser automatically. The application uses the standard per-user config path unless `--config PATH` is supplied. `Ctrl+C` shuts down the process; the UI also has **Settings & about → Quit ProxyHub**.
+**English.** The command opens the native one-window app when Tk is available; otherwise it uses the loopback browser fallback. Listeners start only after the user clicks **Start proxy**. The app uses the per-user config path unless `--config PATH` is supplied. `Ctrl+C` stops a source-launched process.
 
 <div dir="rtl">
 
-**فارسی.** این دستور شنونده‌های محلی و داشبورد را بدون بازکردن خودکار مرورگر اجرا می‌کند. برنامه از مسیر تنظیمات کاربر استفاده می‌کند، مگر این‌که `--config PATH` بدهید. `Ctrl+C` فرایند را متوقف می‌کند؛ در رابط نیز **Settings & about → Quit ProxyHub** وجود دارد.
+**فارسی.** اگر Tk در دسترس باشد، این دستور پنجرهٔ بومی و ساده را باز می‌کند؛ در غیر این صورت از رابط مرورگری Loopback استفاده می‌شود. شنونده‌ها فقط پس از زدن **Start proxy** روشن می‌شوند. برنامه از مسیر تنظیمات کاربر استفاده می‌کند، مگر این‌که `--config PATH` بدهید. `Ctrl+C` اجرای سورس را متوقف می‌کند.
 
 </div>
 
 ## 4. Project layout / ساختار پروژه
 
 ```text
-cyrusasha_proxyhub/   Python-standard-library application and web UI
-  app.py              Process lifecycle and CLI
+cyrusasha_proxyhub/   Python-standard-library proxy core and desktop UI
+  app.py              Process lifecycle, desktop launch, and CLI
+  desktop.py          One-window Tk app with a single endpoint field
   config.py           Validation, atomic persistence, DPAPI hooks
   events.py           Bounded event bus and JSONL/CSV exports
   manager.py          Configurable IPv4 proxy-listener lifecycle
   http_proxy.py       HTTP forward + CONNECT
   socks_proxy.py      SOCKS4/4a/5 TCP CONNECT
-  upstream.py         Direct, HTTP and SOCKS5 upstream transport
-  ui_server.py        Local dashboard API, static assets and SSE
-  web/                Plain bilingual HTML/CSS/JavaScript
-assets/               Shared CyrusAsha brand image and notice
+  ui_server.py        Loopback browser fallback API, assets and SSE
+  web/                Legacy bilingual HTML/CSS/JavaScript fallback
+assets/               Shared artwork, generated taskbar icons, and notices
 docs/                 User guide, architecture and corrected master prompt
 tests/                Loopback protocol, config and UI tests
 scripts/build.py      Native optimized one-file PyInstaller build
-scripts/smoke_windows.ps1  Verify bundled runtime, dashboard, and proxy listeners
+scripts/smoke_windows.ps1  Verify bundled runtime, taskbar window, and listener
 ```
 
 **English.** Keep the user-facing feature claims aligned with tests and the current support matrix. A UI form does not count as an implemented feature unless validation, runtime behavior, logs, and tests cover it.
