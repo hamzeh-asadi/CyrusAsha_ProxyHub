@@ -61,6 +61,28 @@ class UIServerTests(unittest.TestCase):
         self.assertIn(b"MIT License", self.request("/licenses/LICENSE").read())
         self.assertIn(b"Copyright", self.request("/licenses/CYRUSASHA-ARTWORK-LICENSE.txt").read())
 
+    def test_dashboard_automatically_uses_a_free_loopback_port_when_preferred_port_is_busy(self):
+        occupied = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        occupied.bind(("127.0.0.1", 0))
+        occupied.listen(1)
+        requested_port = occupied.getsockname()[1]
+        self.store.set_ui_port(requested_port)
+        fallback = LocalUIServer(self.store, self.events, self.manager, self.stop.set)
+        try:
+            selected_port = fallback.server.server_port
+            self.assertNotEqual(selected_port, requested_port)
+            self.assertEqual(fallback.server.server_address[0], "127.0.0.1")
+            self.assertEqual(self.store.get()["ui"]["port"], selected_port)
+            self.assertTrue(any(
+                event["protocol"] == "UI"
+                and event["target"] == f"127.0.0.1:{selected_port}"
+                and "automatically using free loopback port" in event["message"]
+                for event in self.events.snapshot(limit=20)
+            ))
+        finally:
+            fallback.server.server_close()
+            occupied.close()
+
     def test_api_requires_token_and_returns_redacted_config(self):
         with self.assertRaises(HTTPError) as error:
             self.request("/api/state", token=False)

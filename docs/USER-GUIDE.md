@@ -28,13 +28,13 @@ Minimize the window to keep the proxy running. **Stop proxy** stops the listener
 
 **English.** The address is where client devices connect to this computer. Keep `127.0.0.1` for this computer only. To allow a device on your trusted LAN, enter the private IPv4 address already assigned to the computer running ProxyHub, for example `192.168.1.25:8118`. The address must belong to this computer; an address belonging to the router will not work. Use a free port from `1024` to `65535`. `0.0.0.0`, public IPs, hostnames, and IPv6 are not accepted.
 
-If ProxyHub cannot bind, it shows an error. Check that the IP is assigned to this computer and that no other program is using the port. Changing this address affects **incoming clients only**; it does not select an outbound network adapter or change the VPN route.
+If the proxy port is busy, ProxyHub shows an error instead of silently switching ports: client apps need to use the exact endpoint shown by ProxyHub. Enter another free port and start again. Also check that the IP is assigned to this computer. Changing this address affects **incoming clients only**; it does not select an outbound network adapter or change the VPN route.
 
 <div dir="rtl">
 
 **فارسی.** این نشانی مشخص می‌کند کلاینت‌ها از کجا به همین رایانه وصل شوند. برای استفاده فقط روی این رایانه، `127.0.0.1` را نگه دارید. برای اتصال دستگاهی در LAN مورداعتماد، IPv4 خصوصی‌ای را وارد کنید که از قبل روی رایانهٔ ProxyHub تنظیم شده است؛ برای نمونه `192.168.1.25:8118`. IP باید متعلق به همین رایانه باشد؛ IP روتر کار نمی‌کند. درگاهی آزاد بین `1024` تا `65535` انتخاب کنید. `0.0.0.0`، IP عمومی، نام میزبان و IPv6 پذیرفته نمی‌شوند.
 
-اگر ProxyHub نتواند به IP/درگاه متصل شود، خطا را نشان می‌دهد. بررسی کنید IP روی همین رایانه تنظیم شده و برنامهٔ دیگری از درگاه استفاده نمی‌کند. تغییر این نشانی فقط بر **کلاینت‌های ورودی** اثر دارد؛ کارت شبکهٔ خروجی یا مسیر VPN را انتخاب نمی‌کند.
+اگر درگاه پروکسی اشغال باشد، ProxyHub خطا می‌دهد و بی‌صدا درگاه را عوض نمی‌کند؛ برنامه‌های کلاینت باید به همان نقطهٔ اتصال ProxyHub وصل شوند. یک درگاه آزاد دیگر وارد و دوباره شروع کنید. همچنین بررسی کنید IP روی همین رایانه تنظیم شده باشد. تغییر این نشانی فقط بر **کلاینت‌های ورودی** اثر دارد؛ کارت شبکهٔ خروجی یا مسیر VPN را انتخاب نمی‌کند.
 
 </div>
 

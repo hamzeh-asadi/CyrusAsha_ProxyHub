@@ -47,6 +47,8 @@ A small portable desktop proxy app: choose HTTP or SOCKS5, enter one `IP:port`, 
 3. Select **HTTP** or **SOCKS5**, enter one address such as `127.0.0.1:8118`, and click **Start proxy**. To use it, enter that same type, IP, and port in the app that should use the proxy. ProxyHub never changes Windows' system-wide proxy settings automatically.
 4. Minimize the window to keep the proxy running. Click **Stop proxy** or exit the app to stop it.
 
+The native desktop window does not need an application/dashboard port. On Python builds that must use the browser fallback, ProxyHub prefers the configured local UI port (9090 by default) and asks the operating system for a free loopback port if that port is occupied. The proxy endpoint is separate and remains user-configurable; if its port is busy, ProxyHub reports an error rather than silently changing the address clients need to use.
+
 ### Optional LAN sharing
 
 The default address is `127.0.0.1:8118` for HTTP (or `127.0.0.1:1080` for SOCKS5), which allows connections from this computer only. To share it on a trusted LAN, enter the ProxyHub computer's private IPv4 address and chosen port, for example `172.16.2.136:34567`. That IP must already belong to this computer; do not use a router address or `0.0.0.0`.
@@ -66,6 +68,8 @@ If Windows SmartScreen warns about an unsigned/unfamiliar executable, that is a 
 ۳. **HTTP** یا **SOCKS5** را انتخاب کنید، یک نشانی مانند `127.0.0.1:8118` وارد و **Start proxy** را بزنید. برای استفاده، همان نوع پروکسی، IP و درگاه را در برنامهٔ موردنظرتان وارد کنید. ProxyHub تنظیم سراسری پروکسی ویندوز را خودکار تغییر نمی‌دهد.
 
 ۴. برای ادامهٔ کار، پنجره را کوچک کنید؛ پروکسی فعال می‌ماند. با **Stop proxy** یا خروج از برنامه، شنونده متوقف می‌شود.
+
+پنجرهٔ دسکتاپ بومی به درگاه اجرای جداگانه نیاز ندارد. اگر نسخهٔ Python بدون Tk ناچار به استفاده از رابط مرورگری شود، ProxyHub ابتدا درگاه محلی تنظیم‌شده (پیش‌فرض ۹۰۹۰) را امتحان می‌کند و اگر اشغال باشد، سیستم‌عامل یک درگاه آزاد Loopback انتخاب می‌کند. درگاه خود پروکسی جدا و قابل‌تنظیم است؛ اگر اشغال باشد، برنامه خطا می‌دهد و بی‌صدا آن را عوض نمی‌کند، چون کلاینت باید به همان نشانی وصل شود.
 
 ### اشتراک‌گذاری اختیاری در LAN
 
