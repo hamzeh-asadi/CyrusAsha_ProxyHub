@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ipaddress
 import socket
+import threading
 
 
 def _is_private_ipv4(address: str) -> bool:
@@ -36,7 +37,7 @@ def _routed_local_ipv4() -> str | None:
     return address
 
 
-def _hostname_ipv4_addresses() -> list[str]:
+def _hostname_ipv4_addresses_raw() -> list[str]:
     candidates: list[str] = []
     try:
         _, _, addresses = socket.gethostbyname_ex(socket.gethostname())
@@ -51,18 +52,38 @@ def _hostname_ipv4_addresses() -> list[str]:
     return list(dict.fromkeys(candidates))
 
 
+def _hostname_ipv4_addresses(timeout: float = 2.0) -> list[str]:
+    """Look up this host's own IPv4 addresses without ever blocking for long.
+
+    Some resolver stacks stall for minutes on the machine's own hostname, so the
+    lookup runs in a daemon thread and the callers fall back to loopback when it
+    does not answer within ``timeout`` seconds.
+    """
+    result: list[str] = []
+
+    def worker() -> None:
+        nonlocal result
+        result = _hostname_ipv4_addresses_raw()
+
+    lookup = threading.Thread(target=worker, name="cyrusasha-dns-lookup", daemon=True)
+    lookup.start()
+    lookup.join(timeout)
+    return result
+
+
 def detect_system_ipv4() -> str:
     """Detect this computer's primary private IPv4 address for the listener.
 
     Prefers the address the OS would route through. Only private RFC1918
     addresses are suggested because the listener refuses to bind public or
     wildcard addresses; loopback is the safe fallback when no private address
-    is available.
+    is available. The routing probe never sends a packet; the hostname scan is
+    skipped entirely when the probe already yielded a private address.
     """
-    candidates: list[str] = []
     routed = _routed_local_ipv4()
-    if routed:
-        candidates.append(routed)
+    if routed and _is_private_ipv4(routed):
+        return routed
+    candidates = [routed] if routed else []
     candidates.extend(_hostname_ipv4_addresses())
     for candidate in candidates:
         if _is_private_ipv4(candidate):
