@@ -2,11 +2,11 @@
 
 ## 1. Design decision / تصمیم معماری
 
-**English.** The Windows target is a double-click desktop app with no separately installed runtime, installer, or system-wide modifications. The user-facing UI is a single Tk window: choose HTTP or SOCKS5, set one IPv4:port, optionally add client credentials, then start or stop. PyInstaller bundles Python/Tk, the artwork, and the matching app icon. A local browser UI remains only as a fallback on Python builds without Tk; the Windows package opens a taskbar-visible native window and does not launch HTML in a browser.
+**English.** The Windows target is a double-click desktop app with no separately installed runtime, installer, or system-wide modifications. One native Tk window has **Proxy** and **Activity & logs** tabs. The Proxy tab chooses HTTP or SOCKS5, sets one IPv4:port, optionally adds client credentials, and starts/stops the listener; the logs tab shows live client IPs and recent program events. PyInstaller bundles Python/Tk, the optimized brand rendition, and the matching app icon. A local browser UI remains only as a fallback on Python builds without Tk; the Windows package opens a taskbar-visible native window and does not launch HTML in a browser.
 
 <div dir="rtl">
 
-**فارسی.** هدف ویندوز، برنامهٔ دسکتاپی است که با دوبار کلیک و بدون Runtime جداگانه، نصب‌کننده یا تغییر سراسری سیستم اجرا شود. رابط کاربر یک پنجرهٔ Tk است: HTTP یا SOCKS5 را انتخاب کنید، یک IPv4:port بگذارید، در صورت نیاز اطلاعات ورود بدهید و شروع/توقف کنید. PyInstaller، Python/Tk، تصویر برند و آیکن هماهنگ برنامه را بسته‌بندی می‌کند. رابط مرورگری محلی فقط در نسخه‌های Python بدون Tk نقش جایگزین دارد؛ بستهٔ ویندوز پنجرهٔ بومیِ قابل‌مشاهده در Taskbar را باز می‌کند و HTML را در مرورگر نشان نمی‌دهد.
+**فارسی.** هدف ویندوز، برنامهٔ دسکتاپی است که با دوبار کلیک و بدون Runtime جداگانه، نصب‌کننده یا تغییر سراسری سیستم اجرا شود. یک پنجرهٔ بومی Tk دو زبانهٔ **Proxy** و **Activity & logs** دارد. در زبانهٔ پروکسی HTTP یا SOCKS5 را انتخاب می‌کنید، یک IPv4:port می‌گذارید، در صورت نیاز اطلاعات ورود می‌دهید و شنونده را شروع/متوقف می‌کنید؛ زبانهٔ گزارش‌ها IP کلاینت‌های فعلی و رویدادهای اخیر را نشان می‌دهد. PyInstaller، Python/Tk، نسخهٔ بهینه‌شدهٔ تصویر برند و آیکن هماهنگ برنامه را بسته‌بندی می‌کند. رابط مرورگری محلی فقط در نسخه‌های Python بدون Tk نقش جایگزین دارد؛ بستهٔ ویندوز پنجرهٔ بومیِ قابل‌مشاهده در Taskbar را باز می‌کند و HTML را در مرورگر نشان نمی‌دهد.
 
 </div>
 
@@ -28,7 +28,7 @@ flowchart LR
     SOCKS["SOCKS4/4a/5 TCP CONNECT\nconfigured IPv4:port"]
     Route["Proxy routing\nOS route / configured upstream"]
     Logs["Bounded event buffer\noptional rotating JSONL"]
-    UI["One-window Tk desktop UI\none active protocol + one IP:port"]
+    UI["One-window Tk UI\nProxy + Activity & logs tabs"]
     Fallback["Loopback browser fallback\nonly when Tk is unavailable"]
     Config["ConfigStore\natomic JSON + DPAPI on Windows"]
   end
@@ -88,29 +88,29 @@ flowchart LR
 
 ## 5. Data minimization / کمینه‌سازی داده
 
-**English.** Proxy events record the client address, protocol/method, destination host and port, result, duration, and byte counts. The code does not intentionally log URL paths, query strings, request or response bodies, HTTP authorization values, or saved proxy passwords. UI API config responses replace secret values with an empty field and a `passwordSet` boolean.
+**English.** Proxy events record the client address, protocol/method, destination host and port, result, duration, and byte counts. Listener handlers also emit connect/disconnect events; the native Activity & logs tab shows current client IPs and the newest 300 events. The code does not intentionally log URL paths, query strings, request or response bodies, HTTP authorization values, or saved proxy passwords. UI API config responses replace secret values with an empty field and a `passwordSet` boolean.
 
 <div dir="rtl">
 
-**فارسی.** رویداد پروکسی نشانی کلاینت، پروتکل/روش، میزبان و درگاه مقصد، نتیجه، مدت و شمار بایت را ثبت می‌کند. کد عمداً مسیر URL، رشتهٔ Query، بدنهٔ درخواست/پاسخ، مقدار Authorization یا گذرواژهٔ پروکسی را گزارش نمی‌کند. پاسخ تنظیمات API رابط، مقدار مخفی را با فیلد خالی و بولین `passwordSet` جایگزین می‌کند.
+**فارسی.** رویدادهای پروکسی نشانی کلاینت، پروتکل/روش، میزبان و درگاه مقصد، نتیجه، مدت و شمار بایت را ثبت می‌کنند. Handlerهای شنونده رویدادهای اتصال/قطع را نیز می‌فرستند؛ زبانهٔ رخدادها و گزارش‌های دسکتاپ IP کلاینت‌های فعلی و ۳۰۰ رویداد تازه را نمایش می‌دهد. کد عمداً مسیر URL، رشتهٔ Query، بدنهٔ درخواست/پاسخ، مقدار Authorization یا گذرواژهٔ پروکسی را گزارش نمی‌کند. پاسخ تنظیمات API رابط، مقدار مخفی را با فیلد خالی و بولین `passwordSet` جایگزین می‌کند.
 
 </div>
 
-**English.** In-memory retention is configurable from 1,000 to 100,000 events. Log export only exports the records currently retained and matching the UI filter. Persisted logs are local files under the user's profile; they are not uploaded.
+**English.** In-memory retention is configurable from 1,000 to 100,000 events. The native Activity & logs tab renders the newest 300 events; it currently has no filter or export controls. File persistence is optional and off by default; persisted logs remain local under the user's profile and are never uploaded.
 
 <div dir="rtl">
 
-**فارسی.** نگه‌داری حافظه از ۱٬۰۰۰ تا ۱۰۰٬۰۰۰ رویداد قابل تنظیم است. خروجی گزارش فقط رکوردهای موجود و منطبق با فیلتر رابط را می‌گیرد. گزارش‌های پایدار فایل‌های محلی پروفایل کاربرند و بارگذاری نمی‌شوند.
+**فارسی.** نگه‌داری حافظه از ۱٬۰۰۰ تا ۱۰۰٬۰۰۰ رویداد قابل تنظیم است. زبانهٔ رخدادها و گزارش‌ها در دسکتاپ ۳۰۰ رویداد تازه را نشان می‌دهد و فعلاً کنترل فیلتر یا خروجی‌گرفتن ندارد. ذخیرهٔ فایل اختیاری و به‌طور پیش‌فرض خاموش است؛ گزارش‌های پایدار محلی و زیر پروفایل کاربر می‌مانند و بارگذاری نمی‌شوند.
 
 </div>
 
 ## 6. Packaging / بسته‌بندی
 
-**English.** The target-OS PyInstaller build embeds the desktop runtime and complete brand image. Windows uses a windowed executable with the same artwork compiled as its `.ico` application/taskbar icon; macOS uses the matching `.icns`. The Windows smoke test checks that the window appears and that a bundled loopback listener can accept a connection.
+**English.** The target-OS PyInstaller build embeds the desktop runtime and an optimized 256×256 rendition of the full brand artwork. It includes only the runtime artwork needed on that platform: Windows uses a windowed executable with the CyrusAsha `.ico` compiled into the PE file and also available to Tk at runtime; macOS uses the matching `.icns`; Linux needs only the PNG shown in the window. The Windows smoke test checks the taskbar window, compares the executable's extracted icon with the branded `.ico`, and verifies that a bundled loopback listener accepts a connection.
 
 <div dir="rtl">
 
-**فارسی.** ساخت PyInstaller روی سیستم‌عامل هدف، محیط دسکتاپ و تصویر کامل برند را بسته‌بندی می‌کند. نسخهٔ ویندوز پنجره‌ای است و همان تصویر به‌صورت آیکن `.ico` برنامه/Taskbar در فایل اجرایی قرار می‌گیرد؛ macOS از `.icns` هماهنگ استفاده می‌کند. آزمون ویندوز ظاهرشدن پنجره و پذیرش اتصال توسط شنوندهٔ Loopback بسته‌بندی‌شده را بررسی می‌کند.
+**فارسی.** ساخت PyInstaller روی سیستم‌عامل هدف، محیط دسکتاپ و نسخهٔ بهینه‌شدهٔ ۲۵۶×۲۵۶ از اثر کامل برند را بسته‌بندی می‌کند. فقط دارایی‌های لازم برای همان سیستم‌عامل همراه فایل می‌آیند: ویندوز فایل اجرایی پنجره‌ای دارد که آیکن CyrusAsha با `.ico` در PE جاسازی و برای Tk نیز در زمان اجرا در دسترس است؛ macOS از `.icns` هماهنگ استفاده می‌کند؛ Linux فقط به PNG نمایش‌داده‌شده در پنجره نیاز دارد. آزمون ویندوز پنجرهٔ Taskbar، تطابق آیکن استخراج‌شده از فایل اجرایی با `.ico` برند و پذیرش اتصال توسط شنوندهٔ Loopback بسته‌بندی‌شده را بررسی می‌کند.
 
 </div>
 
@@ -131,4 +131,4 @@ flowchart LR
 | Filtering / فیلتر | Exact hostname and subdomain block / مسدودسازی میزبان و زیر دامنه | Privoxy actions, regex filters, auto blocklists / قواعد Privoxy، Regex، فهرست خودکار |
 | Listener binding / اتصال شنونده | Per-listener IPv4; loopback default; explicit RFC1918 LAN address / IPv4 مستقل برای شنونده؛ Loopback پیش‌فرض؛ IP خصوصی RFC1918 اختیاری برای LAN | Wildcard, public, or IPv6 listener addresses / نشانی Wildcard، عمومی یا IPv6 برای شنونده |
 | Outbound route / مسیر خروجی | Direct, HTTP or SOCKS5 upstream, domain bypass / مستقیم، بالادست HTTP/SOCKS5، عبور دامنه‌ای | Arbitrary rule graph, forced outbound-interface binding / گراف قانون دلخواه، اجبار اتصال خروجی به رابط خاص |
-| Desktop / دسکتاپ | Portable native window, one endpoint, taskbar icon / پنجرهٔ بومی قابل‌حمل، یک نقطهٔ اتصال، آیکن Taskbar | Windows service, tray, auto-start, global proxy mutation / سرویس ویندوز، Tray، اجرای خودکار، تغییر پروکسی سراسری |
+| Desktop / دسکتاپ | Portable native window with Proxy and Activity & logs tabs, one endpoint, live client IPs, matching taskbar icon / پنجرهٔ بومی با زبانه‌های پروکسی و گزارش، یک نقطهٔ اتصال، نمایش زندهٔ IP کلاینت‌ها و آیکن هماهنگ Taskbar | Windows service, tray, auto-start, global proxy mutation / سرویس ویندوز، Tray، اجرای خودکار، تغییر پروکسی سراسری |

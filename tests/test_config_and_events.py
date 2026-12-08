@@ -105,6 +105,54 @@ class EventBusTests(unittest.TestCase):
         self.assertEqual(bus.stats()["totalRequests"], 1)
         bus.unsubscribe(queue)
 
+    def test_connected_client_tracking_groups_ips_and_records_lifecycle(self):
+        bus = EventBus()
+        first = bus.client_connected("192.168.1.25", "HTTP")
+        second = bus.client_connected("192.168.1.25", "HTTP")
+        other = bus.client_connected("192.168.1.40", "SOCKS")
+
+        self.assertEqual(bus.connected_clients(), [
+            {"client": "192.168.1.25", "connections": 2, "protocols": ["HTTP"]},
+            {"client": "192.168.1.40", "connections": 1, "protocols": ["SOCKS"]},
+        ])
+        bus.client_disconnected(first)
+        self.assertEqual(bus.connected_clients()[0]["connections"], 1)
+        bus.client_disconnected(second)
+        bus.client_disconnected(other)
+        self.assertEqual(bus.connected_clients(), [])
+
+        events = bus.snapshot(limit=10)
+        self.assertEqual([event["status"] for event in events], [
+            "connected", "connected", "connected", "disconnected", "disconnected", "disconnected",
+        ])
+        self.assertEqual(events[0]["client"], "192.168.1.25")
+
+    def test_event_retention_and_opt_in_jsonl_rotation(self):
+        bus = EventBus(max_entries=1000)
+        for index in range(1001):
+            bus.publish(message=f"event {index}")
+        retained = bus.snapshot(limit=0)
+        self.assertEqual(len(retained), 1000)
+        self.assertEqual((retained[0]["id"], retained[-1]["id"]), (2, 1001))
+
+        with tempfile.TemporaryDirectory() as tempdir:
+            log_path = Path(tempdir) / "logs" / "proxyhub.jsonl"
+            bus.configure(1000, False, log_path)
+            bus.publish(message="not persisted")
+            self.assertFalse(log_path.exists())
+
+            log_path.parent.mkdir(parents=True)
+            log_path.write_bytes(b"x" * (5 * 1024 * 1024))
+            for index in range(1, 4):
+                log_path.with_suffix(f".jsonl.{index}").write_text(f"backup {index}", encoding="utf-8")
+            bus.configure(1000, True, log_path)
+            bus.publish(message="persisted")
+
+            self.assertEqual(json.loads(log_path.read_text(encoding="utf-8").splitlines()[-1])["message"], "persisted")
+            self.assertEqual(log_path.with_suffix(".jsonl.1").stat().st_size, 5 * 1024 * 1024)
+            self.assertEqual(log_path.with_suffix(".jsonl.2").read_text(encoding="utf-8"), "backup 1")
+            self.assertEqual(log_path.with_suffix(".jsonl.3").read_text(encoding="utf-8"), "backup 2")
+
 
 if __name__ == "__main__":
     unittest.main()

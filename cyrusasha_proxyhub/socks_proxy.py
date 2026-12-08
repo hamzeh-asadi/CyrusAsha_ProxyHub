@@ -3,16 +3,17 @@ from __future__ import annotations
 import hmac
 import ipaddress
 import socket
-import socketserver
 import time
 from typing import Any
 
-from .http_proxy import ThreadedTCPServer
+from .http_proxy import ProxyRequestHandler, ThreadedTCPServer
 from .transport import relay_bidirectional
 from .upstream import ProxyConnectError, domain_matches, open_tunnel, read_exact
 
 
-class SOCKSProxyHandler(socketserver.BaseRequestHandler):
+class SOCKSProxyHandler(ProxyRequestHandler):
+    client_protocol = "SOCKS"
+
     def handle(self) -> None:
         client: socket.socket = self.request
         client.settimeout(30)

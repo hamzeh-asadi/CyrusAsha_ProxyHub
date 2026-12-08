@@ -19,9 +19,50 @@ class EventBus:
         self._events: deque[dict[str, Any]] = deque(maxlen=max_entries)
         self._subscribers: set[Queue[dict[str, Any]]] = set()
         self._next_id = 1
+        self._next_connection_id = 1
+        self._active_connections: dict[int, tuple[str, str]] = {}
         self._log_path: Path | None = None
         self._file_enabled = False
         self._write_error_reported = False
+
+    def client_connected(self, client: str, protocol: str) -> int:
+        """Track and log an accepted listener connection; return its private handle."""
+        with self._lock:
+            connection_id = self._next_connection_id
+            self._next_connection_id += 1
+            client_address = str(client)
+            client_protocol = str(protocol)
+            self._active_connections[connection_id] = (client_address, client_protocol)
+            self.publish(
+                level="INFO", component="CyrusAsha.Core", protocol=client_protocol,
+                client=client_address, status="connected", message="Client connected to listener.",
+            )
+            return connection_id
+
+    def client_disconnected(self, connection_id: int) -> None:
+        """Remove a listener connection and log its disconnection if it was tracked."""
+        with self._lock:
+            connection = self._active_connections.pop(connection_id, None)
+            if connection is None:
+                return
+            client, protocol = connection
+            self.publish(
+                level="INFO", component="CyrusAsha.Core", protocol=protocol,
+                client=client, status="disconnected", message="Client disconnected from listener.",
+            )
+
+    def connected_clients(self) -> list[dict[str, Any]]:
+        """Return current client IPs grouped with active connection and protocol counts."""
+        with self._lock:
+            clients: dict[str, dict[str, Any]] = {}
+            for client, protocol in self._active_connections.values():
+                entry = clients.setdefault(client, {"client": client, "connections": 0, "protocols": set()})
+                entry["connections"] += 1
+                entry["protocols"].add(protocol)
+            return [
+                {"client": client, "connections": item["connections"], "protocols": sorted(item["protocols"])}
+                for client, item in sorted(clients.items())
+            ]
 
     def configure(self, max_entries: int, persist_to_file: bool, log_path: Path) -> None:
         max_entries = max(1000, min(100000, int(max_entries)))

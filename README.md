@@ -5,7 +5,7 @@
 
 **Your laptop. Your route. Your rules.**
 
-A small portable desktop proxy app: choose HTTP or SOCKS5, enter one `IP:port`, and press Start.
+A portable desktop proxy app: choose HTTP or SOCKS5, enter one `IP:port`, press Start, and use the Activity & logs tab to see live client IPs and recent events.
 
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows)](#download--run--دانلود-و-اجرا)
 [![Runtime](https://img.shields.io/badge/end--user%20runtime-bundled-success)](#zero-prerequisites--پیش%E2%80%8Cنیاز-صفر)
@@ -20,19 +20,19 @@ A small portable desktop proxy app: choose HTTP or SOCKS5, enter one `IP:port`, 
 
 ## What this project is / این پروژه چیست؟
 
-**English.** CyrusAsha_ProxyHub is a small Windows-first desktop proxy. One simple window lets you choose HTTP or SOCKS5, enter one `IPv4:port`, optionally require a username and password, and start or stop the listener. The window is a normal taskbar app; closing a browser is unrelated, and minimizing the app leaves the proxy running. The portable `.exe` includes its runtime and app icon; no Python, Node.js, Docker, or installer is needed.
+**English.** CyrusAsha_ProxyHub is a small Windows-first desktop proxy. One native window has **Proxy** and **Activity & logs** tabs: choose HTTP or SOCKS5, enter one `IPv4:port`, optionally require a username and password, and start or stop the listener; the second tab shows active client IPs and recent program events. The window is a normal taskbar app; closing a browser is unrelated, and minimizing the app leaves the proxy running. The portable `.exe` includes its runtime and CyrusAsha app icon; no Python, Node.js, Docker, or installer is needed.
 
 <div dir="rtl">
 
-**فارسی.** `CyrusAsha_ProxyHub` یک پروکسی دسکتاپ ساده با اولویت ویندوز است. در یک پنجره، HTTP یا SOCKS5 را انتخاب می‌کنید، یک `IPv4:port` وارد می‌کنید، در صورت نیاز نام کاربری و گذرواژه می‌گذارید و شنونده را روشن یا خاموش می‌کنید. پنجره مثل برنامهٔ عادی در Taskbar دیده می‌شود؛ بستن مرورگر اثری ندارد و کوچک‌کردن پنجره پروکسی را روشن نگه می‌دارد. فایل قابل‌حمل `.exe` محیط اجرا و آیکن برنامه را همراه دارد و به Python، Node.js، Docker یا نصب‌کننده نیاز نیست.
+**فارسی.** `CyrusAsha_ProxyHub` یک پروکسی دسکتاپ ساده با اولویت ویندوز است. یک پنجرهٔ بومی دو زبانهٔ **Proxy** و **Activity & logs** دارد: HTTP یا SOCKS5 را انتخاب می‌کنید، یک `IPv4:port` وارد می‌کنید، در صورت نیاز نام کاربری و گذرواژه می‌گذارید و شنونده را روشن یا خاموش می‌کنید؛ زبانهٔ دوم IP کلاینت‌های متصل و رخدادهای اخیر را نشان می‌دهد. پنجره مثل برنامهٔ عادی در Taskbar دیده می‌شود؛ بستن مرورگر اثری ندارد و کوچک‌کردن پنجره پروکسی را روشن نگه می‌دارد. فایل قابل‌حمل `.exe` محیط اجرا و آیکن CyrusAsha را همراه دارد و به Python، Node.js، Docker یا نصب‌کننده نیاز نیست.
 
 </div>
 
-**Scope.** The proxy core provides HTTP forwarding, HTTPS `CONNECT`, and SOCKS TCP connections. The everyday desktop window intentionally exposes only the essentials: one protocol, one `IPv4:port`, optional client credentials, and Start/Stop. It is not a complete Privoxy or 3proxy replacement.
+**Scope.** The proxy core provides HTTP forwarding, HTTPS `CONNECT`, and SOCKS TCP connections. The **Proxy** tab intentionally exposes only the essentials: one protocol, one `IPv4:port`, optional client credentials, and Start/Stop. The **Activity & logs** tab adds live client-IP visibility and recent events without changing listener settings. This is not a complete Privoxy or 3proxy replacement.
 
 <div dir="rtl">
 
-**محدوده.** هستهٔ پروکسی، عبور HTTP، تونل HTTPS با `CONNECT` و اتصال TCP در SOCKS را فراهم می‌کند. پنجرهٔ معمولی عمداً فقط موارد ضروری را نشان می‌دهد: یک پروتکل، یک `IPv4:port`، اطلاعات ورود اختیاری و شروع/توقف. این برنامه جایگزین کامل Privoxy یا 3proxy نیست.
+**محدوده.** هستهٔ پروکسی، عبور HTTP، تونل HTTPS با `CONNECT` و اتصال TCP در SOCKS را فراهم می‌کند. زبانهٔ **Proxy** فقط موارد ضروری را دارد: یک پروتکل، یک `IPv4:port`، اطلاعات ورود اختیاری و شروع/توقف. زبانهٔ **Activity & logs** برای دیدن IP کلاینت‌های متصل و رویدادهای اخیر است و تنظیم شنونده را تغییر نمی‌دهد. این برنامه جایگزین کامل Privoxy یا 3proxy نیست.
 
 </div>
 
@@ -42,10 +42,13 @@ A small portable desktop proxy app: choose HTTP or SOCKS5, enter one `IP:port`, 
 
 ### English
 
-1. Download `CyrusAsha_ProxyHub-Windows-x64.exe` from **Releases** when a release is published.
-2. Double-click the `.exe`. The small desktop window opens directly and appears in the taskbar; no browser or administrator rights are needed.
-3. Select **HTTP** or **SOCKS5**, enter one address such as `127.0.0.1:8118`, and click **Start proxy**. To use it, enter that same type, IP, and port in the app that should use the proxy. ProxyHub never changes Windows' system-wide proxy settings automatically.
-4. Minimize the window to keep the proxy running. Click **Stop proxy** or exit the app to stop it.
+1. Download `CyrusAsha_ProxyHub-Windows-x64.exe` from the [v0.1.0-alpha.4 pre-release](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.4). This is an **alpha pre-release**, not a stable release.
+2. Verify the file against `SHA256SUMS.txt` from that release. In PowerShell, run `Get-FileHash .\CyrusAsha_ProxyHub-Windows-x64.exe -Algorithm SHA256` and compare the hash with the matching manifest entry.
+3. Double-click the `.exe`. The native window opens and appears in the taskbar; no browser or administrator rights are needed.
+4. Select **HTTP** or **SOCKS5**, enter one address such as `127.0.0.1:8118`, and click **Start proxy**. Enter that same type, IP, and port in the app that should use the proxy. ProxyHub never changes Windows' system-wide proxy settings automatically.
+5. Minimize the window to keep the proxy running. Click **Stop proxy** or exit the app to stop it.
+
+The same release page has the Linux x64 and macOS arm64 artifacts, license notices, and the SHA-256 manifest. Use only the artifact for your operating system.
 
 The native desktop window does not need an application/dashboard port. On Python builds that must use the browser fallback, ProxyHub prefers the configured local UI port (9090 by default) and asks the operating system for a free loopback port if that port is occupied. The proxy endpoint is separate and remains user-configurable; if its port is busy, ProxyHub reports an error rather than silently changing the address clients need to use.
 
@@ -61,13 +64,17 @@ If Windows SmartScreen warns about an unsigned/unfamiliar executable, that is a 
 
 ### فارسی
 
-۱. فایل `CyrusAsha_ProxyHub-Windows-x64.exe` را از بخش **Releases** مخزن بگیرید؛ زمانی که نسخه‌ای منتشر شده باشد. گردش‌کار انتشار، فایل اجرایی قابل‌حمل را می‌سازد؛ شاخهٔ فعلی وانمود نمی‌کند که باینریِ منتشرشده‌ای از قبل وجود دارد.
+۱. فایل `CyrusAsha_ProxyHub-Windows-x64.exe` را از [پیش‌انتشار `v0.1.0-alpha.4`](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.4) دریافت کنید. این نسخه **آلفا و پیش‌انتشار** است، نه نسخهٔ پایدار.
 
-۲. روی فایل `.exe` دوبار کلیک کنید. پنجرهٔ سادهٔ برنامه مستقیم باز می‌شود و در Taskbar دیده می‌شود؛ مرورگر و دسترسی مدیر لازم نیست.
+۲. فایل را با `SHA256SUMS.txt` همان صفحه بررسی کنید. در PowerShell دستور `Get-FileHash .\CyrusAsha_ProxyHub-Windows-x64.exe -Algorithm SHA256` را اجرا و هش را با سطر متناظر در مانیفست مقایسه کنید.
 
-۳. **HTTP** یا **SOCKS5** را انتخاب کنید، یک نشانی مانند `127.0.0.1:8118` وارد و **Start proxy** را بزنید. برای استفاده، همان نوع پروکسی، IP و درگاه را در برنامهٔ موردنظرتان وارد کنید. ProxyHub تنظیم سراسری پروکسی ویندوز را خودکار تغییر نمی‌دهد.
+۳. روی فایل `.exe` دوبار کلیک کنید. پنجرهٔ بومی برنامه مستقیم باز می‌شود و در Taskbar دیده می‌شود؛ مرورگر و دسترسی مدیر لازم نیست.
 
-۴. برای ادامهٔ کار، پنجره را کوچک کنید؛ پروکسی فعال می‌ماند. با **Stop proxy** یا خروج از برنامه، شنونده متوقف می‌شود.
+۴. **HTTP** یا **SOCKS5** را انتخاب کنید، یک نشانی مانند `127.0.0.1:8118` وارد و **Start proxy** را بزنید. برای استفاده، همان نوع پروکسی، IP و درگاه را در برنامهٔ موردنظرتان وارد کنید. ProxyHub تنظیم سراسری پروکسی ویندوز را خودکار تغییر نمی‌دهد.
+
+۵. برای ادامهٔ کار، پنجره را کوچک کنید؛ پروکسی فعال می‌ماند. با **Stop proxy** یا خروج از برنامه، شنونده متوقف می‌شود.
+
+همان صفحه خروجی Linux x64 و macOS arm64، اطلاعیه‌های مجوز و مانیفست SHA-256 را هم دارد. فقط فایل متناسب با سیستم‌عامل خود را اجرا کنید.
 
 پنجرهٔ دسکتاپ بومی به درگاه اجرای جداگانه نیاز ندارد. اگر نسخهٔ Python بدون Tk ناچار به استفاده از رابط مرورگری شود، ProxyHub ابتدا درگاه محلی تنظیم‌شده (پیش‌فرض ۹۰۹۰) را امتحان می‌کند و اگر اشغال باشد، سیستم‌عامل یک درگاه آزاد Loopback انتخاب می‌کند. درگاه خود پروکسی جدا و قابل‌تنظیم است؛ اگر اشغال باشد، برنامه خطا می‌دهد و بی‌صدا آن را عوض نمی‌کند، چون کلاینت باید به همان نشانی وصل شود.
 
@@ -121,7 +128,7 @@ curl.exe --proxy socks5h://127.0.0.1:1080 https://example.com/
 | **SOCKS4, SOCKS4a, and SOCKS5 TCP CONNECT.** SOCKS5 username/password authentication is supported. | **اتصال TCP در SOCKS4، SOCKS4a و SOCKS5.** احراز هویت نام‌کاربری/گذرواژه در SOCKS5 پشتیبانی می‌شود. |
 | **Optional local HTTP Basic authentication** and SOCKS5 username/password authentication. | **احراز هویت اختیاری HTTP Basic محلی** و احراز هویت نام‌کاربری/گذرواژه در SOCKS5. |
 | **One active listener at a time**: select HTTP or SOCKS5 and set one bind address and port. The safe default is `127.0.0.1`; private LAN IPv4 is opt-in. | **در هر لحظه یک شنونده**: HTTP یا SOCKS5 را انتخاب و یک IP و درگاه تعیین کنید. پیش‌فرض امن `127.0.0.1` است؛ IPv4 خصوصی LAN اختیاری است. |
-| **A deliberately simple bilingual desktop window** with one endpoint field, optional client credentials, Start/Stop controls, and the CyrusAsha artwork as the window/taskbar icon. | **پنجرهٔ دسکتاپ دوزبانه و ساده** با یک فیلد IP:port، اطلاعات ورود اختیاری، کنترل شروع/توقف و آیکن CyrusAsha در پنجره و Taskbar. |
+| **A bilingual desktop window** with one endpoint field, optional credentials, Start/Stop controls, and an Activity & Logs tab showing active client IPs and recent events. | **پنجرهٔ دسکتاپ دوزبانه** با یک فیلد IP:port، اطلاعات ورود اختیاری، کنترل شروع/توقف و زبانهٔ رخدادها و گزارش‌ها برای IP کلاینت‌های متصل و رویدادهای اخیر. |
 | **No external web fonts, CDN scripts, telemetry, cloud service, or automatic system proxy changes.** | **بدون فونت وب، اسکریپت CDN، تله‌متری، سرویس ابری یا تغییر خودکار تنظیمات پروکسی سیستم.** |
 
 ---
@@ -130,7 +137,7 @@ curl.exe --proxy socks5h://127.0.0.1:1080 https://example.com/
 
 ### English
 
-The intended Windows artifact is a one-file executable. PyInstaller bundles the Python and Tk desktop runtimes, the complete CyrusAsha artwork, and the matching application icon. Users do not install Python, Node.js, Rust, Tauri, Privoxy, 3proxy, or a package manager. The app opens a native taskbar window; it does not launch a browser. CI launches that window and runs a separate loopback-proxy smoke test with `PATH` restricted to Windows system folders and `PYTHONHOME`/`PYTHONPATH` removed.
+The intended Windows artifact is a one-file executable. PyInstaller bundles the Python and Tk desktop runtimes, a 256×256 rendition of the complete CyrusAsha artwork, and the matching application icon. Only platform-required icon assets are included in each build. Users do not install Python, Node.js, Rust, Tauri, Privoxy, 3proxy, or a package manager. The app opens a native taskbar window; it does not launch a browser. CI launches that window and runs a separate loopback-proxy smoke test with `PATH` restricted to Windows system folders and `PYTHONHOME`/`PYTHONPATH` removed.
 
 Building from source is a developer operation, not an end-user requirement. It needs Python 3.10+ and, to make the one-file executable, the pinned build/lint tools in `requirements-dev.txt`. The application code itself has no third-party Python runtime dependencies. PyInstaller unpacks its bundled runtime into a temporary per-run folder; this is not an installation and does not change PATH, registry, firewall, or system settings. The GitHub Actions workflow produces platform-specific artifacts when a version tag is published.
 
@@ -138,7 +145,7 @@ Building from source is a developer operation, not an end-user requirement. It n
 
 ### فارسی
 
-خروجی موردنظر برای ویندوز یک فایل اجرایی است. PyInstaller محیط Python و Tk، اثر کامل CyrusAsha و آیکن هماهنگ برنامه را داخل بسته قرار می‌دهد. کاربر Python، Node.js، Rust، Tauri، Privoxy، 3proxy یا مدیر بسته نصب نمی‌کند. برنامه پنجرهٔ بومی دسکتاپ دارد و مرورگر باز نمی‌کند. CI پنجره را اجرا می‌کند و جداگانه، آزمون پروکسی Loopback را با `PATH` محدود به پوشه‌های سیستمی ویندوز و بدون `PYTHONHOME`/`PYTHONPATH` انجام می‌دهد.
+خروجی موردنظر برای ویندوز یک فایل اجرایی است. PyInstaller محیط Python و Tk، نسخهٔ نمایشی ۲۵۶×۲۵۶ از اثر کامل CyrusAsha و آیکن هماهنگ برنامه را داخل بسته قرار می‌دهد؛ هر سیستم‌عامل فقط دارایی‌های آیکن موردنیاز خودش را می‌گیرد. کاربر Python، Node.js، Rust، Tauri، Privoxy، 3proxy یا مدیر بسته نصب نمی‌کند. برنامه پنجرهٔ بومی دسکتاپ دارد و مرورگر باز نمی‌کند. CI پنجره را اجرا می‌کند و جداگانه، آزمون پروکسی Loopback را با `PATH` محدود به پوشه‌های سیستمی ویندوز و بدون `PYTHONHOME`/`PYTHONPATH` انجام می‌دهد.
 
 ساخت از سورس، کار توسعه‌دهنده است نه پیش‌نیاز کاربر. برای آن Python 3.10 یا جدیدتر و برای ساخت فایل یک‌تکه، ابزارهای تثبیت‌شدهٔ ساخت/بررسی موجود در `requirements-dev.txt` لازم‌اند. خود برنامه هیچ وابستگی ثالث Python در زمان اجرا ندارد. PyInstaller محیط همراه برنامه را هنگام هر اجرا در پوشه‌ای موقت باز می‌کند؛ این نصب محسوب نمی‌شود و PATH، رجیستری، فایروال یا تنظیم سیستمی را تغییر نمی‌دهد. گردش‌کار GitHub Actions با انتشار تگ نسخه، خروجی‌های مخصوص هر سیستم‌عامل را تولید می‌کند.
 
@@ -190,17 +197,17 @@ The supplied starting prompt mixed up project branding and made some over-broad 
 
 ### English
 
-The Windows app uses a single native window with a language toggle, one `IPv4:port` field, optional username/password, and Start/Stop buttons. It is not a multi-page dashboard and does not open an HTML page or browser. The window can be minimized while the proxy keeps running; exiting the app stops its listeners.
+The Windows app uses one native window with **Proxy** and **Activity & logs** tabs. The logs tab lists the newest 300 buffered program events and shows currently connected client IPs; the table includes client IP, time, severity, protocol/request details, and general status messages. Logs update live while either tab is open. The proxy window can be minimized while the listener keeps running; exiting the app stops its listeners.
 
-The networking core still records bounded local events for diagnostics. It omits URL paths, query strings, HTTP bodies, and passwords; optional JSONL files are stored under the user's profile. These diagnostic features do not add extra screens to the simple desktop window.
+The networking core records bounded local events for diagnostics, including client IP, destination host and port, result, duration, and byte counts. It deliberately omits URL paths, query strings, HTTP bodies, and passwords. Optional rotating JSONL files are stored under the user's profile and are off by default.
 
 <div dir="rtl">
 
 ### فارسی
 
-نسخهٔ ویندوز پنجرهٔ بومی و ساده‌ای دارد: تغییر زبان، یک فیلد `IPv4:port`، نام کاربری/گذرواژهٔ اختیاری و دکمه‌های شروع/توقف. این برنامه داشبورد چندصفحه‌ای نیست و HTML یا مرورگر باز نمی‌کند. می‌توان پنجره را کوچک کرد و پروکسی را روشن نگه داشت؛ خروج از برنامه شنونده‌ها را متوقف می‌کند.
+نسخهٔ ویندوز یک پنجرهٔ بومی با دو زبانهٔ **پروکسی** و **رخدادها و گزارش‌ها** دارد. زبانهٔ گزارش‌ها ۳۰۰ رویداد تازهٔ برنامه را نشان می‌دهد و IP کلاینت‌هایی را که در حال حاضر به شنونده وصل‌اند فهرست می‌کند؛ جدول شامل IP کلاینت، زمان، شدت، جزئیات پروتکل/درخواست و پیام‌های کلی وضعیت است. گزارش‌ها حتی هنگام بازبودن زبانهٔ پروکسی نیز زنده به‌روزرسانی می‌شوند. می‌توان پنجره را کوچک کرد و شنونده را روشن نگه داشت؛ خروج از برنامه شنونده‌ها را متوقف می‌کند.
 
-هستهٔ شبکه برای عیب‌یابی، رویدادهای محلی و محدود نگه می‌دارد. مسیر URL، رشتهٔ Query، بدنهٔ HTTP و گذرواژه‌ها ثبت نمی‌شوند؛ فایل JSONL اختیاری زیر پروفایل کاربر ذخیره می‌شود. این امکانات تشخیصی صفحه یا منوی دیگری به پنجرهٔ ساده اضافه نمی‌کنند.
+هستهٔ شبکه برای عیب‌یابی، رویدادهای محلی و محدود ثبت می‌کند؛ از جمله IP کلاینت، میزبان و درگاه مقصد، نتیجه، مدت و شمار بایت‌ها. مسیر URL، رشتهٔ Query، بدنهٔ HTTP و گذرواژه‌ها عمداً ثبت نمی‌شوند. فایل‌های چرخشی JSONL اختیاری زیر پروفایل کاربر ذخیره می‌شوند و به‌صورت پیش‌فرض خاموش‌اند.
 
 </div>
 

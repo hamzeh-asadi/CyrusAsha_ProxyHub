@@ -43,6 +43,24 @@ class ThreadedTCPServer(socketserver.ThreadingTCPServer):
         super().__init__(address, handler)
 
 
+class ProxyRequestHandler(socketserver.BaseRequestHandler):
+    """Shared lifecycle logging for client connections to proxy listeners."""
+
+    client_protocol = "Proxy"
+
+    def setup(self) -> None:
+        super().setup()
+        self._connection_id = self.server.events.client_connected(  # type: ignore[attr-defined]
+            str(self.client_address[0]), self.client_protocol
+        )
+
+    def finish(self) -> None:
+        connection_id = getattr(self, "_connection_id", None)
+        if connection_id is not None:
+            self.server.events.client_disconnected(connection_id)  # type: ignore[attr-defined]
+        super().finish()
+
+
 def _split_authority(authority: str, default_port: int) -> tuple[str, int]:
     value = authority.strip()
     if not value or any(ch.isspace() or ord(ch) < 33 for ch in value) or "@" in value:
@@ -154,7 +172,9 @@ def _send_auth_required(client: socket.socket) -> None:
         pass
 
 
-class HTTPProxyHandler(socketserver.BaseRequestHandler):
+class HTTPProxyHandler(ProxyRequestHandler):
+    client_protocol = "HTTP"
+
     def handle(self) -> None:
         client: socket.socket = self.request
         client.settimeout(60)
