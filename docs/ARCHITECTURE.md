@@ -22,10 +22,10 @@
 
 ```mermaid
 flowchart LR
-  Client[Local browser / application]
+  Client[Local or trusted LAN client]
   subgraph Hub["CyrusAsha ProxyHub process"]
-    HTTP["HTTP forward + CONNECT\n127.0.0.1:8118"]
-    SOCKS["SOCKS4/4a/5 TCP CONNECT\n127.0.0.1:1080"]
+    HTTP["HTTP forward + CONNECT\nconfigured IPv4:port (127.0.0.1:8118 default)"]
+    SOCKS["SOCKS4/4a/5 TCP CONNECT\nconfigured IPv4:port (127.0.0.1:1080 default)"]
     Route["Domain block + bypass\nDirect / HTTP upstream / SOCKS5 upstream"]
     Logs["Bounded event buffer\noptional rotating JSONL"]
     UI["Local dashboard + API + SSE\n127.0.0.1:9090"]
@@ -67,11 +67,11 @@ flowchart LR
 
 ## 4. Threads and state / نخ‌ها و وضعیت
 
-**English.** Each listener is a `ThreadingTCPServer` bound to IPv4 loopback. A central manager starts, stops, and recreates the listeners when the user saves configuration. The dashboard uses a separate loopback `ThreadingHTTPServer`; its REST-like JSON endpoints control the manager, and an SSE endpoint streams bounded event records to the page.
+**English.** Each proxy listener is a `ThreadingTCPServer` bound to its configured IPv4 address: loopback (`127.0.0.1`) by default, or an explicit RFC1918 private address for a trusted LAN. The configuration rejects wildcard, public, and IPv6 addresses; the operating system rejects a private IP that is not assigned to this computer. A central manager starts, stops, recreates, and reports the effective endpoint or bind error when the user saves configuration. The dashboard uses a separate `ThreadingHTTPServer` bound only to `127.0.0.1`; its REST-like JSON endpoints control the manager, and an SSE endpoint streams bounded event records to the page.
 
 <div dir="rtl">
 
-**فارسی.** هر شنونده یک `ThreadingTCPServer` متصل به IPv4 Loopback است. مدیر مرکزی هنگام ذخیرهٔ تنظیمات شنونده‌ها را شروع، متوقف و دوباره ایجاد می‌کند. داشبورد `ThreadingHTTPServer` جداگانه‌ای روی Loopback دارد؛ مسیرهای JSON شبیه REST مدیر را کنترل می‌کنند و مسیر SSE رویدادهای محدودشده را زنده به صفحه می‌فرستد.
+**فارسی.** هر شنوندهٔ پروکسی یک `ThreadingTCPServer` است که به IPv4 تنظیم‌شده متصل می‌شود: پیش‌فرض آن Loopback (`127.0.0.1`) است و برای LAN مورداعتماد می‌توان IPv4 خصوصی RFC1918 مشخصی را انتخاب کرد. تنظیمات، IP عمومی، Wildcard و IPv6 را رد می‌کند؛ سیستم‌عامل نیز IP خصوصی‌ای را که روی این رایانه تنظیم نشده باشد رد می‌کند. مدیر مرکزی هنگام ذخیره، شنونده‌ها را شروع، متوقف و دوباره ایجاد می‌کند و نقطهٔ اتصال مؤثر یا خطای Bind را گزارش می‌دهد. داشبورد `ThreadingHTTPServer` جداگانه‌ای است که فقط به `127.0.0.1` متصل می‌شود؛ مسیرهای JSON شبیه REST مدیر را کنترل می‌کنند و مسیر SSE رویدادهای محدودشده را زنده به صفحه می‌فرستد.
 
 </div>
 
@@ -126,5 +126,6 @@ flowchart LR
 | HTTP / HTTPS | HTTP forwarding, CONNECT tunnel, local Basic auth / عبور HTTP، تونل CONNECT، احراز هویت Basic محلی | TLS decryption/MITM, content rewrite / رمزگشایی TLS/MITM، بازنویسی محتوا |
 | SOCKS | SOCKS4/4a/5 TCP CONNECT, optional SOCKS5 auth / TCP CONNECT در SOCKS4/4a/5، احراز هویت SOCKS5 اختیاری | UDP ASSOCIATE, BIND, FTP, port maps / UDP ASSOCIATE، BIND، FTP، نگاشت پورت |
 | Filtering / فیلتر | Exact hostname and subdomain block / مسدودسازی میزبان و زیر دامنه | Privoxy actions, regex filters, auto blocklists / قواعد Privoxy، Regex، فهرست خودکار |
-| Routes / مسیر | Direct, HTTP or SOCKS5 upstream, domain bypass / مستقیم، بالادست HTTP/SOCKS5، عبور دامنه‌ای | Arbitrary rule graph, interface binding / گراف قانون دلخواه، اجبار رابط |
+| Listener binding / اتصال شنونده | Per-listener IPv4; loopback default; explicit RFC1918 LAN address / IPv4 مستقل برای شنونده؛ Loopback پیش‌فرض؛ IP خصوصی RFC1918 اختیاری برای LAN | Wildcard, public, or IPv6 listener addresses / نشانی Wildcard، عمومی یا IPv6 برای شنونده |
+| Outbound route / مسیر خروجی | Direct, HTTP or SOCKS5 upstream, domain bypass / مستقیم، بالادست HTTP/SOCKS5، عبور دامنه‌ای | Arbitrary rule graph, forced outbound-interface binding / گراف قانون دلخواه، اجبار اتصال خروجی به رابط خاص |
 | Desktop / دسکتاپ | Portable executable, local browser UI / فایل اجرایی قابل‌حمل، رابط مرورگری محلی | Windows service, tray, auto-start, global proxy mutation / سرویس ویندوز، Tray، اجرای خودکار، تغییر پروکسی سراسری |

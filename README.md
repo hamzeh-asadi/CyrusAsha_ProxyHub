@@ -47,6 +47,12 @@ A portable, local-first HTTP and SOCKS proxy control center with a bilingual web
 3. By default the HTTP proxy listens at `127.0.0.1:8118`, and SOCKS listens at `127.0.0.1:1080`. Point only the client app you want to use at one of those addresses; ProxyHub never changes Windows' system-wide proxy settings for you.
 4. Close the dashboard with **Settings & about → Quit ProxyHub**. Stopping a listener does not uninstall anything or change the network configuration.
 
+### Optional LAN sharing
+
+Each proxy listener defaults to `127.0.0.1` (this computer only). To share one with a trusted LAN, open **Proxy listeners**, enter a private IPv4 address assigned to this computer, set the port, and save. For example, if the ProxyHub computer owns `172.16.2.136`, an HTTP listener at `172.16.2.136:34567` can be used by another device configured with proxy host `172.16.2.136` and port `34567`. The IP must belong to the computer running ProxyHub; an address such as `192.168.1.1` works only if it is actually assigned to that computer (it is often a router address). Never use `0.0.0.0`.
+
+LAN access is opt-in and is not encrypted between the client and ProxyHub. Enable HTTP or SOCKS5 client authentication, and use the operating-system firewall to allow only intended devices on a trusted private network. ProxyHub does not change firewall rules. Do not expose a listener to a public or untrusted network. The dashboard always stays on `127.0.0.1` and is not shared with LAN clients. See the [LAN instructions and security notes](docs/USER-GUIDE.md#optional-lan-access).
+
 If Windows SmartScreen warns about an unsigned/unfamiliar executable, that is a distribution-trust warning, not a request to install a prerequisite. Verify the release checksum and only run software you trust. A future signed release would reduce this warning; the current repository does not claim code signing.
 
 <div dir="rtl">
@@ -60,6 +66,12 @@ If Windows SmartScreen warns about an unsigned/unfamiliar executable, that is a 
 ۳. به‌طور پیش‌فرض پروکسی HTTP روی `127.0.0.1:8118` و SOCKS روی `127.0.0.1:1080` فعال‌اند. فقط برنامهٔ موردنظرتان را به یکی از این نشانی‌ها وصل کنید؛ ProxyHub هیچ‌وقت تنظیم سراسری پروکسی ویندوز را خودکار تغییر نمی‌دهد.
 
 ۴. از مسیر **Settings & about → Quit ProxyHub** برنامه را ببندید. توقف شنونده چیزی را نصب یا حذف نمی‌کند و تنظیمات شبکه را تغییر نمی‌دهد.
+
+### اشتراک‌گذاری اختیاری در LAN
+
+هر شنوندهٔ پروکسی به‌طور پیش‌فرض روی `127.0.0.1` (فقط همین رایانه) است. برای اشتراک‌گذاری در یک LAN مورد اعتماد، بخش **Proxy listeners** را باز کنید، یک نشانی IPv4 خصوصی را که روی همین رایانه تنظیم شده وارد کنید، درگاه را انتخاب و ذخیره کنید. برای نمونه، اگر رایانهٔ ProxyHub دارای `172.16.2.136` است، شنوندهٔ HTTP در `172.16.2.136:34567` را می‌توان در دستگاه دیگر با میزبان `172.16.2.136` و درگاه `34567` تنظیم کرد. این IP باید متعلق به رایانهٔ ProxyHub باشد؛ نشانی‌ای مثل `192.168.1.1` فقط وقتی کار می‌کند که واقعاً روی همین رایانه تنظیم شده باشد (این نشانی اغلب متعلق به روتر است). از `0.0.0.0` استفاده نکنید.
+
+دسترسی LAN اختیاری است و مسیر میان کلاینت و ProxyHub رمزگذاری‌شده نیست. احراز هویت کلاینت HTTP یا SOCKS5 را فعال کنید و در فایروال سیستم فقط دستگاه‌های موردنظر را در شبکهٔ خصوصی و مورداعتماد مجاز کنید. ProxyHub قواعد فایروال را تغییر نمی‌دهد. شنونده را در شبکهٔ عمومی یا نامطمئن در دسترس نگذارید. داشبورد همیشه روی `127.0.0.1` می‌ماند و با کلاینت‌های LAN به اشتراک گذاشته نمی‌شود. [راهنمای دسترسی LAN و نکات امنیتی](docs/USER-GUIDE.md#optional-lan-access) را ببینید.
 
 اگر SmartScreen ویندوز دربارهٔ فایل ناشناس یا امضانشده هشدار داد، این هشدار اعتماد به ناشر است، نه درخواست نصب پیش‌نیاز. چک‌سام انتشار را بررسی کنید و فقط نرم‌افزاری را اجرا کنید که به آن اعتماد دارید. امضای نسخهٔ آینده می‌تواند هشدار را کمتر کند؛ مخزن فعلی ادعای امضای کد ندارد.
 
@@ -104,6 +116,7 @@ curl.exe --proxy socks5h://127.0.0.1:1080 https://example.com/
 | **HTTP forward proxy** with HTTP request forwarding and HTTPS `CONNECT` tunneling. | **پروکسی عبوری HTTP** برای درخواست‌های HTTP و تونل HTTPS با `CONNECT`. |
 | **SOCKS4, SOCKS4a, and SOCKS5 TCP CONNECT.** SOCKS5 username/password authentication is supported. | **اتصال TCP در SOCKS4، SOCKS4a و SOCKS5.** احراز هویت نام‌کاربری/گذرواژه در SOCKS5 پشتیبانی می‌شود. |
 | **Optional local HTTP Basic authentication** and SOCKS5 username/password authentication. | **احراز هویت اختیاری HTTP Basic محلی** و احراز هویت نام‌کاربری/گذرواژه در SOCKS5. |
+| **Per-listener IPv4 bind address**, loopback-only by default, with an explicit option to accept clients on a specific private IPv4 address assigned to this computer. | **نشانی IPv4 مستقل برای هر شنونده** با پیش‌فرض Loopback و امکان انتخاب IP خصوصی مشخص همین رایانه برای پذیرش کلاینت‌های LAN. |
 | **Direct route or upstream HTTP/SOCKS5 proxy**, with a configurable domain bypass list. | **مسیر مستقیم یا بالادست HTTP/SOCKS5** همراه با فهرست قابل‌تنظیم دامنه‌های عبور مستقیم. |
 | **Local hostname block rules** applied to HTTP, CONNECT, and SOCKS destinations. | **قواعد محلی مسدودسازی میزبان** برای مقصدهای HTTP، CONNECT و SOCKS. |
 | **Bilingual dark/light dashboard**, live structured logs, filters, search, JSONL/CSV export, and optional rotating JSONL files. | **داشبورد دوزبانه با تم روشن/تیره**، گزارش ساختاریافتهٔ زنده، فیلتر و جست‌وجو، خروجی JSONL/CSV و فایل‌های چرخشی اختیاری. |
@@ -137,7 +150,7 @@ Building from source is a developer operation, not an end-user requirement. It n
 
 In **Direct** mode, the proxy opens normal sockets and lets Windows choose the route, interface, DNS resolver, and VPN path. If Windows routes the process through an already-connected VPN, these connections use that route. ProxyHub does not enumerate or force a network adapter, create a VPN tunnel, defeat a VPN's split-tunnel rules, defeat censorship, or promise that an ISP cannot observe traffic.
 
-An optional HTTP or SOCKS5 upstream can be configured in the UI. That upstream is a separate proxy service the user already has access to; ProxyHub does not provide or discover one. The bypass list selects direct routing for matching hostnames. Local listeners and the dashboard bind to IPv4 loopback (`127.0.0.1`) only, so they are not LAN-shared endpoints.
+An optional HTTP or SOCKS5 upstream can be configured in the UI. That upstream is a separate proxy service the user already has access to; ProxyHub does not provide or discover one. The bypass list selects direct routing for matching hostnames. Each proxy listener defaults to IPv4 loopback (`127.0.0.1`) and can optionally bind to a specific private IPv4 address assigned to this computer. A selected LAN address allows other devices on that reachable network to connect; it does not change the dashboard, which always remains on loopback, or force an outbound network adapter. LAN use requires deliberate firewall and authentication choices; client-to-proxy traffic is not encrypted. Do not expose a listener to a public or untrusted network.
 
 <div dir="rtl">
 
@@ -145,7 +158,7 @@ An optional HTTP or SOCKS5 upstream can be configured in the UI. That upstream i
 
 در حالت **Direct**، پروکسی سوکت معمولی باز می‌کند و انتخاب مسیر، رابط، حل‌کنندهٔ DNS و مسیر VPN را به ویندوز می‌سپارد. اگر ویندوز ترافیک این فرایند را از VPN متصل عبور دهد، همین اتصال‌ها نیز از آن مسیر می‌روند. ProxyHub کارت شبکه را اجبار یا انتخاب نمی‌کند، تونل VPN نمی‌سازد، قواعد Split-tunnel VPN را دور نمی‌زند، سانسور را خنثی نمی‌کند و تضمین نمی‌دهد که ISP نتواند ترافیک را ببیند.
 
-می‌توان در رابط کاربری یک بالادست HTTP یا SOCKS5 تعریف کرد. این بالادست سرویس پروکسی جداگانه‌ای است که کاربر از قبل به آن دسترسی دارد؛ ProxyHub آن را فراهم یا کشف نمی‌کند. فهرست عبور مستقیم، برای میزبان‌های منطبق مسیر مستقیم را انتخاب می‌کند. شنونده‌های محلی و داشبورد فقط به IPv4 Loopback (`127.0.0.1`) متصل‌اند و نقطهٔ اتصال اشتراکی LAN نیستند.
+می‌توان در رابط کاربری یک بالادست HTTP یا SOCKS5 تعریف کرد. این بالادست سرویس پروکسی جداگانه‌ای است که کاربر از قبل به آن دسترسی دارد؛ ProxyHub آن را فراهم یا کشف نمی‌کند. فهرست عبور مستقیم، برای میزبان‌های منطبق مسیر مستقیم را انتخاب می‌کند. هر شنوندهٔ پروکسی به‌طور پیش‌فرض به IPv4 Loopback (`127.0.0.1`) متصل است و می‌توان آن را به نشانی IPv4 خصوصی و مشخصی که روی همین رایانه تنظیم شده تغییر داد. انتخاب IP شبکه، اتصال دستگاه‌های دیگر در همان شبکهٔ قابل‌دسترسی را ممکن می‌کند؛ داشبورد همچنان فقط روی Loopback می‌ماند و این قابلیت رابط خروجی شبکه را اجبار نمی‌کند. استفادهٔ LAN به تصمیم آگاهانه دربارهٔ فایروال و احراز هویت نیاز دارد؛ ترافیک کلاینت تا پروکسی رمزگذاری نمی‌شود. شنونده را در اینترنت عمومی یا شبکهٔ نامطمئن در دسترس نگذارید.
 
 </div>
 

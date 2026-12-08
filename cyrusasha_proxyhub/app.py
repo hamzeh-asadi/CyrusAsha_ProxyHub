@@ -102,7 +102,7 @@ class ProxyHubApplication:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Portable, loopback-only CyrusAsha HTTP and SOCKS proxy dashboard.")
+    parser = argparse.ArgumentParser(description="Portable CyrusAsha HTTP and SOCKS proxy dashboard.")
     parser.add_argument("--config", type=Path, help="Use a custom JSON configuration file.")
     parser.add_argument("--no-browser", action="store_true", help="Start the local services without opening a browser window.")
     parser.add_argument("--version", action="store_true", help="Print the app version and exit.")

@@ -22,10 +22,10 @@
 
 ## Security posture / وضعیت امنیت
 
-**English.** ProxyHub is local software, not an anonymity network or a VPN. It binds to IPv4 loopback, does not change system proxy settings, and does not inspect/decrypt HTTPS. The first alpha provides a limited, explicitly documented proxy subset; do not expose it to a LAN or the public Internet.
+**English.** ProxyHub is local-first software, not an anonymity network or a VPN. HTTP and SOCKS listeners bind to IPv4 loopback by default. A user can explicitly bind an individual listener to a specific RFC1918 private IPv4 address for trusted-LAN use; wildcard, public-IP, and IPv6 binds are rejected. The dashboard always remains on loopback and is not LAN-accessible. LAN binding creates a network service: enable the relevant HTTP/SOCKS5 client authentication and restrict inbound access with the operating-system firewall. Client-to-proxy traffic and credentials are not encrypted, and authentication is not a substitute for network security. Do not expose a listener to a guest/public network or the public Internet. ProxyHub does not change firewall/system-proxy settings or inspect/decrypt HTTPS.
 
 <div dir="rtl">
 
-**فارسی.** ProxyHub نرم‌افزار محلی است، نه شبکهٔ ناشناس‌ساز یا VPN. به IPv4 Loopback متصل می‌شود، تنظیم پروکسی سیستم را عوض نمی‌کند و HTTPS را بازرسی/رمزگشایی نمی‌کند. نسخهٔ نخست زیرمجموعهٔ محدودی دارد که صریحاً مستند شده است؛ آن را در LAN یا اینترنت عمومی منتشر نکنید.
+**فارسی.** ProxyHub نرم‌افزاری با اولویت استفادهٔ محلی است، نه شبکهٔ ناشناس‌ساز یا VPN. شنونده‌های HTTP و SOCKS به‌طور پیش‌فرض به IPv4 Loopback متصل می‌شوند. کاربر می‌تواند برای LAN مورداعتماد، شنونده‌ای را آگاهانه به IPv4 خصوصی RFC1918 مشخصی متصل کند؛ اتصال Wildcard، IP عمومی و IPv6 رد می‌شود. داشبورد همیشه روی Loopback می‌ماند و از LAN در دسترس نیست. اتصال LAN برنامه را به یک سرویس شبکه‌ای تبدیل می‌کند: احراز هویت کلاینت HTTP/SOCKS5 را فعال و دسترسی ورودی را با فایروال سیستم‌عامل محدود کنید. ترافیک کلاینت تا پروکسی و اطلاعات ورود رمزگذاری نمی‌شوند و احراز هویت جایگزین امنیت شبکه نیست. شنونده را در شبکهٔ مهمان/عمومی یا اینترنت عمومی در دسترس نگذارید. ProxyHub قواعد فایروال یا پروکسی سیستم را تغییر نمی‌دهد و HTTPS را بازرسی/رمزگشایی نمی‌کند.
 
 </div>

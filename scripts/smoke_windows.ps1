@@ -29,7 +29,13 @@ try {
                 $headers = @{ "X-CyrusAsha-Token" = $tokenMatch.Groups[1].Value }
                 $state = Invoke-RestMethod -Uri "http://127.0.0.1:9090/api/state" -Headers $headers -TimeoutSec 5
                 if (-not $state.proxies.http.running -or -not $state.proxies.socks5.running) {
-                    throw "The packaged app started without both expected loopback proxy listeners."
+                    throw "The packaged app started without both expected proxy listeners."
+                }
+                if ($state.proxies.http.bindAddress -ne "127.0.0.1" -or $state.proxies.socks5.bindAddress -ne "127.0.0.1") {
+                    throw "Proxy listeners must default to IPv4 loopback."
+                }
+                if ($state.proxies.http.endpoint -ne "127.0.0.1:8118" -or $state.proxies.socks5.endpoint -ne "127.0.0.1:1080") {
+                    throw "Proxy listeners did not start at their safe default endpoints."
                 }
                 $ready = $true
                 break

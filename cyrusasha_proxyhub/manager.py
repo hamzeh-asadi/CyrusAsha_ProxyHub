@@ -10,7 +10,7 @@ from .socks_proxy import SOCKSProxyHandler, SOCKSProxyServer
 
 
 class ProxyManager:
-    """Owns the two loopback listeners and applies config changes without a reboot."""
+    """Owns the configurable IPv4 proxy listeners and applies config changes live."""
 
     _DEFINITIONS: ClassVar[dict[str, tuple[type[Any], type[Any]]]] = {
         "http": (HTTPProxyServer, HTTPProxyHandler),
@@ -54,19 +54,22 @@ class ProxyManager:
                 instance["error"] = "This listener is disabled in configuration."
                 return self._public_listener(name, instance)
             server_type, handler_type = self._DEFINITIONS[name]
+            bind_address = str(proxy_config["bindAddress"])
+            port = int(proxy_config["port"])
+            endpoint = f"{bind_address}:{port}"
             try:
                 server = server_type(
-                    ("127.0.0.1", int(proxy_config["port"])),
+                    (bind_address, port),
                     handler_type,
                     config_provider=self.config.get,
                     events=self.events,
                 )
             except OSError as exc:
                 instance["running"] = False
-                instance["error"] = f"Could not listen on 127.0.0.1:{proxy_config['port']} ({exc.__class__.__name__})."
+                instance["error"] = f"Could not listen on {endpoint}: {exc}"
                 self.events.publish(
                     level="ERROR", component="CyrusAsha.Core", protocol=name.upper(),
-                    target=f"127.0.0.1:{proxy_config['port']}", message=instance["error"],
+                    target=endpoint, message=instance["error"],
                 )
                 return self._public_listener(name, instance)
             thread = threading.Thread(
@@ -80,7 +83,7 @@ class ProxyManager:
             address = server.server_address
             self.events.publish(
                 level="INFO", component="CyrusAsha.Core", protocol=name.upper(),
-                target=f"{address[0]}:{address[1]}", message=f"{name.upper()} listener started on loopback.",
+                target=f"{address[0]}:{address[1]}", message=f"{name.upper()} listener started on {address[0]}.",
             )
             return self._public_listener(name, instance)
 
@@ -126,7 +129,8 @@ class ProxyManager:
     ) -> dict[str, Any]:
         cfg = cfg or self.config.get()
         proxy_cfg = cfg["proxies"][name]
-        host = "127.0.0.1"
+        bind_address = str(proxy_cfg["bindAddress"])
+        host = bind_address
         port = int(proxy_cfg["port"])
         if instance.get("server") is not None:
             address = instance["server"].server_address
@@ -134,6 +138,7 @@ class ProxyManager:
         return {
             "enabled": bool(proxy_cfg["enabled"]),
             "running": bool(instance.get("running")),
+            "bindAddress": bind_address,
             "host": host,
             "port": port,
             "endpoint": f"{host}:{port}",

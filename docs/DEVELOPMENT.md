@@ -44,11 +44,11 @@ ruff check cyrusasha_proxyhub tests scripts launcher.py
 node --check cyrusasha_proxyhub/web/app.js
 ```
 
-**English.** Ruff is included in `requirements-dev.txt`; the JavaScript syntax check is optional and only needs Node.js on the developer machine. The tests use local loopback-only fake HTTP origins and echo servers; they do not need public Internet access. They cover config validation, log exports, HTTP forward/CONNECT, SOCKS5 and SOCKS4a, auth, host blocking, dashboard token/origin checks, and redacted configuration responses.
+**English.** Ruff is included in `requirements-dev.txt`; the JavaScript syntax check is optional and only needs Node.js on the developer machine. The tests use local loopback fake HTTP origins and echo servers; they do not need public Internet access. They cover config validation (including listener bind addresses), selected-address binding and bind errors, log exports, HTTP forward/CONNECT, SOCKS5 and SOCKS4a, auth, host blocking, dashboard token/origin checks, and redacted configuration responses.
 
 <div dir="rtl">
 
-**فارسی.** Ruff در `requirements-dev.txt` قرار دارد؛ بررسی نحو JavaScript اختیاری است و فقط روی دستگاه توسعه به Node.js نیاز دارد. آزمون‌ها از سرورهای ساختگی HTTP و Echo روی Loopback استفاده می‌کنند و به اینترنت عمومی نیاز ندارند. اعتبارسنجی تنظیمات، خروجی گزارش، HTTP عبوری/CONNECT، SOCKS5 و SOCKS4a، احراز هویت، مسدودسازی میزبان، کنترل توکن/مبدأ داشبورد و پاسخ تنظیمات بدون افشای راز را می‌سنجند.
+**فارسی.** Ruff در `requirements-dev.txt` قرار دارد؛ بررسی نحو JavaScript اختیاری است و فقط روی دستگاه توسعه به Node.js نیاز دارد. آزمون‌ها از سرورهای ساختگی HTTP و Echo روی Loopback استفاده می‌کنند و به اینترنت عمومی نیاز ندارند. اعتبارسنجی تنظیمات (از جمله IP شنونده)، اتصال به نشانی انتخاب‌شده و خطای Bind، خروجی گزارش، HTTP عبوری/CONNECT، SOCKS5 و SOCKS4a، احراز هویت، مسدودسازی میزبان، کنترل توکن/مبدأ داشبورد و پاسخ تنظیمات بدون افشای راز را می‌سنجند.
 
 </div>
 
@@ -81,7 +81,7 @@ cyrusasha_proxyhub/   Python-standard-library application and web UI
   app.py              Process lifecycle and CLI
   config.py           Validation, atomic persistence, DPAPI hooks
   events.py           Bounded event bus and JSONL/CSV exports
-  manager.py          Loopback proxy lifecycle
+  manager.py          Configurable IPv4 proxy-listener lifecycle
   http_proxy.py       HTTP forward + CONNECT
   socks_proxy.py      SOCKS4/4a/5 TCP CONNECT
   upstream.py         Direct, HTTP and SOCKS5 upstream transport
@@ -104,7 +104,7 @@ scripts/smoke_windows.ps1  Verify bundled runtime, dashboard, and proxy listener
 
 ## 5. Local safety checklist / فهرست ایمنی محلی
 
-- Bind only to `127.0.0.1`; verify the port with a socket test. / فقط به `127.0.0.1` متصل شوید و درگاه را با آزمون سوکت بررسی کنید.
+- Default proxy listeners to `127.0.0.1`; an explicit LAN bind must be a specific RFC1918 private IPv4 assigned to the computer. Keep the dashboard loopback-only and test wildcard/public/IPv6 rejection and bind errors. / شنونده‌های پروکسی را به‌طور پیش‌فرض روی `127.0.0.1` بگذارید؛ اتصال اختیاری LAN باید IPv4 خصوصی RFC1918 مشخص و تنظیم‌شده روی همین رایانه باشد. داشبورد را Loopback نگه دارید و رد Wildcard/IP عمومی/IPv6 و خطاهای Bind را بیازمایید.
 - Do not add CORS headers. Require the fresh UI token for API mutation and SSE. / سربرگ CORS اضافه نکنید؛ برای تغییر API و SSE توکن تازهٔ رابط را بخواهید.
 - Never log proxy credentials, query strings, cookies, authorization headers, or bodies. / گذرواژه، Query، کوکی، سربرگ Authorization یا بدنه را گزارش نکنید.
 - Test secret redaction on disk and in API responses. / حذف راز را روی دیسک و در پاسخ API بیازمایید.

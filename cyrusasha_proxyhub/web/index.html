@@ -38,7 +38,7 @@
       <div class="sidebar-spacer"></div>
       <div class="sidebar-status">
         <span class="status-pulse" id="sidebar-pulse"></span>
-        <div><strong id="sidebar-status-text">Starting locally</strong><small data-i18n="sidebar.onlyyou">Only this device can connect</small></div>
+        <div><strong id="sidebar-status-text">Starting locally</strong><small data-i18n="sidebar.onlyyou">Dashboard is local only</small></div>
       </div>
       <div class="sidebar-foot"><span>CYRUSASHA</span><span class="foot-version" id="sidebar-version">v0.1.0</span></div>
     </aside>
@@ -47,7 +47,7 @@
       <header class="topbar">
         <div class="breadcrumbs"><span>CyrusAsha</span><span class="crumb-slash">/</span><strong id="page-title">Dashboard</strong></div>
         <div class="top-actions">
-          <div class="local-pill"><span class="local-lock">▣</span><span data-i18n="top.localonly">LOCAL ONLY</span></div>
+          <div class="local-pill"><span class="local-lock">▣</span><span data-i18n="top.localonly">LOCAL DASHBOARD</span></div>
           <button class="icon-button language-button" id="language-toggle" title="Switch language">فا</button>
           <button class="button button-primary top-save" id="save-button"><span class="save-icon">✓</span><span data-i18n="action.save">Save changes</span></button>
         </div>
@@ -83,16 +83,16 @@
             </article>
           </div>
 
-          <div class="section-heading"><div><div class="section-kicker" data-i18n="dash.listeners.kicker">LOCAL ENDPOINTS</div><h2 data-i18n="dash.listeners.title">Proxy listeners</h2></div><button class="text-link" data-go="proxies"><span data-i18n="action.configure">Configure</span><span>→</span></button></div>
+          <div class="section-heading"><div><div class="section-kicker" data-i18n="dash.listeners.kicker">PROXY ENDPOINTS</div><h2 data-i18n="dash.listeners.title">Proxy listeners</h2></div><button class="text-link" data-go="proxies"><span data-i18n="action.configure">Configure</span><span>→</span></button></div>
           <div class="listener-grid">
             <article class="listener-card listener-http">
               <div class="listener-head"><div class="protocol-icon http-icon">H</div><div><div class="listener-name">HTTP <span data-i18n="proxy.forward">Forward proxy</span></div><div class="listener-desc" data-i18n="proxy.httpdesc">Web requests and HTTPS CONNECT tunnels</div></div><div class="listener-status" id="http-status"><i></i><span data-i18n="status.starting">Starting</span></div></div>
-              <div class="endpoint-row"><span class="endpoint-label" data-i18n="proxy.endpoint">LOCAL ENDPOINT</span><code id="http-endpoint">127.0.0.1:8118</code><button class="copy-button" data-copy="http-endpoint" title="Copy endpoint">▢</button></div>
+              <div class="endpoint-row"><span class="endpoint-label" data-i18n="proxy.endpoint">PROXY ENDPOINT</span><code id="http-endpoint">127.0.0.1:8118</code><button class="copy-button" data-copy="http-endpoint" title="Copy endpoint">▢</button></div>
               <div class="listener-bottom"><span class="traffic-count"><b id="http-requests">0</b> <span data-i18n="dash.requests">requests</span></span><button class="button button-quiet listener-toggle" data-listener="http">Stop</button></div>
             </article>
             <article class="listener-card listener-socks">
               <div class="listener-head"><div class="protocol-icon socks-icon">S</div><div><div class="listener-name">SOCKS <span data-i18n="proxy.socks4">SOCKS4 / 4a / 5</span></div><div class="listener-desc" data-i18n="proxy.socksdesc">TCP CONNECT · optional username/password</div></div><div class="listener-status" id="socks5-status"><i></i><span data-i18n="status.starting">Starting</span></div></div>
-              <div class="endpoint-row"><span class="endpoint-label" data-i18n="proxy.endpoint">LOCAL ENDPOINT</span><code id="socks5-endpoint">127.0.0.1:1080</code><button class="copy-button" data-copy="socks5-endpoint" title="Copy endpoint">▢</button></div>
+              <div class="endpoint-row"><span class="endpoint-label" data-i18n="proxy.endpoint">PROXY ENDPOINT</span><code id="socks5-endpoint">127.0.0.1:1080</code><button class="copy-button" data-copy="socks5-endpoint" title="Copy endpoint">▢</button></div>
               <div class="listener-bottom"><span class="traffic-count"><b id="socks5-requests">0</b> <span data-i18n="dash.requests">requests</span></span><button class="button button-quiet listener-toggle" data-listener="socks5">Stop</button></div>
             </article>
           </div>
@@ -110,27 +110,30 @@
               <button class="text-link" data-go="upstream"><span data-i18n="action.route">Route settings</span><span>→</span></button>
             </aside>
           </div>
-          <div class="note-banner"><span class="note-icon">ⓘ</span><div><strong data-i18n="security.localtitle">Loopback-only by design</strong><span data-i18n="security.localcopy">Listeners and dashboard bind to 127.0.0.1. Other devices on your network cannot connect. System proxy settings are never changed automatically.</span></div><button class="note-close" aria-label="Dismiss" id="dismiss-note">×</button></div>
+          <div class="note-banner"><span class="note-icon">ⓘ</span><div><strong data-i18n="security.localtitle">Proxy listeners are private by default</strong><span data-i18n="security.localcopy">They bind to 127.0.0.1 unless you choose a private IP assigned to this computer. A LAN address lets other devices connect; the dashboard remains loopback-only. Enable proxy authentication and restrict access with your firewall. ProxyHub never changes firewall rules.</span></div><button class="note-close" aria-label="Dismiss" id="dismiss-note">×</button></div>
         </section>
 
         <section class="page" id="page-proxies">
-          <div class="page-intro"><div class="section-kicker" data-i18n="proxies.kicker">LISTENERS · LOOPBACK ONLY</div><h1 data-i18n="proxies.title">Proxy listeners</h1><p data-i18n="proxies.subtitle">Set the local ports and optional client authentication. Changes restart the affected listeners immediately.</p></div>
+          <div class="page-intro"><div class="section-kicker" data-i18n="proxies.kicker">LISTENERS · DEFAULT LOOPBACK</div><h1 data-i18n="proxies.title">Proxy listeners</h1><p data-i18n="proxies.subtitle">Choose a bind IP and port for each listener. 127.0.0.1 is this device only; a computer's private LAN IP lets other devices on that network connect. Changes restart the listeners immediately.</p></div>
+          <div class="notice-card warning-card"><span class="notice-icon">!</span><div><strong data-i18n="security.lanTitle">LAN access: authenticate and restrict the port</strong><p data-i18n="security.lanCopy">Use only on a trusted network. Enable client authentication and use your OS firewall to limit who can reach the listener. ProxyHub does not change firewall rules. Client-to-proxy traffic and credentials are not encrypted on the LAN; the dashboard remains loopback-only.</p></div></div>
           <div class="config-grid">
             <article class="panel config-panel">
               <div class="config-panel-head"><div class="protocol-icon http-icon">H</div><div><h2>HTTP</h2><p data-i18n="proxy.httpdesc">Web requests and HTTPS CONNECT tunnels</p></div><label class="switch"><input type="checkbox" id="http-enabled"><span class="switch-track"></span></label></div>
-              <div class="form-grid two-col"><label class="field"><span data-i18n="field.listenport">Listen port</span><input id="http-port" type="number" min="1024" max="65535" value="8118"><small data-i18n="hint.port">127.0.0.1 only · ports 1024+</small></label><label class="field"><span data-i18n="field.proxytype">Protocol</span><input value="HTTP / HTTPS CONNECT" readonly class="readonly-field"><small data-i18n="hint.connect">CONNECT tunnels TLS; it does not decrypt HTTPS.</small></label></div>
+              <div class="form-grid two-col"><label class="field"><span data-i18n="field.bindaddress">Listen IP address</span><input id="http-bind-address" type="text" inputmode="decimal" maxlength="15" value="127.0.0.1" placeholder="127.0.0.1" autocomplete="off" spellcheck="false"><small data-i18n="hint.bindaddress">Use a private IPv4 address assigned to this computer; 127.0.0.1 stays local.</small></label><label class="field"><span data-i18n="field.listenport">Listen port</span><input id="http-port" type="number" min="1024" max="65535" value="8118"><small data-i18n="hint.port">Ports 1024+ · change the address to enable LAN access</small></label></div>
+              <label class="field"><span data-i18n="field.proxytype">Protocol</span><input value="HTTP / HTTPS CONNECT" readonly class="readonly-field"><small data-i18n="hint.connect">CONNECT tunnels TLS; it does not decrypt HTTPS.</small></label>
               <div class="setting-row"><div><strong data-i18n="field.auth">Require client authentication</strong><small data-i18n="hint.authhttp">Basic authentication for HTTP proxy clients</small></div><label class="switch"><input type="checkbox" id="http-auth"><span class="switch-track"></span></label></div>
               <div class="form-grid two-col credential-fields" id="http-credentials"><label class="field"><span data-i18n="field.username">Username</span><input id="http-username" autocomplete="off" maxlength="255"></label><label class="field"><span data-i18n="field.password">Password</span><div class="password-wrap"><input id="http-password" type="password" autocomplete="new-password" maxlength="255"><button type="button" class="reveal-button" data-reveal="http-password">◉</button></div><small id="http-password-state" class="secret-note"></small></label></div>
               <label class="clear-secret"><input id="http-clear-password" type="checkbox"><span data-i18n="field.clearpassword">Clear the saved password</span></label>
-              <div class="panel-footer"><span class="footer-lock">▣</span><span data-i18n="security.noexposure">Never exposed to your LAN</span><span class="spacer"></span><span class="endpoint-mini" id="http-config-endpoint">127.0.0.1:8118</span></div>
+              <div class="panel-footer"><span class="footer-lock">▣</span><span data-i18n="security.noexposure">LAN access depends on this bind IP</span><span class="spacer"></span><span class="endpoint-mini" id="http-config-endpoint">127.0.0.1:8118</span></div>
             </article>
             <article class="panel config-panel">
               <div class="config-panel-head"><div class="protocol-icon socks-icon">S</div><div><h2>SOCKS</h2><p data-i18n="proxy.socksdesc">TCP CONNECT · SOCKS4 / 4a / 5</p></div><label class="switch"><input type="checkbox" id="socks-enabled"><span class="switch-track"></span></label></div>
-              <div class="form-grid two-col"><label class="field"><span data-i18n="field.listenport">Listen port</span><input id="socks-port" type="number" min="1024" max="65535" value="1080"><small data-i18n="hint.port">127.0.0.1 only · ports 1024+</small></label><label class="field"><span data-i18n="field.proxytype">Protocol</span><input value="SOCKS4 / 4a / 5" readonly class="readonly-field"><small data-i18n="hint.socks">TCP CONNECT only; UDP ASSOCIATE and BIND are not included.</small></label></div>
+              <div class="form-grid two-col"><label class="field"><span data-i18n="field.bindaddress">Listen IP address</span><input id="socks-bind-address" type="text" inputmode="decimal" maxlength="15" value="127.0.0.1" placeholder="127.0.0.1" autocomplete="off" spellcheck="false"><small data-i18n="hint.bindaddress">Use a private IPv4 address assigned to this computer; 127.0.0.1 stays local.</small></label><label class="field"><span data-i18n="field.listenport">Listen port</span><input id="socks-port" type="number" min="1024" max="65535" value="1080"><small data-i18n="hint.port">Ports 1024+ · change the address to enable LAN access</small></label></div>
+              <label class="field"><span data-i18n="field.proxytype">Protocol</span><input value="SOCKS4 / 4a / 5" readonly class="readonly-field"><small data-i18n="hint.socks">TCP CONNECT only; UDP ASSOCIATE and BIND are not included.</small></label>
               <div class="setting-row"><div><strong data-i18n="field.auth">Require client authentication</strong><small data-i18n="hint.authsocks">Username/password is available to SOCKS5 clients</small></div><label class="switch"><input type="checkbox" id="socks-auth"><span class="switch-track"></span></label></div>
               <div class="form-grid two-col credential-fields" id="socks-credentials"><label class="field"><span data-i18n="field.username">Username</span><input id="socks-username" autocomplete="off" maxlength="255"></label><label class="field"><span data-i18n="field.password">Password</span><div class="password-wrap"><input id="socks-password" type="password" autocomplete="new-password" maxlength="255"><button type="button" class="reveal-button" data-reveal="socks-password">◉</button></div><small id="socks-password-state" class="secret-note"></small></label></div>
               <label class="clear-secret"><input id="socks-clear-password" type="checkbox"><span data-i18n="field.clearpassword">Clear the saved password</span></label>
-              <div class="panel-footer"><span class="footer-lock">▣</span><span data-i18n="security.noexposure">Never exposed to your LAN</span><span class="spacer"></span><span class="endpoint-mini" id="socks-config-endpoint">127.0.0.1:1080</span></div>
+              <div class="panel-footer"><span class="footer-lock">▣</span><span data-i18n="security.noexposure">LAN access depends on this bind IP</span><span class="spacer"></span><span class="endpoint-mini" id="socks-config-endpoint">127.0.0.1:1080</span></div>
             </article>
           </div>
           <div class="notice-card warning-card"><span class="notice-icon">!</span><div><strong data-i18n="proxy.captitle">Implementation scope</strong><p data-i18n="proxy.caps">This portable alpha provides native local HTTP/CONNECT and SOCKS4/4a/5 TCP CONNECT listeners. It does not ship Privoxy's action/filter engine or all 3proxy modules; see the guide for the supported subset.</p></div></div>
