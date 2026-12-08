@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ui": {
+    "port": 9090,
+    "language": "en",
+    "theme": "dark",
+    "openBrowser": true
+  },
+  "proxies": {
+    "http": {
+      "enabled": true,
+      "port": 8118,
+      "authEnabled": false,
+      "username": "",
+      "password": ""
+    },
+    "socks5": {
+      "enabled": true,
+      "port": 1080,
+      "authEnabled": false,
+      "username": "",
+      "password": ""
+    }
+  },
+  "upstream": {
+    "type": "direct",
+    "host": "",
+    "port": 8080,
+    "username": "",
+    "password": "",
+    "timeoutSeconds": 12,
+    "bypassDomains": []
+  },
+  "filter": {
+    "blockedDomains": []
+  },
+  "logging": {
+    "maxEntries": 10000,
+    "persistToFile": false
+  }
+}
