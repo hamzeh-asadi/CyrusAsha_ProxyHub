@@ -31,11 +31,15 @@ def output_filename() -> str:
     return f"CyrusAsha_ProxyHub-Linux-{suffix}"
 
 
-def main() -> int:
-    executable = "CyrusAsha_ProxyHub.exe" if sys.platform == "win32" else "CyrusAsha_ProxyHub"
-    tkinter_available = has_tk_runtime()
-    if sys.platform == "win32" and not tkinter_available:
-        raise RuntimeError("A Windows build requires Python with Tkinter so the package can open its desktop window.")
+def build_command(
+    *,
+    tkinter_available: bool,
+    platform_name: str | None = None,
+    path_separator: str | None = None,
+) -> list[str]:
+    """Create a PyInstaller command with only assets needed on the target OS."""
+    platform_name = platform_name or sys.platform
+    path_separator = path_separator or os.pathsep
     command = [
         sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile",
         "--name", "CyrusAsha_ProxyHub",
@@ -43,13 +47,19 @@ def main() -> int:
         "--optimize", "2",
         # TLS is deliberately a byte tunnel only; the app has no TLS client/server stack.
         "--exclude-module", "ssl",
-        "--add-data", f"{ROOT / 'cyrusasha_proxyhub' / 'web'}{os.pathsep}cyrusasha_proxyhub/web",
-        "--add-data", f"{ROOT / 'assets' / 'CyrusAsha-Banner.png'}{os.pathsep}assets",
-        "--add-data", f"{ROOT / 'assets' / 'CyrusAsha-Icon.ico'}{os.pathsep}assets",
-        "--add-data", f"{ROOT / 'assets' / 'CyrusAsha-Icon.icns'}{os.pathsep}assets",
-        "--add-data", f"{ROOT / 'LICENSE'}{os.pathsep}licenses",
-        "--add-data", f"{ROOT / 'assets' / 'CYRUSASHA-ARTWORK-LICENSE.txt'}{os.pathsep}licenses",
     ]
+    data_files = [
+        (ROOT / "cyrusasha_proxyhub" / "web", "cyrusasha_proxyhub/web"),
+        (ROOT / "assets" / "CyrusAsha-Banner-256.png", "assets"),
+        (ROOT / "LICENSE", "licenses"),
+        (ROOT / "assets" / "CYRUSASHA-ARTWORK-LICENSE.txt", "licenses"),
+    ]
+    if platform_name == "win32":
+        # Tk needs the ICO at runtime, and PyInstaller embeds it in the PE executable too.
+        data_files.append((ROOT / "assets" / "CyrusAsha-Icon.ico", "assets"))
+    for source, destination in data_files:
+        command.extend(["--add-data", f"{source}{path_separator}{destination}"])
+
     if tkinter_available:
         # PyInstaller's Tk hook bundles Tcl/Tk and all imports used by the simple desktop window.
         command.extend([
@@ -57,14 +67,23 @@ def main() -> int:
             "--hidden-import", "tkinter.ttk",
             "--hidden-import", "tkinter.messagebox",
         ])
-    if sys.platform == "win32":
+    if platform_name == "win32":
         command.extend(["--icon", str(ROOT / "assets" / "CyrusAsha-Icon.ico"), "--windowed"])
-    elif sys.platform == "darwin":
+    elif platform_name == "darwin":
         command.extend(["--icon", str(ROOT / "assets" / "CyrusAsha-Icon.icns")])
-    elif sys.platform == "linux":
+    elif platform_name == "linux":
         # Remove native symbol tables from ELF components; the runtime smoke test guards this.
         command.append("--strip")
     command.append(str(ROOT / "launcher.py"))
+    return command
+
+
+def main() -> int:
+    executable = "CyrusAsha_ProxyHub.exe" if sys.platform == "win32" else "CyrusAsha_ProxyHub"
+    tkinter_available = has_tk_runtime()
+    if sys.platform == "win32" and not tkinter_available:
+        raise RuntimeError("A Windows build requires Python with Tkinter so the package can open its desktop window.")
+    command = build_command(tkinter_available=tkinter_available)
     print("Packaging CyrusAsha ProxyHub as a single-file executable…")
     subprocess.run(command, cwd=ROOT, check=True)
     source = DIST / executable

@@ -86,9 +86,14 @@ class ProxyProtocolTests(unittest.TestCase):
     def test_http_absolute_form_forwards_and_logs_host_without_query(self):
         port = self.origin.server_address[1]
         url = f"http://127.0.0.1:{port}/hello?token=do-not-log"
-        response = self.http_client(
-            f"GET {url} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n".encode()
-        )
+        request = (
+            f"GET {url} HTTP/1.1\r\n"
+            f"Host: 127.0.0.1:{port}\r\n"
+            "Cookie: session=do-not-log-cookie\r\n"
+            "Proxy-Authorization: Basic dXNlcjpuZXZlci1sb2ctdGhpcw==\r\n"
+            "Connection: close\r\n\r\n"
+        ).encode()
+        response = self.http_client(request)
         self.assertIn(b"200 OK", response)
         self.assertIn(b"origin:/hello?token=do-not-log", response)
         # Wait briefly for the daemon request handler to publish its final record.
@@ -101,6 +106,18 @@ class ProxyProtocolTests(unittest.TestCase):
         self.assertTrue(proxy_logs)
         self.assertEqual(proxy_logs[-1]["target"], f"127.0.0.1:{port}")
         self.assertNotIn("token=do-not-log", proxy_logs[-1]["target"])
+        serialized = self.events.export_jsonl(proxy_logs) + self.events.export_csv(proxy_logs)
+        for secret in ("token=do-not-log", "do-not-log-cookie", "dXNlcjpuZXZlci1sb2ctdGhpcw=="):
+            self.assertNotIn(secret, serialized)
+        for _ in range(30):
+            logs = self.events.snapshot(limit=30)
+            if any(event["message"] == "Client disconnected from listener." for event in logs):
+                break
+            threading.Event().wait(0.01)
+        lifecycle = [event for event in logs if event["message"].startswith("Client ")]
+        self.assertEqual([event["status"] for event in lifecycle], ["connected", "disconnected"])
+        self.assertEqual([event["client"] for event in lifecycle], ["127.0.0.1", "127.0.0.1"])
+        self.assertEqual(self.events.connected_clients(), [])
 
     def test_http_content_length_body_is_streamed_to_origin(self):
         port = self.origin.server_address[1]
@@ -138,7 +155,10 @@ class ProxyProtocolTests(unittest.TestCase):
         self.config_store.update({"filter":{"blockedDomains":["example.com"]}})
         response = self.http_client(b"GET http://ads.example.com/banner HTTP/1.1\r\nHost: ads.example.com\r\n\r\n")
         self.assertIn(b"403 Forbidden", response)
-        event = self.events.snapshot(limit=10)[-1]
+        event = next(
+            item for item in reversed(self.events.snapshot(limit=10))
+            if item["component"] == "CyrusAsha.Proxy"
+        )
         self.assertEqual(event["status"], 403)
 
     def test_socks5_connect_relays_tcp(self):

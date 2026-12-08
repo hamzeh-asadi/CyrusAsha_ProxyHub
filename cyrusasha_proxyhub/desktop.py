@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import ipaddress
+import sys
+from queue import Empty
 from typing import Any
 
 from .config import ConfigError, ConfigStore
@@ -33,9 +35,42 @@ def parse_proxy_endpoint(value: str) -> tuple[str, int]:
     return str(address), port
 
 
+def format_log_event(event: dict[str, Any]) -> tuple[str, str, str, str]:
+    """Format a structured event for the native desktop log table."""
+    timestamp = str(event.get("timestamp", ""))
+    clock = timestamp.split("T", 1)[-1].removesuffix("Z")[:12] or "—"
+    level = str(event.get("level", "INFO")).upper()
+    client = str(event.get("client", "") or "—")
+    details = [
+        str(event.get(key, "")).strip()
+        for key in ("protocol", "method", "target")
+        if str(event.get(key, "")).strip()
+    ]
+    status = event.get("status")
+    if status not in (None, ""):
+        details.append(str(status))
+    message = str(event.get("message", "")).strip()
+    if message:
+        details.append(message)
+    if not details:
+        component = str(event.get("component", "Core")).replace("CyrusAsha.", "")
+        details.append(component)
+    return clock, level, client, " · ".join(details)
+
+
 _TEXT: dict[str, dict[str, str]] = {
     "en": {
         "title": "CyrusAsha ProxyHub",
+        "tab_proxy": "Proxy",
+        "tab_logs": "Activity & logs",
+        "logs_title": "Activity & connected clients",
+        "logs_hint": "Live events · newest 300 rows first, including client IPs and general program messages.",
+        "clients_none": "Connected clients: none",
+        "clients_title": "Connected clients",
+        "time_utc": "Time (UTC)",
+        "level": "Level",
+        "client_ip": "Client IP",
+        "event": "Event",
         "subtitle": "A simple proxy for this computer or your trusted home network.",
         "status_stopped": "Not running",
         "status_running": "Proxy is running",
@@ -63,6 +98,16 @@ _TEXT: dict[str, dict[str, str]] = {
     },
     "fa": {
         "title": "CyrusAsha ProxyHub",
+        "tab_proxy": "پروکسی",
+        "tab_logs": "رخدادها و گزارش‌ها",
+        "logs_title": "رخدادها و کلاینت‌های متصل",
+        "logs_hint": "۳۰۰ رخداد زندهٔ تازه · همراه IP کلاینت‌ها و پیام‌های کلی برنامه؛ تازه‌ترین رویداد بالا است.",
+        "clients_none": "کلاینت متصل: هیچ‌کدام",
+        "clients_title": "کلاینت‌های متصل",
+        "time_utc": "زمان (UTC)",
+        "level": "سطح",
+        "client_ip": "IP کلاینت",
+        "event": "رخداد",
         "subtitle": "پروکسی ساده برای همین رایانه یا شبکهٔ خانگی مورداعتماد شما.",
         "status_stopped": "در حال اجرا نیست",
         "status_running": "پروکسی فعال است",
@@ -108,6 +153,13 @@ class DesktopApplication:
         self.messagebox: Any = None
         self.logo: Any = None
         self.widgets: dict[str, Any] = {}
+        self.notebook: Any = None
+        self.proxy_tab: Any = None
+        self.logs_tab: Any = None
+        self.log_tree: Any = None
+        self.connected_clients_var: Any = None
+        self._event_queue: Any = None
+        self._max_log_rows = 300
 
     def tr(self, key: str) -> str:
         return _TEXT.get(self.language, _TEXT["en"]).get(key, _TEXT["en"].get(key, key))
@@ -130,21 +182,25 @@ class DesktopApplication:
         try:
             self._build_window()
         except tk.TclError as exc:
+            self._unsubscribe_events()
             try:
                 self.root.destroy()
             except tk.TclError:
                 pass
             raise DesktopUnavailable("The desktop window could not be initialized.") from exc
-        self.root.mainloop()
-        self.manager.shutdown()
+        try:
+            self.root.mainloop()
+        finally:
+            self._unsubscribe_events()
+            self.manager.shutdown()
         return 0
 
     def _build_window(self) -> None:
         tk = self.tk
         ttk = self.ttk
         self.root.title(self.tr("title"))
-        self.root.geometry("590x720")
-        self.root.minsize(540, 650)
+        self.root.geometry("700x760")
+        self.root.minsize(560, 660)
         self.root.configure(background="#0b111b")
         self.root.protocol("WM_DELETE_WINDOW", self._quit)
         self.root.columnconfigure(0, weight=1)
@@ -173,8 +229,25 @@ class DesktopApplication:
         style.map("Primary.TButton", background=[("active", "#8de2fb"), ("disabled", "#314354")], foreground=[("disabled", "#8795a6")])
         style.configure("Quiet.TButton", background="#1c2a3a", foreground="#d3deec", padding=(12, 8), font=("Segoe UI", 9))
         style.map("Quiet.TButton", background=[("active", "#293d53"), ("disabled", "#151f2b")], foreground=[("disabled", "#748194")])
+        style.configure("TNotebook", background="#0b111b", borderwidth=0)
+        style.configure("TNotebook.Tab", background="#131e2d", foreground="#9aabc0", padding=(14, 8), font=("Segoe UI", 9, "bold"))
+        style.map("TNotebook.Tab", background=[("selected", "#1c2a3a"), ("active", "#172536")], foreground=[("selected", "#56c9ec")])
+        style.configure("Logs.Treeview", background="#0c1420", fieldbackground="#0c1420", foreground="#dce7f3", rowheight=25, font=("Consolas", 9), borderwidth=0)
+        style.configure("Logs.Treeview.Heading", background="#172536", foreground="#c9d5e4", font=("Segoe UI", 9, "bold"), padding=(6, 6))
+        style.map("Logs.Treeview", background=[("selected", "#24425c")], foreground=[("selected", "#ffffff")])
 
-        main = ttk.Frame(self.root, style="App.TFrame", padding=(24, 20))
+        self.notebook = ttk.Notebook(self.root)
+        self.notebook.grid(row=0, column=0, sticky="nsew")
+        self.proxy_tab = ttk.Frame(self.notebook, style="App.TFrame")
+        self.logs_tab = ttk.Frame(self.notebook, style="App.TFrame")
+        self.notebook.add(self.proxy_tab, text=self.tr("tab_proxy"))
+        self.notebook.add(self.logs_tab, text=self.tr("tab_logs"))
+        self.proxy_tab.columnconfigure(0, weight=1)
+        self.proxy_tab.rowconfigure(0, weight=1)
+        self.logs_tab.columnconfigure(0, weight=1)
+        self.logs_tab.rowconfigure(0, weight=1)
+
+        main = ttk.Frame(self.proxy_tab, style="App.TFrame", padding=(24, 20))
         main.grid(row=0, column=0, sticky="nsew")
         main.columnconfigure(0, weight=1)
 
@@ -292,28 +365,122 @@ class DesktopApplication:
         self.message_var = tk.StringVar(value="")
         message = ttk.Label(main, textvariable=self.message_var, style="Muted.TLabel", wraplength=520, justify="left")
         message.grid(row=5, column=0, sticky="ew", pady=(10, 0))
-        self.root.bind("<Return>", lambda _event: self._start() if not self.running else None)
+        self._build_logs_view()
+        self.endpoint_entry.bind("<Return>", lambda _event: self._start() if not self.running else None)
+
+    def _build_logs_view(self) -> None:
+        ttk = self.ttk
+        logs = ttk.Frame(self.logs_tab, style="App.TFrame", padding=(20, 18))
+        logs.grid(row=0, column=0, sticky="nsew")
+        logs.columnconfigure(0, weight=1)
+        logs.rowconfigure(3, weight=1)
+
+        self.logs_title = ttk.Label(logs, text=self.tr("logs_title"), style="Title.TLabel", font=("Segoe UI", 16, "bold"))
+        self.logs_title.grid(row=0, column=0, sticky="w", pady=(0, 8))
+        self.connected_clients_var = self.tk.StringVar(value=self.tr("clients_none"))
+        self.connected_clients_label = ttk.Label(
+            logs, textvariable=self.connected_clients_var, style="Card.TLabel", wraplength=620, justify="left"
+        )
+        self.connected_clients_label.grid(row=1, column=0, sticky="ew", pady=(0, 6))
+        self.logs_hint = ttk.Label(logs, text=self.tr("logs_hint"), style="Muted.TLabel", wraplength=620, justify="left")
+        self.logs_hint.grid(row=2, column=0, sticky="ew", pady=(0, 10))
+
+        self.log_tree = ttk.Treeview(
+            logs, columns=("time", "level", "client", "event"), show="headings", height=20, style="Logs.Treeview"
+        )
+        for column, title, width in (
+            ("time", "time_utc", 108), ("level", "level", 64), ("client", "client_ip", 112), ("event", "event", 380),
+        ):
+            self.log_tree.heading(column, text=self.tr(title))
+            self.log_tree.column(column, width=width, minwidth=54 if column != "event" else 180, anchor="w", stretch=column == "event")
+        self.log_tree.tag_configure("ERROR", foreground="#ff8294")
+        self.log_tree.tag_configure("WARN", foreground="#f0c37d")
+        self.log_tree.grid(row=3, column=0, sticky="nsew")
+        vertical = ttk.Scrollbar(logs, orient="vertical", command=self.log_tree.yview)
+        vertical.grid(row=3, column=1, sticky="ns")
+        horizontal = ttk.Scrollbar(logs, orient="horizontal", command=self.log_tree.xview)
+        horizontal.grid(row=4, column=0, sticky="ew")
+        self.log_tree.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
+
+        self._event_queue = self.events.subscribe()
+        self.events.publish(
+            level="INFO", component="CyrusAsha.Core", protocol="UI", message="Desktop window is ready."
+        )
+        for event in self.events.snapshot(limit=self._max_log_rows):
+            self._insert_log_event(event)
+        self._refresh_connected_clients()
+        self.root.after(100, self._poll_events)
+
+    def _insert_log_event(self, event: dict[str, Any]) -> None:
+        event_id = str(event.get("id", ""))
+        if not event_id or self.log_tree.exists(event_id):
+            return
+        values = format_log_event(event)
+        level = values[1]
+        self.log_tree.insert("", 0, iid=event_id, values=values, tags=(level,))
+        rows = self.log_tree.get_children()
+        if len(rows) > self._max_log_rows:
+            self.log_tree.delete(rows[-1])
+
+    def _poll_events(self) -> None:
+        if self._event_queue is None:
+            return
+        while True:
+            try:
+                event = self._event_queue.get_nowait()
+            except Empty:
+                break
+            self._insert_log_event(event)
+        self._refresh_connected_clients()
+        self.root.after(100, self._poll_events)
+
+    def _refresh_connected_clients(self) -> None:
+        clients = self.events.connected_clients()
+        if not clients:
+            self.connected_clients_var.set(self.tr("clients_none"))
+            return
+        entries = []
+        for client in clients[:8]:
+            connections = int(client["connections"])
+            protocols = "/".join(client["protocols"])
+            suffix = f" ×{connections}" if connections > 1 else ""
+            entries.append(f"{client['client']}{suffix} ({protocols})")
+        if len(clients) > 8:
+            entries.append(f"+{len(clients) - 8}")
+        self.connected_clients_var.set(f"{self.tr('clients_title')}: " + " · ".join(entries))
+
+    def _unsubscribe_events(self) -> None:
+        if self._event_queue is not None:
+            self.events.unsubscribe(self._event_queue)
+            self._event_queue = None
 
     def _load_brand_icon(self) -> None:
         tk = self.tk
         root = resource_root()
-        logo_path = root / "assets" / "CyrusAsha-Banner.png"
+        logo_path = root / "assets" / "CyrusAsha-Banner-256.png"
         icon_path = root / "assets" / "CyrusAsha-Icon.ico"
         try:
             self.logo = tk.PhotoImage(file=str(logo_path))
             self.root.iconphoto(True, self.logo)
         except (tk.TclError, OSError):
             self.logo = None
-        try:
-            if icon_path.exists():
-                self.root.iconbitmap(default=str(icon_path))
-        except (tk.TclError, OSError):
-            pass
+        if sys.platform == "win32":
+            try:
+                if icon_path.exists():
+                    self.root.iconbitmap(default=str(icon_path))
+            except (tk.TclError, OSError):
+                pass
 
     def _toggle_language(self) -> None:
         self.language = "fa" if self.language == "en" else "en"
         self.config.update({"ui": {"language": self.language}})
         self.root.title(self.tr("title"))
+        self.notebook.tab(self.proxy_tab, text=self.tr("tab_proxy"))
+        self.notebook.tab(self.logs_tab, text=self.tr("tab_logs"))
+        self.logs_title.configure(text=self.tr("logs_title"))
+        self.logs_hint.configure(text=self.tr("logs_hint"))
+        for column, title in (("time", "time_utc"), ("level", "level"), ("client", "client_ip"), ("event", "event")):
+            self.log_tree.heading(column, text=self.tr(title))
         for key, widget in self.widgets.items():
             if key in {"title", "subtitle", "protocol", "endpoint", "endpoint_help", "password", "username", "secret", "lan_warning", "howto", "start", "stop", "quit"}:
                 widget.configure(text=self.tr(key))
@@ -321,6 +488,7 @@ class DesktopApplication:
         self.language_button.configure(text="فارسی" if self.language == "en" else "English")
         self.status_var.set(self.tr("status_running" if self.running else "status_stopped"))
         self.copy_button.configure(text=self.tr("copy"))
+        self._refresh_connected_clients()
 
     def _protocol_changed(self) -> None:
         if self.running:

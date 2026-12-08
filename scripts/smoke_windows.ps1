@@ -6,6 +6,44 @@ $ErrorActionPreference = "Stop"
 $resolvedExecutable = (Resolve-Path $Executable).Path
 $processName = [IO.Path]::GetFileNameWithoutExtension($resolvedExecutable)
 
+# Confirm the PE executable exposes the CyrusAsha application icon, not only a
+# logo inside the window. Compare the icon Windows extracts from the EXE with
+# the source multi-size ICO supplied to PyInstaller.
+Add-Type -AssemblyName System.Drawing
+$brandIconPath = (Resolve-Path (Join-Path $PSScriptRoot "..\assets\CyrusAsha-Icon.ico")).Path
+$executableIcon = [System.Drawing.Icon]::ExtractAssociatedIcon($resolvedExecutable)
+if ($null -eq $executableIcon) {
+    throw "Windows could not extract an application icon from the executable."
+}
+$brandIcon = [System.Drawing.Icon]::new($brandIconPath, $executableIcon.Width, $executableIcon.Height)
+$actualBitmap = $executableIcon.ToBitmap()
+$brandBitmap = $brandIcon.ToBitmap()
+try {
+    $difference = 0
+    $comparedChannels = 0
+    for ($y = 0; $y -lt $actualBitmap.Height; $y++) {
+        for ($x = 0; $x -lt $actualBitmap.Width; $x++) {
+            $actualPixel = $actualBitmap.GetPixel($x, $y)
+            $brandPixel = $brandBitmap.GetPixel($x, $y)
+            if ($brandPixel.A -gt 8 -or $actualPixel.A -gt 8) {
+                $difference += [Math]::Abs([int]$actualPixel.R - [int]$brandPixel.R)
+                $difference += [Math]::Abs([int]$actualPixel.G - [int]$brandPixel.G)
+                $difference += [Math]::Abs([int]$actualPixel.B - [int]$brandPixel.B)
+                $comparedChannels += 3
+            }
+        }
+    }
+    if ($comparedChannels -eq 0 -or ($difference / [double]$comparedChannels) -gt 8) {
+        throw "The executable's application icon does not match the CyrusAsha ICO."
+    }
+}
+finally {
+    $actualBitmap.Dispose()
+    $brandBitmap.Dispose()
+    $executableIcon.Dispose()
+    $brandIcon.Dispose()
+}
+
 # The application must use only its bundled Python/Tk runtime, not developer tools
 # installed in the hosted runner. Keep only Windows system directories on PATH.
 $env:PATH = "$env:WINDIR\System32;$env:WINDIR"
@@ -68,4 +106,4 @@ finally {
     Remove-Item $smokeFolder -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-Write-Host "Portable desktop app opened its taskbar window and passed the bundled loopback proxy test without Python on PATH."
+Write-Host "Portable desktop app icon matched CyrusAsha, opened its taskbar window, and passed the bundled loopback proxy test without Python on PATH."

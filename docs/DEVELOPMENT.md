@@ -2,7 +2,7 @@
 
 ## 1. Source requirements / نیازمندی‌های سورس
 
-**English.** Runtime code uses Python 3.10+ standard-library modules and Tkinter for the native desktop window. The Windows build must use a Python distribution that includes Tk; PyInstaller bundles its Tcl/Tk runtime. Python builds without Tk retain the loopback browser fallback. Node.js is optional and used only to syntax-check the legacy fallback UI.
+**English.** Runtime code uses Python 3.10+ standard-library modules and Tkinter for the native desktop window. The Windows build must use a Python distribution that includes Tk; PyInstaller bundles its Tcl/Tk runtime. Python builds without Tk retain the loopback browser fallback. Node.js is optional and used only to syntax-check the browser fallback UI.
 
 <div dir="rtl">
 
@@ -44,11 +44,11 @@ ruff check cyrusasha_proxyhub tests scripts launcher.py
 node --check cyrusasha_proxyhub/web/app.js
 ```
 
-**English.** Ruff is included in `requirements-dev.txt`; the JavaScript syntax check is optional and only needs Node.js on the developer machine. The tests use local loopback fake HTTP origins and echo servers; they do not need public Internet access. They cover config validation (including listener bind addresses), selected-address binding and bind errors, log exports, HTTP forward/CONNECT, SOCKS5 and SOCKS4a, auth, host blocking, dashboard token/origin checks, and redacted configuration responses.
+**English.** Ruff is included in `requirements-dev.txt`; the JavaScript syntax check is optional and only needs Node.js on the developer machine. The tests use local loopback fake HTTP origins and echo servers; they do not need public Internet access. They cover config validation (including listener bind addresses), selected-address binding and bind errors, bounded event retention and JSONL rotation, active-client tracking, the 300-row desktop-log limit and event formatting, HTTP forward/CONNECT and log redaction, SOCKS5 and SOCKS4a, auth, host blocking, dashboard token/origin checks, and redacted configuration responses. Packaging tests also verify the reduced brand assets and platform-specific icon inclusion.
 
 <div dir="rtl">
 
-**فارسی.** Ruff در `requirements-dev.txt` قرار دارد؛ بررسی نحو JavaScript اختیاری است و فقط روی دستگاه توسعه به Node.js نیاز دارد. آزمون‌ها از سرورهای ساختگی HTTP و Echo روی Loopback استفاده می‌کنند و به اینترنت عمومی نیاز ندارند. اعتبارسنجی تنظیمات (از جمله IP شنونده)، اتصال به نشانی انتخاب‌شده و خطای Bind، خروجی گزارش، HTTP عبوری/CONNECT، SOCKS5 و SOCKS4a، احراز هویت، مسدودسازی میزبان، کنترل توکن/مبدأ داشبورد و پاسخ تنظیمات بدون افشای راز را می‌سنجند.
+**فارسی.** Ruff در `requirements-dev.txt` قرار دارد؛ بررسی نحو JavaScript اختیاری است و فقط روی دستگاه توسعه به Node.js نیاز دارد. آزمون‌ها از سرورهای ساختگی HTTP و Echo روی Loopback استفاده می‌کنند و به اینترنت عمومی نیاز ندارند. اعتبارسنجی تنظیمات و IP شنونده، اتصال به نشانی انتخاب‌شده و خطای Bind، محدودبودن تاریخچهٔ رخداد و چرخش JSONL، رهگیری کلاینت‌های فعال، سقف ۳۰۰ ردیف و قالب‌بندی گزارش دسکتاپ، عبور HTTP/CONNECT و حذف راز از گزارش، SOCKS5 و SOCKS4a، احراز هویت، مسدودسازی میزبان، کنترل توکن/مبدأ داشبورد و پاسخ تنظیمات بدون افشای راز آزموده می‌شوند. آزمون‌های بسته‌بندی نیز دارایی‌های کم‌حجم و افزودن آیکن متناسب هر سیستم‌عامل را بررسی می‌کنند.
 
 </div>
 

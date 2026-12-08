@@ -12,7 +12,8 @@
 | Config writes are atomic and validate ports/hosts / نوشتن اتمی و اعتبارسنجی درگاه/میزبان | Unit tests and interruption review / آزمون واحد و بازبینی قطع نوشتن |
 | No global system changes / تغییر سراسری سیستم وجود ندارد | Clean-machine diff of proxy/registry/firewall/cert settings / مقایسهٔ پروکسی/Registry/فایروال/گواهی در سیستم تمیز |
 | Packaged executable runs without language runtimes / فایل بسته‌بندی‌شده بدون Runtime زبان اجرا می‌شود | Clean Windows 10/11 VM with no Python/Node/Rust/Docker / ماشین مجازی تمیز بدون Python/Node/Rust/Docker |
-| No upstream payload or query values enter logs / payload و Query وارد گزارش نمی‌شوند | Proxy integration tests / آزمون یکپارچهٔ پروکسی |
+| No URL paths, query values, payloads, cookies, authorization values, or saved passwords enter desktop events/logs / مسیر URL، Query، payload، کوکی، Authorization یا گذرواژهٔ ذخیره‌شده وارد رخدادها/گزارش دسکتاپ نمی‌شود | Proxy integration tests, native event formatting, JSONL export redaction / آزمون یکپارچهٔ پروکسی، قالب‌بندی رخداد بومی و حذف راز از JSONL |
+| Desktop event history is bounded and local persistence is opt-in / تاریخچهٔ رخداد دسکتاپ محدود و ذخیرهٔ محلی اختیاری است | 300-row UI limit, bounded bus, rotation tests / سقف ۳۰۰ ردیف رابط، Bus محدود و آزمون چرخش فایل |
 | Release artifact is checksummed and sourced from CI / خروجی انتشار چک‌سام و ساخت CI دارد | SHA-256 manifest and workflow run / مانیفست SHA-256 و اجرای workflow |
 | Every bundled third-party component has a license notice / هر مؤلفهٔ ثالث مجوز دارد | Release notice audit / ممیزی اطلاعیهٔ انتشار |
 

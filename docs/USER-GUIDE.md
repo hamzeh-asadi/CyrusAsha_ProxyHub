@@ -4,23 +4,43 @@
 
 **English**
 
-1. Run `CyrusAsha_ProxyHub-Windows-x64.exe`. A small native window opens and appears in the taskbar; no browser is needed.
+1. Download `CyrusAsha_ProxyHub-Windows-x64.exe` from the [v0.1.0-alpha.4 pre-release](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.4), then run it. This is an alpha pre-release, not a stable release. The native window appears in the taskbar; no browser is needed.
 2. Choose **HTTP** or **SOCKS5**. ProxyHub runs one listener at a time.
 3. Enter one address in `IPv4:port` form and click **Start proxy**. Defaults are `127.0.0.1:8118` for HTTP and `127.0.0.1:1080` for SOCKS5.
 4. In the app that should use the proxy, open its proxy/network settings and enter the same type, IP, and port. ProxyHub does not change Windows' system-wide proxy settings for you.
 
-Minimize the window to keep the proxy running. **Stop proxy** stops the listener; exiting ProxyHub stops all listeners. Closing a browser has no effect because the Windows app does not use a browser window.
+Minimize the window to keep the proxy running. **Stop proxy** stops the listener; exiting ProxyHub stops all listeners. Open **Activity & logs** to see currently connected client IPs and the latest live program events; the log list is newest-first and keeps the latest 300 rows in the window. Closing a browser has no effect because the Windows app does not use a browser window.
 
 <div dir="rtl">
 
 **فارسی**
 
-۱. فایل `CyrusAsha_ProxyHub-Windows-x64.exe` را اجرا کنید. پنجرهٔ سادهٔ برنامه باز می‌شود و در Taskbar دیده خواهد شد؛ مرورگر لازم نیست.
+۱. فایل `CyrusAsha_ProxyHub-Windows-x64.exe` را از [پیش‌انتشار `v0.1.0-alpha.4`](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.4) بگیرید و اجرا کنید. این نسخه آلفا و پیش‌انتشار است، نه نسخهٔ پایدار. پنجرهٔ بومی برنامه در Taskbar دیده می‌شود؛ مرورگر لازم نیست.
 ۲. **HTTP** یا **SOCKS5** را انتخاب کنید. در هر لحظه فقط یک شنونده فعال است.
 ۳. یک نشانی با قالب `IPv4:port` وارد کنید و **Start proxy** را بزنید. پیش‌فرض HTTP برابر `127.0.0.1:8118` و پیش‌فرض SOCKS5 برابر `127.0.0.1:1080` است.
 ۴. در برنامه‌ای که می‌خواهید از پروکسی استفاده کند، تنظیمات شبکه/پروکسی را باز کنید و همان نوع، IP و درگاه را وارد کنید. ProxyHub تنظیم سراسری پروکسی ویندوز را خودکار تغییر نمی‌دهد.
 
-پنجره را کوچک کنید تا پروکسی روشن بماند. **Stop proxy** شنونده را متوقف می‌کند؛ خروج از ProxyHub همهٔ شنونده‌ها را می‌بندد. بستن مرورگر اثری ندارد، چون برنامهٔ ویندوزی از پنجرهٔ مرورگر استفاده نمی‌کند.
+پنجره را کوچک کنید تا پروکسی روشن بماند. **Stop proxy** شنونده را متوقف می‌کند؛ خروج از ProxyHub همهٔ شنونده‌ها را می‌بندد. زبانهٔ **رخدادها و گزارش‌ها** IP کلاینت‌های متصل و تازه‌ترین رویدادهای زندهٔ برنامه را نشان می‌دهد؛ فهرست تازه‌ترین رویدادها در بالا است و ۳۰۰ ردیف اخیر را نگه می‌دارد. بستن مرورگر اثری ندارد، چون برنامهٔ ویندوزی از پنجرهٔ مرورگر استفاده نمی‌کند.
+
+</div>
+
+## Activity & logs / رخدادها و گزارش‌ها
+
+**English.** Open **Activity & logs** to view two things:
+
+- **Connected clients** lists sockets currently open to the selected proxy listener, grouped by the source IP and protocol observed by ProxyHub. The count increases when one IP has multiple connections and updates live; a client disappears from this list when its connection closes. These are IP addresses, not device names—multiple devices behind the same router/NAT may share one source IP.
+- The event table keeps the **newest 300 rows**, newest first. It includes the UTC time, severity, client IP (or `—` for general program events), protocol/method, destination host and port, result, and a short message. Listener start/stop, connection lifecycle, request results, and errors appear here. The tab currently has no filter or export controls.
+
+For diagnostics, ProxyHub records client IPs and destination host/port, result, duration, and byte counts. It does not intentionally record full URL paths, query strings, request/response bodies, or credentials. Events are held in memory and disappear on exit by default. Optional JSONL persistence is disabled by default; when `logging.persistToFile` is enabled in the configuration, Windows writes `%LOCALAPPDATA%\CyrusAsha\ProxyHub\logs\proxyhub.jsonl`, rotating at about 5 MiB and keeping three backups. Treat the file as sensitive because it contains client IPs and destination hosts.
+
+<div dir="rtl">
+
+**فارسی.** زبانهٔ **Activity & logs** دو بخش دارد:
+
+- **Connected clients** اتصال‌هایی را فهرست می‌کند که همین حالا به شنوندهٔ پروکسی انتخاب‌شده باز هستند؛ فهرست بر اساس IP مبدأ و پروتکلی که ProxyHub می‌بیند گروه‌بندی می‌شود. اگر یک IP چند اتصال داشته باشد، تعداد نمایش داده می‌شود و فهرست زنده به‌روز می‌شود؛ با بسته‌شدن اتصال، کلاینت از این بخش حذف خواهد شد. این‌ها IP هستند، نه نام دستگاه؛ چند دستگاه پشت یک روتر/NAT ممکن است IP مبدأ مشترک داشته باشند.
+- جدول رخدادها **۳۰۰ ردیف تازه** را با جدیدترین در بالا نگه می‌دارد. زمان UTC، شدت، IP کلاینت (یا `—` برای رخداد کلی برنامه)، پروتکل/روش، میزبان و درگاه مقصد، نتیجه و پیام کوتاه دیده می‌شود. شروع/توقف شنونده، چرخهٔ اتصال کلاینت، نتیجهٔ درخواست و خطاها در این جدول می‌آیند. در این نسخه فیلتر یا خروجی‌گرفتن از زبانه وجود ندارد.
+
+برای عیب‌یابی، ProxyHub IP کلاینت و میزبان/درگاه مقصد، نتیجه، مدت و شمار بایت‌ها را ثبت می‌کند. مسیر کامل URL، رشتهٔ Query، بدنهٔ درخواست/پاسخ و اطلاعات ورود عمداً ثبت نمی‌شوند. رخدادها به‌طور پیش‌فرض فقط در حافظه‌اند و با خروج از برنامه پاک می‌شوند. ذخیرهٔ JSONL اختیاری و پیش‌فرض خاموش است؛ اگر `logging.persistToFile` در تنظیمات فعال شود، ویندوز فایل `%LOCALAPPDATA%\CyrusAsha\ProxyHub\logs\proxyhub.jsonl` را می‌نویسد، حدود هر ۵ مگابایت آن را می‌چرخاند و سه نسخهٔ پشتیبان نگه می‌دارد. چون فایل شامل IP کلاینت‌ها و میزبان‌های مقصد است، آن را دادهٔ حساس بدانید.
 
 </div>
 

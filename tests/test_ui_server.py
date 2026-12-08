@@ -58,6 +58,7 @@ class UIServerTests(unittest.TestCase):
         self.assertIn("object-fit:contain", css)
         image = self.request("/assets/CyrusAsha-Banner.png").read()
         self.assertTrue(image.startswith(b"\x89PNG\r\n\x1a\n"))
+        self.assertLess(len(image), 100_000)
         self.assertIn(b"MIT License", self.request("/licenses/LICENSE").read())
         self.assertIn(b"Copyright", self.request("/licenses/CYRUSASHA-ARTWORK-LICENSE.txt").read())
 

@@ -42,7 +42,7 @@ class LocalUIServer:
         self.shutdown_event = threading.Event()
         root = resource_root()
         self.static_root = root / "cyrusasha_proxyhub" / "web"
-        self.brand_path = root / "assets" / "CyrusAsha-Banner.png"
+        self.brand_path = root / "assets" / "CyrusAsha-Banner-256.png"
         self.license_paths = {
             "/licenses/LICENSE": root / "licenses" / "LICENSE" if (root / "licenses" / "LICENSE").exists() else root / "LICENSE",
             "/licenses/CYRUSASHA-ARTWORK-LICENSE.txt": (
