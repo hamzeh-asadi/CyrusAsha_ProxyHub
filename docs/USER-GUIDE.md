@@ -4,7 +4,7 @@
 
 **English**
 
-1. Download `CyrusAsha_ProxyHub-Windows-x64.exe` from the [v0.1.0-alpha.5 pre-release](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.5), then run it. This is an alpha pre-release, not a stable release. The native window appears in the taskbar; no browser is needed.
+1. Download `CyrusAsha_ProxyHub-Windows-x64.exe` from the [v1.0.0 release](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v1.0.0), then run it. This is the stable 1.0 release. The native window appears in the taskbar; no browser is needed.
 2. Tick **HTTP**, **SOCKS5**, or both. Both listeners can run at the same time.
 3. Keep **HTTP**, **SOCKS5**, or both ticked, review each `IPv4:port` (this computer’s IPv4 is detected and prefilled on first run), and click **Start listeners**. Default ports are `8118` for HTTP and `1080` for SOCKS5.
 4. In the app that should use the proxy, open its proxy/network settings and enter the same type, IP, and port. ProxyHub does not change Windows' system-wide proxy settings for you.
@@ -15,7 +15,7 @@ Minimize the window to keep the listeners running. **Stop listeners** stops them
 
 **فارسی**
 
-۱. فایل `CyrusAsha_ProxyHub-Windows-x64.exe` را از [پیش‌انتشار `v0.1.0-alpha.5`](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.5) بگیرید و اجرا کنید. این نسخه آلفا و پیش‌انتشار است، نه نسخهٔ پایدار. پنجرهٔ بومی برنامه در Taskbar دیده می‌شود؛ مرورگر لازم نیست.
+۱. فایل `CyrusAsha_ProxyHub-Windows-x64.exe` را از [ریلیز `v1.0.0`](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v1.0.0) بگیرید و اجرا کنید. این نسخهٔ پایدار ۱٫۰ است. پنجرهٔ بومی برنامه در Taskbar دیده می‌شود؛ مرورگر لازم نیست.
 ۲. **HTTP**، **SOCKS5** یا هر دو را فعال کنید. هر دو شنونده می‌توانند هم‌زمان فعال باشند.
 ۳. **HTTP**، **SOCKS5** یا هر دو را فعال نگه دارید و نشانی هر شنونده (`IPv4:port`) را بررسی کنید (IPv4 همین رایانه در اولین اجرا به‌طور خودکار قرار می‌گیرد) و **شروع شنونده‌ها** را بزنید. درگاه پیش‌فرض HTTP برابر `8118` و SOCKS5 برابر `1080` است.
 ۴. در برنامه‌ای که می‌خواهید از پروکسی استفاده کند، تنظیمات شبکه/پروکسی را باز کنید و همان نوع، IP و درگاه را وارد کنید. ProxyHub تنظیم سراسری پروکسی ویندوز را خودکار تغییر نمی‌دهد.

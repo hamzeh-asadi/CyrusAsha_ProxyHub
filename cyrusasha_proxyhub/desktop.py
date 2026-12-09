@@ -184,6 +184,21 @@ _TEXT: dict[str, dict[str, str]] = {
 }
 
 
+def _blend_hex(color: str, other: str, ratio: float) -> str:
+    """Blend two #rrggbb colors into a solid Tk color.
+
+    Tk color names do not support an 8-digit alpha channel, so translucent
+    overlays must be resolved to a solid shade before they reach the widget.
+    """
+
+    def channels(value: str) -> tuple[int, int, int]:
+        value = value.lstrip("#")
+        return int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16)
+
+    mixed = tuple(round(a + (b - a) * ratio) for a, b in zip(channels(color), channels(other)))
+    return "#{:02x}{:02x}{:02x}".format(*mixed)
+
+
 class DesktopApplication:
     """A one-window, taskbar-visible front end for the proxy listener."""
 
@@ -248,9 +263,8 @@ class DesktopApplication:
         tk = self.tk
         ttk = self.ttk
         self.root.title(self.tr("title"))
-        self.root.geometry("720x910")
-        self.root.minsize(600, 800)
-        self.root.configure(background="#0b111b")
+        self.root.geometry("720x840")
+        self.root.configure(background="#0a0f1a")
         self.root.protocol("WM_DELETE_WINDOW", self._quit)
         self.root.columnconfigure(0, weight=1)
         self.root.rowconfigure(0, weight=1)
@@ -260,30 +274,97 @@ class DesktopApplication:
             style.theme_use("clam")
         except tk.TclError:
             pass
-        style.configure("App.TFrame", background="#0b111b")
-        style.configure("Card.TFrame", background="#131e2d", bordercolor="#26374b", relief="solid", borderwidth=1)
-        style.configure("TLabel", background="#0b111b", foreground="#e9eef9", font=("Segoe UI", 10))
-        style.configure("App.TLabel", background="#0b111b", foreground="#e9eef9")
-        style.configure("Title.TLabel", background="#0b111b", foreground="#f5f7fb", font=("Segoe UI", 20, "bold"))
-        style.configure("Muted.TLabel", background="#0b111b", foreground="#93a4bb", font=("Segoe UI", 9))
-        style.configure("Card.TLabel", background="#131e2d", foreground="#e9eef9", font=("Segoe UI", 10))
-        style.configure("CardMuted.TLabel", background="#131e2d", foreground="#9aabc0", font=("Segoe UI", 9))
-        style.configure("Field.TLabel", background="#131e2d", foreground="#c9d5e4", font=("Segoe UI", 10, "bold"))
-        style.configure("TEntry", fieldbackground="#0c1420", foreground="#eef5ff", insertcolor="#eef5ff", bordercolor="#3a4d65", padding=9)
-        style.configure("TRadiobutton", background="#131e2d", foreground="#e9eef9", font=("Segoe UI", 10))
-        style.map("TRadiobutton", background=[("active", "#131e2d")], foreground=[("disabled", "#73849a")])
-        style.configure("TCheckbutton", background="#131e2d", foreground="#e9eef9", font=("Segoe UI", 9))
-        style.map("TCheckbutton", background=[("active", "#131e2d")], foreground=[("disabled", "#73849a")])
-        style.configure("Primary.TButton", background="#56c9ec", foreground="#07131d", font=("Segoe UI", 10, "bold"), padding=(14, 9), borderwidth=0)
-        style.map("Primary.TButton", background=[("active", "#8de2fb"), ("disabled", "#314354")], foreground=[("disabled", "#8795a6")])
-        style.configure("Quiet.TButton", background="#1c2a3a", foreground="#d3deec", padding=(12, 8), font=("Segoe UI", 9))
-        style.map("Quiet.TButton", background=[("active", "#293d53"), ("disabled", "#151f2b")], foreground=[("disabled", "#748194")])
-        style.configure("TNotebook", background="#0b111b", borderwidth=0)
-        style.configure("TNotebook.Tab", background="#131e2d", foreground="#9aabc0", padding=(14, 8), font=("Segoe UI", 9, "bold"))
-        style.map("TNotebook.Tab", background=[("selected", "#1c2a3a"), ("active", "#172536")], foreground=[("selected", "#56c9ec")])
-        style.configure("Logs.Treeview", background="#0c1420", fieldbackground="#0c1420", foreground="#dce7f3", rowheight=25, font=("Consolas", 9), borderwidth=0)
-        style.configure("Logs.Treeview.Heading", background="#172536", foreground="#c9d5e4", font=("Segoe UI", 9, "bold"), padding=(6, 6))
-        style.map("Logs.Treeview", background=[("selected", "#24425c")], foreground=[("selected", "#ffffff")])
+
+        # Color palette - deep dark theme with cyan accent
+        BG_DARK = "#0a0f1a"
+        BG_CARD = "#111827"
+        BG_CARD_HOVER = "#151f32"
+        BG_ELEVATED = "#1a2335"
+        BORDER = "#253348"
+        FG_PRIMARY = "#f1f5f9"
+        FG_SECONDARY = "#94a3b8"
+        FG_MUTED = "#64748b"
+        ACCENT = "#06d6a0"
+        ACCENT_HOVER = "#0fe5b8"
+        ACCENT_DIM = "#123f34"
+        DANGER = "#ef4444"
+        WARNING = "#f59e0b"
+        SUCCESS = "#22c55e"
+        INPUT_BG = "#0b1220"
+        INPUT_BORDER = "#253348"
+        INPUT_FOCUS = "#06d6a0"
+
+        style.configure("App.TFrame", background=BG_DARK)
+        style.configure(
+            "Card.TFrame",
+            background=BG_CARD,
+            bordercolor=BORDER,
+            relief="solid",
+            borderwidth=1,
+        )
+        style.configure("CardHover.TFrame", background=BG_CARD_HOVER, bordercolor=BORDER, relief="solid", borderwidth=1)
+        style.configure("Elevated.TFrame", background=BG_ELEVATED, bordercolor=BORDER, relief="solid", borderwidth=1)
+        style.configure("TLabel", background=BG_DARK, foreground=FG_PRIMARY, font=("Segoe UI", 10))
+        style.configure("App.TLabel", background=BG_DARK, foreground=FG_PRIMARY)
+        style.configure("Title.TLabel", background=BG_DARK, foreground=FG_PRIMARY, font=("Segoe UI", 22, "bold"))
+        style.configure("CardTitle.TLabel", background=BG_CARD, foreground=FG_PRIMARY, font=("Segoe UI", 12, "bold"))
+        style.configure("Muted.TLabel", background=BG_DARK, foreground=FG_MUTED, font=("Segoe UI", 9))
+        style.configure("Card.TLabel", background=BG_CARD, foreground=FG_PRIMARY, font=("Segoe UI", 10))
+        style.configure("CardMuted.TLabel", background=BG_CARD, foreground=FG_SECONDARY, font=("Segoe UI", 9))
+        style.configure("CardHint.TLabel", background=BG_CARD, foreground=FG_MUTED, font=("Segoe UI", 8))
+        style.configure("Field.TLabel", background=BG_CARD, foreground=FG_SECONDARY, font=("Segoe UI", 9, "bold"))
+        style.configure("StatusRunning.TLabel", background=BG_CARD, foreground=SUCCESS, font=("Segoe UI", 11, "bold"))
+        style.configure("StatusStopped.TLabel", background=BG_CARD, foreground=WARNING, font=("Segoe UI", 11, "bold"))
+        style.configure("StatusError.TLabel", background=BG_CARD, foreground=DANGER, font=("Segoe UI", 11, "bold"))
+        style.configure(
+            "TEntry",
+            fieldbackground=INPUT_BG,
+            foreground=FG_PRIMARY,
+            insertcolor=ACCENT,
+            bordercolor=INPUT_BORDER,
+            lightcolor=INPUT_BORDER,
+            darkcolor=INPUT_BORDER,
+            borderwidth=1,
+            padding=10,
+        )
+        style.map("TEntry", bordercolor=[("focus", INPUT_FOCUS)], lightcolor=[("focus", INPUT_FOCUS)], darkcolor=[("focus", INPUT_FOCUS)])
+        style.configure("TRadiobutton", background=BG_CARD, foreground=FG_PRIMARY, font=("Segoe UI", 10))
+        style.map("TRadiobutton", background=[("active", BG_CARD_HOVER)], foreground=[("disabled", FG_MUTED)])
+        style.configure("TCheckbutton", background=BG_CARD, foreground=FG_PRIMARY, font=("Segoe UI", 10))
+        style.map("TCheckbutton", background=[("active", BG_CARD_HOVER)], foreground=[("disabled", FG_MUTED)])
+        style.configure(
+            "Primary.TButton",
+            background=ACCENT,
+            foreground="#051813",
+            font=("Segoe UI", 10, "bold"),
+            padding=(16, 10),
+            borderwidth=0,
+        )
+        style.map("Primary.TButton", background=[("active", ACCENT_HOVER), ("disabled", "#1e3a2f")], foreground=[("disabled", FG_MUTED)])
+        style.configure(
+            "Quiet.TButton",
+            background=BG_ELEVATED,
+            foreground=FG_SECONDARY,
+            padding=(12, 8),
+            font=("Segoe UI", 9),
+            borderwidth=1,
+        )
+        style.map("Quiet.TButton", background=[("active", BG_CARD_HOVER), ("disabled", BG_CARD)], foreground=[("active", ACCENT), ("disabled", FG_MUTED)], bordercolor=[("active", ACCENT)])
+        style.configure("Ghost.TButton", background=BG_CARD, foreground=FG_MUTED, padding=(8, 4), font=("Segoe UI", 9), borderwidth=0)
+        style.map("Ghost.TButton", background=[("active", ACCENT_DIM)], foreground=[("active", ACCENT)])
+        style.configure("IconButton.TButton", background=BG_CARD, foreground=FG_MUTED, padding=(6, 4), font=("Segoe UI", 9), borderwidth=0)
+        style.map("IconButton.TButton", background=[("active", ACCENT_DIM)], foreground=[("active", ACCENT)])
+        style.configure("TNotebook", background=BG_DARK, borderwidth=0, tabmargins=(0, 0, 0, 0))
+        style.configure("TNotebook.Tab", background=BG_CARD, foreground=FG_SECONDARY, padding=(16, 10), font=("Segoe UI", 9, "bold"), borderwidth=0)
+        style.map("TNotebook.Tab", background=[("selected", BG_ELEVATED), ("active", BG_CARD_HOVER)], foreground=[("selected", ACCENT), ("active", FG_PRIMARY)], expand=[("selected", (0, 0, 0, 0))])
+        style.configure("Logs.Treeview", background=INPUT_BG, fieldbackground=INPUT_BG, foreground=FG_PRIMARY, rowheight=28, font=("Consolas", 9), borderwidth=0)
+        style.configure("Logs.Treeview.Heading", background=BG_ELEVATED, foreground=FG_SECONDARY, font=("Segoe UI", 9, "bold"), padding=(8, 8), borderwidth=0)
+        style.map("Logs.Treeview", background=[("selected", ACCENT_DIM)], foreground=[("selected", ACCENT)])
+        style.configure("Vertical.TScrollbar", background=BG_CARD, troughcolor=BG_DARK, bordercolor=BG_DARK, arrowcolor=FG_MUTED, darkcolor=BG_CARD, lightcolor=BG_CARD, gripcount=0)
+        style.map("Vertical.TScrollbar", background=[("active", BG_ELEVATED)], arrowcolor=[("active", ACCENT)])
+        style.configure("Horizontal.TScrollbar", background=BG_CARD, troughcolor=BG_DARK, bordercolor=BG_DARK, arrowcolor=FG_MUTED, darkcolor=BG_CARD, lightcolor=BG_CARD, gripcount=0)
+        style.map("Horizontal.TScrollbar", background=[("active", BG_ELEVATED)], arrowcolor=[("active", ACCENT)])
+        style.configure("TProgressbar", background=ACCENT, troughcolor=BG_ELEVATED, borderwidth=0, thickness=4)
 
         # Load the caption/tab icons before the widgets that need them are created.
         self._load_brand_icon()
@@ -301,86 +382,135 @@ class DesktopApplication:
         self.logs_tab.columnconfigure(0, weight=1)
         self.logs_tab.rowconfigure(0, weight=1)
 
-        main = ttk.Frame(self.proxy_tab, style="App.TFrame", padding=(24, 20))
-        main.grid(row=0, column=0, sticky="nsew")
+        # ---- Proxy tab with scrolling ----
+        proxy_canvas = tk.Canvas(self.proxy_tab, background=BG_DARK, highlightthickness=0)
+        proxy_scrollbar = ttk.Scrollbar(self.proxy_tab, orient="vertical", command=proxy_canvas.yview, style="Vertical.TScrollbar")
+        proxy_canvas.configure(yscrollcommand=proxy_scrollbar.set)
+        proxy_canvas.grid(row=0, column=0, sticky="nsew")
+        proxy_scrollbar.grid(row=0, column=1, sticky="ns")
+        self.proxy_tab.columnconfigure(0, weight=1)
+        self.proxy_tab.rowconfigure(0, weight=1)
+
+        main = ttk.Frame(proxy_canvas, style="App.TFrame", padding=(22, 18))
+        proxy_canvas.create_window((0, 0), window=main, anchor="nw", tags="main_frame")
         main.columnconfigure(0, weight=1)
 
+        def _on_canvas_configure(event):
+            proxy_canvas.itemconfig("main_frame", width=event.width)
+            proxy_canvas.configure(scrollregion=proxy_canvas.bbox("all"))
+
+        def _on_frame_configure(event):
+            proxy_canvas.configure(scrollregion=proxy_canvas.bbox("all"))
+
+        proxy_canvas.bind("<Configure>", _on_canvas_configure)
+        main.bind("<Configure>", _on_frame_configure)
+
+        # Mousewheel scrolling
+        def _on_mousewheel(event):
+            proxy_canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+
+        def _on_mousewheel_linux(event):
+            proxy_canvas.yview_scroll(-1 if event.num == 4 else 1, "units")
+
+        proxy_canvas.bind_all("<MouseWheel>", _on_mousewheel)
+        proxy_canvas.bind_all("<Button-4>", _on_mousewheel_linux)
+        proxy_canvas.bind_all("<Button-5>", _on_mousewheel_linux)
+
         header = ttk.Frame(main, style="App.TFrame")
-        header.grid(row=0, column=0, sticky="ew", pady=(0, 16))
+        header.grid(row=0, column=0, sticky="ew", pady=(0, 14))
         header.columnconfigure(1, weight=1)
         if self.logo is not None:
             logo_display = self.logo.subsample(max(1, self.logo.width() // 84), max(1, self.logo.height() // 84))
-            ttk.Label(header, image=logo_display, style="App.TLabel").grid(row=0, column=0, rowspan=2, padx=(0, 14), sticky="w")
+            logo_label = ttk.Label(header, image=logo_display, style="App.TLabel")
+            logo_label.grid(row=0, column=0, rowspan=2, padx=(0, 16), sticky="w")
             self._logo_display = logo_display
         title = ttk.Label(header, text=self.tr("title"), style="Title.TLabel")
         title.grid(row=0, column=1, sticky="sw")
         self.widgets["title"] = title
-        subtitle = ttk.Label(header, text=self.tr("subtitle"), style="Muted.TLabel", wraplength=380, justify="left")
-        subtitle.grid(row=1, column=1, sticky="nw", pady=(3, 0))
+        subtitle = ttk.Label(header, text=self.tr("subtitle"), style="Muted.TLabel", wraplength=400, justify="left")
+        subtitle.grid(row=1, column=1, sticky="nw", pady=(4, 0))
         self.widgets["subtitle"] = subtitle
-        self.language_button = ttk.Button(header, text="فارسی" if self.language == "en" else "English", style="Quiet.TButton", command=self._toggle_language)
+        self.language_button = ttk.Button(header, text="فارسی" if self.language == "en" else "English", style="Ghost.TButton", command=self._toggle_language)
         self.language_button.grid(row=0, column=2, rowspan=2, padx=(10, 0), sticky="ne")
 
-        card = ttk.Frame(main, style="Card.TFrame", padding=(18, 17))
-        card.grid(row=1, column=0, sticky="ew")
-        card.columnconfigure(0, weight=1)
-
-        status_line = ttk.Frame(card, style="Card.TFrame")
-        status_line.grid(row=0, column=0, sticky="ew", pady=(0, 16))
-        status_line.columnconfigure(1, weight=1)
-        self.status_dot = ttk.Label(status_line, text="●", foreground="#f1b76b", style="Card.TLabel", font=("Segoe UI", 13))
-        self.status_dot.grid(row=0, column=0, padx=(0, 8))
+        # Status card: overall state, plus an at-a-glance strip that always
+        # shows BOTH listeners together, whether they are running or not.
+        status_card = ttk.Frame(main, style="Card.TFrame", padding=(18, 14))
+        status_card.grid(row=1, column=0, sticky="ew", pady=(0, 12))
+        status_card.columnconfigure(1, weight=1)
+        self.status_dot = tk.Canvas(status_card, width=12, height=12, background=BG_CARD, highlightthickness=0)
+        self.status_dot.grid(row=0, column=0, padx=(0, 10), pady=2, sticky="w")
+        self._draw_status_dot("stopped")
         self.status_var = tk.StringVar(value=self.tr("status_stopped"))
-        self.status_label = ttk.Label(status_line, textvariable=self.status_var, style="Card.TLabel", font=("Segoe UI", 11, "bold"))
+        self.status_label = ttk.Label(status_card, textvariable=self.status_var, style="StatusStopped.TLabel")
         self.status_label.grid(row=0, column=1, sticky="w")
         self.endpoint_status_var = tk.StringVar(value="")
-        ttk.Label(status_line, textvariable=self.endpoint_status_var, style="CardMuted.TLabel", font=("Consolas", 9)).grid(row=0, column=2, sticky="e")
+        ttk.Label(status_card, textvariable=self.endpoint_status_var, style="CardMuted.TLabel", font=("Consolas", 9)).grid(row=0, column=2, sticky="e")
+
+        status_strip = ttk.Frame(status_card, style="Card.TFrame")
+        status_strip.grid(row=1, column=0, columnspan=3, sticky="w", pady=(10, 0))
+        self.http_status_var = tk.StringVar(value=self.tr("st_off"))
+        self.http_status_label = ttk.Label(status_strip, textvariable=self.http_status_var, style="CardHint.TLabel", font=("Segoe UI", 9))
+        self.http_status_label.grid(row=0, column=0, sticky="w")
+        ttk.Label(status_strip, text="·", style="CardHint.TLabel").grid(row=0, column=1, padx=10)
+        self.socks_status_var = tk.StringVar(value=self.tr("st_off"))
+        self.socks_status_label = ttk.Label(status_strip, textvariable=self.socks_status_var, style="CardHint.TLabel", font=("Segoe UI", 9))
+        self.socks_status_label.grid(row=0, column=2, sticky="w")
+
+        # Listeners card
+        listeners_card = ttk.Frame(main, style="Card.TFrame", padding=(18, 14))
+        listeners_card.grid(row=2, column=0, sticky="ew", pady=(0, 12))
+        listeners_card.columnconfigure(0, weight=1)
+
+        listeners_header = ttk.Frame(listeners_card, style="Card.TFrame")
+        listeners_header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
+        listeners_header.columnconfigure(0, weight=1)
+        ttk.Label(listeners_header, text=self.tr("listeners"), style="CardTitle.TLabel").grid(row=0, column=0, sticky="w")
+        ttk.Label(listeners_header, text=self.tr("endpoint"), style="CardMuted.TLabel", font=("Segoe UI", 8)).grid(row=0, column=1, sticky="e")
 
         proxies = self.config.get()["proxies"]
-        listeners_label = ttk.Label(card, text=self.tr("listeners"), style="Field.TLabel")
-        listeners_label.grid(row=1, column=0, sticky="w")
-        self.widgets["listeners"] = listeners_label
 
         def listener_row(row: int, name: str, key: str) -> None:
             item = proxies[name]
             enabled_var = tk.BooleanVar(value=bool(item["enabled"]))
             endpoint_var = tk.StringVar(value=f"{item['bindAddress']}:{item['port']}")
-            status_var = tk.StringVar(value=self.tr("st_off"))
             set_vars = {"http": "http", "socks5": "socks"}[name]
-            frame = ttk.Frame(card, style="Card.TFrame")
-            frame.grid(row=row, column=0, sticky="ew", pady=(8 if row > 2 else 6, 0))
-            frame.columnconfigure(1, weight=1)
-            check = ttk.Checkbutton(frame, text=self.tr(key), variable=enabled_var, command=self._listener_toggled)
-            check.grid(row=0, column=0, sticky="w", padx=(0, 10))
-            entry = ttk.Entry(frame, textvariable=endpoint_var, font=("Consolas", 11))
+            row_frame = ttk.Frame(listeners_card, style="Card.TFrame")
+            row_frame.grid(row=row, column=0, sticky="ew", pady=(10 if row > 1 else 2, 0))
+            row_frame.columnconfigure(1, weight=1)
+            check = ttk.Checkbutton(row_frame, text=self.tr(key), variable=enabled_var, command=self._listener_toggled)
+            check.grid(row=0, column=0, sticky="w", padx=(0, 12), ipadx=8)
+            entry = ttk.Entry(row_frame, textvariable=endpoint_var, font=("Consolas", 11))
             entry.grid(row=0, column=1, sticky="ew", padx=(0, 8))
-            copy_button = ttk.Button(frame, text=self.tr("copy"), style="Quiet.TButton", command=lambda n=name: self._copy_endpoint(n))
-            copy_button.grid(row=0, column=2)
-            status_label = ttk.Label(card, textvariable=status_var, style="CardMuted.TLabel", font=("Segoe UI", 8))
-            status_label.grid(row=row + 1, column=0, sticky="w", pady=(2, 0), padx=(2, 0))
+            copy_button = ttk.Button(row_frame, text=self.tr("copy"), style="IconButton.TButton", command=lambda n=name: self._copy_endpoint(n))
+            copy_button.grid(row=0, column=2, padx=(4, 0))
             setattr(self, f"{set_vars}_enabled_var", enabled_var)
             setattr(self, f"{set_vars}_endpoint_var", endpoint_var)
             setattr(self, f"{set_vars}_endpoint_entry", entry)
             setattr(self, f"{set_vars}_check", check)
             setattr(self, f"{set_vars}_copy_button", copy_button)
-            setattr(self, f"{set_vars}_status_var", status_var)
-            setattr(self, f"{set_vars}_status_label", status_label)
             self.widgets[key] = check
             self.widgets[f"copy_{key}"] = copy_button
 
-        listener_row(2, "http", "http")
-        listener_row(4, "socks5", "socks")
-        endpoint_help = ttk.Label(card, text=self.tr("endpoint_help"), style="CardMuted.TLabel", wraplength=490, justify="left")
-        endpoint_help.grid(row=6, column=0, sticky="ew", pady=(12, 14))
+        listener_row(1, "http", "http")
+        listener_row(2, "socks5", "socks")
+
+        endpoint_help = ttk.Label(listeners_card, text=self.tr("endpoint_help"), style="CardMuted.TLabel", wraplength=520, justify="left")
+        endpoint_help.grid(row=3, column=0, sticky="ew", pady=(14, 4))
         self.widgets["endpoint_help"] = endpoint_help
+
+        # Auth card
+        auth_card = ttk.Frame(main, style="Card.TFrame", padding=(18, 14))
+        auth_card.grid(row=3, column=0, sticky="ew", pady=(0, 12))
+        auth_card.columnconfigure(0, weight=1)
 
         auth_sources = [proxies["http"], proxies["socks5"]]
         self.auth_var = tk.BooleanVar(value=any(bool(item["authEnabled"]) for item in auth_sources))
-        self.auth_check = ttk.Checkbutton(card, text=self.tr("password"), variable=self.auth_var, command=self._sync_auth_fields)
-        self.auth_check.grid(row=7, column=0, sticky="w", pady=(0, 7))
+        self.auth_check = ttk.Checkbutton(auth_card, text=self.tr("password"), variable=self.auth_var, command=self._sync_auth_fields)
+        self.auth_check.grid(row=0, column=0, sticky="w", pady=(0, 12))
         self.widgets["password"] = self.auth_check
-        self.credentials = ttk.Frame(card, style="Card.TFrame")
-        self.credentials.grid(row=8, column=0, sticky="ew")
+        self.credentials = ttk.Frame(auth_card, style="Card.TFrame")
+        self.credentials.grid(row=1, column=0, sticky="ew")
         self.credentials.columnconfigure(0, weight=1)
         self.credentials.columnconfigure(1, weight=1)
         self.username_var = tk.StringVar(value=next((item["username"] for item in auth_sources if item["username"]), ""))
@@ -388,48 +518,52 @@ class DesktopApplication:
         user_col = ttk.Frame(self.credentials, style="Card.TFrame")
         user_col.grid(row=0, column=0, sticky="ew", padx=(0, 8))
         user_col.columnconfigure(0, weight=1)
-        username_label = ttk.Label(user_col, text=self.tr("username"), style="CardMuted.TLabel")
-        username_label.grid(row=0, column=0, sticky="w", pady=(0, 4))
+        username_label = ttk.Label(user_col, text=self.tr("username"), style="Field.TLabel")
+        username_label.grid(row=0, column=0, sticky="w", pady=(0, 6))
         self.widgets["username"] = username_label
         self.username_entry = ttk.Entry(user_col, textvariable=self.username_var)
         self.username_entry.grid(row=1, column=0, sticky="ew")
         pass_col = ttk.Frame(self.credentials, style="Card.TFrame")
         pass_col.grid(row=0, column=1, sticky="ew", padx=(8, 0))
         pass_col.columnconfigure(0, weight=1)
-        password_label = ttk.Label(pass_col, text=self.tr("secret"), style="CardMuted.TLabel")
-        password_label.grid(row=0, column=0, sticky="w", pady=(0, 4))
+        password_label = ttk.Label(pass_col, text=self.tr("secret"), style="Field.TLabel")
+        password_label.grid(row=0, column=0, sticky="w", pady=(0, 6))
         self.widgets["secret"] = password_label
         self.password_entry = ttk.Entry(pass_col, textvariable=self.password_var, show="•")
         self.password_entry.grid(row=1, column=0, sticky="ew")
         self.password_saved = any(bool(item.get("password")) for item in auth_sources)
         self.password_note_var = tk.StringVar(value=self.tr("password_saved") if self.password_saved else "")
-        self.password_note = ttk.Label(self.credentials, textvariable=self.password_note_var, style="CardMuted.TLabel", wraplength=480, justify="left")
-        self.password_note.grid(row=1, column=0, columnspan=2, sticky="w", pady=(5, 0))
+        self.password_note = ttk.Label(self.credentials, textvariable=self.password_note_var, style="CardMuted.TLabel", wraplength=500, justify="left")
+        self.password_note.grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
         self._sync_auth_fields()
 
-        warning = ttk.Label(main, text=self.tr("lan_warning"), style="Muted.TLabel", wraplength=520, justify="left")
-        warning.grid(row=2, column=0, sticky="ew", pady=(13, 0))
+        # Warning & howto
+        warning = ttk.Label(main, text=self.tr("lan_warning"), style="Muted.TLabel", wraplength=560, justify="left")
+        warning.grid(row=4, column=0, sticky="ew", pady=(8, 4))
         self.widgets["lan_warning"] = warning
-        howto = ttk.Label(main, text=self.tr("howto"), style="Muted.TLabel", wraplength=520, justify="left")
-        howto.grid(row=3, column=0, sticky="ew", pady=(9, 12))
+        howto = ttk.Label(main, text=self.tr("howto"), style="Muted.TLabel", wraplength=560, justify="left")
+        howto.grid(row=5, column=0, sticky="ew", pady=(4, 16))
         self.widgets["howto"] = howto
 
+        # Buttons
         buttons = ttk.Frame(main, style="App.TFrame")
-        buttons.grid(row=4, column=0, sticky="ew", pady=(2, 0))
+        buttons.grid(row=6, column=0, sticky="ew", pady=(8, 0))
         buttons.columnconfigure(0, weight=1)
         self.start_button = ttk.Button(buttons, text=self.tr("start"), style="Primary.TButton", command=self._start)
-        self.start_button.grid(row=0, column=0, sticky="ew", padx=(0, 8))
+        self.start_button.grid(row=0, column=0, sticky="ew", padx=(0, 8), ipady=2)
         self.stop_button = ttk.Button(buttons, text=self.tr("stop"), style="Quiet.TButton", command=self._stop, state="disabled")
-        self.stop_button.grid(row=0, column=1, padx=(0, 8))
+        self.stop_button.grid(row=0, column=1, padx=(0, 8), ipady=2)
         self.quit_button = ttk.Button(buttons, text=self.tr("quit"), style="Quiet.TButton", command=self._quit)
-        self.quit_button.grid(row=0, column=2)
+        self.quit_button.grid(row=0, column=2, ipady=2)
         self.widgets["start"] = self.start_button
         self.widgets["stop"] = self.stop_button
         self.widgets["quit"] = self.quit_button
 
+        # Message area
         self.message_var = tk.StringVar(value="")
-        message = ttk.Label(main, textvariable=self.message_var, style="Muted.TLabel", wraplength=520, justify="left")
-        message.grid(row=5, column=0, sticky="ew", pady=(10, 0))
+        message = ttk.Label(main, textvariable=self.message_var, style="Muted.TLabel", wraplength=560, justify="left")
+        message.grid(row=7, column=0, sticky="ew", pady=(16, 0))
+
         self._build_logs_view()
         for entry in (self.http_endpoint_entry, self.socks_endpoint_entry):
             entry.bind("<Return>", lambda _event: self._start() if not self.running else None)
@@ -555,10 +689,14 @@ class DesktopApplication:
         if sys.platform == "win32":
             try:
                 if ico_path.exists():
-                    self.root.iconbitmap(default=str(ico_path))
+                    # Use wm_iconbitmap for the title bar icon; iconphoto covers taskbar/alt-tab.
+                    self.root.wm_iconbitmap(str(ico_path))
                     icon_applied = True
-            except (tk.TclError, OSError):
-                pass
+            except (tk.TclError, OSError) as exc:
+                self.events.publish(
+                    level="WARN", component="CyrusAsha.UI", protocol="UI",
+                    message=f"Could not set window title-bar icon ({exc}).",
+                )
         if not icon_applied:
             self.events.publish(
                 level="WARN", component="CyrusAsha.UI", protocol="UI",
@@ -595,6 +733,22 @@ class DesktopApplication:
             getattr(self, f"{prefix}_endpoint_entry").configure(state=widget_state)
             getattr(self, f"{prefix}_copy_button").configure(state=widget_state)
 
+    def _draw_status_dot(self, state: str) -> None:
+        """Draw a colored status dot on the canvas."""
+        self.status_dot.delete("all")
+        colors = {
+            "running": "#22c55e",
+            "stopped": "#f59e0b",
+            "error": "#ef4444",
+            "starting": "#06d6a0",
+        }
+        color = colors.get(state, "#64748b")
+        highlight = _blend_hex(color, "#ffffff", 0.35)
+        # Draw a filled circle with a subtle glow effect
+        self.status_dot.create_oval(1, 1, 11, 11, fill=color, outline=color)
+        # Inner highlight for depth (solid shade; Tk has no alpha colors)
+        self.status_dot.create_oval(3, 3, 7, 7, fill=highlight, outline="")
+
     def _render_listener_statuses(self) -> None:
         cfg = self.config.get()
         for name, prefix in (("http", "http"), ("socks5", "socks")):
@@ -603,15 +757,16 @@ class DesktopApplication:
             status_label = getattr(self, f"{prefix}_status_label", None)
             if status_var is None or status_label is None:
                 continue
+            label = self.tr("http" if name == "http" else "socks")
             if kind == "running":
                 endpoint = f"{cfg['proxies'][name]['bindAddress']}:{cfg['proxies'][name]['port']}"
-                status_var.set(self.tr("st_running").format(endpoint=endpoint))
+                status_var.set(f"{label} · {self.tr('st_running').format(endpoint=endpoint)}")
                 status_label.configure(foreground="#43d6a2")
             elif kind == "error":
-                status_var.set(self.tr("st_error"))
+                status_var.set(f"{label} · {self.tr('st_error')}")
                 status_label.configure(foreground="#ff8294")
             else:
-                status_var.set(self.tr("st_off"))
+                status_var.set(f"{label} · {self.tr('st_off')}")
                 status_label.configure(foreground="#9aabc0")
 
     def _sync_auth_fields(self) -> None:
@@ -681,7 +836,7 @@ class DesktopApplication:
             if not self.running_listeners:
                 self.running = False
                 self.status_var.set(self.tr("status_error"))
-                self.status_dot.configure(foreground="#ff7085")
+                self._draw_status_dot("error")
                 self.message_var.set(" · ".join(errors) or self.tr("listener_error"))
                 return
             self.running = True
@@ -692,7 +847,7 @@ class DesktopApplication:
             self.password_note_var.set(self.tr("password_saved") if self.password_saved else "")
             self.endpoint_status_var.set(" · ".join(running_endpoints))
             self.status_var.set(self.tr("status_running"))
-            self.status_dot.configure(foreground="#43d6a2")
+            self._draw_status_dot("running")
             # Surface partial failures without hiding listeners that did start.
             self.message_var.set(" · ".join(errors))
             self._set_form_state("disabled")
@@ -701,7 +856,7 @@ class DesktopApplication:
         except (ConfigError, OSError, ValueError) as exc:
             self.message_var.set(str(exc))
             self.status_var.set(self.tr("status_error"))
-            self.status_dot.configure(foreground="#ff7085")
+            self._draw_status_dot("error")
 
     def _stop(self) -> None:
         if not self.running:
@@ -715,7 +870,7 @@ class DesktopApplication:
         self._render_listener_statuses()
         self.endpoint_status_var.set("")
         self.status_var.set(self.tr("status_stopped"))
-        self.status_dot.configure(foreground="#f1b76b")
+        self._draw_status_dot("stopped")
         self.message_var.set("")
         self._set_form_state("normal")
         self.start_button.configure(state="normal")

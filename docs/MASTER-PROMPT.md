@@ -99,11 +99,11 @@ Deliver incrementally. For each release, list implemented features, unsupported 
 
 </div>
 
-**English.** A true merge of the upstream Privoxy and 3proxy capabilities is a larger engineering task than adding a UI. It requires pinned, license-aware engine builds, compatible runtime files, clear chain topology, process supervision, real log parsers, and clean-machine tests. The current 0.1.0 implementation is intentionally honest: it ships its own tested local subset and documents the upstream features that are still missing.
+**English.** A true merge of the upstream Privoxy and 3proxy capabilities is a larger engineering task than adding a UI. It requires pinned, license-aware engine builds, compatible runtime files, clear chain topology, process supervision, real log parsers, and clean-machine tests. The current 1.0.0 implementation is intentionally honest: it ships its own tested local subset and documents the upstream features that are still missing.
 
 <div dir="rtl">
 
-**فارسی.** ادغام واقعی قابلیت‌های Privoxy و 3proxy کاری بسیار بزرگ‌تر از افزودن یک رابط کاربری است. به ساخت‌های نسخه‌بندی‌شده و سازگار با مجوز، فایل‌های Runtime هماهنگ، توپولوژی روشن زنجیره، مدیریت فرایندها، تجزیه‌گر واقعی گزارش و آزمون روی سیستم تمیز نیاز دارد. نسخهٔ 0.1.0 عمداً شفاف است: زیرمجموعهٔ محلی آزموده‌شدهٔ خود را می‌سازد و قابلیت‌های بالادستِ هنوز پیاده‌نشده را مستند می‌کند.
+**فارسی.** ادغام واقعی قابلیت‌های Privoxy و 3proxy کاری بسیار بزرگ‌تر از افزودن یک رابط کاربری است. به ساخت‌های نسخه‌بندی‌شده و سازگار با مجوز، فایل‌های Runtime هماهنگ، توپولوژی روشن زنجیره، مدیریت فرایندها، تجزیه‌گر واقعی گزارش و آزمون روی سیستم تمیز نیاز دارد. نسخهٔ 1.0.0 عمداً شفاف است: زیرمجموعهٔ محلی آزموده‌شدهٔ خود را می‌سازد و قابلیت‌های بالادستِ هنوز پیاده‌نشده را مستند می‌کند.
 
 </div>
 

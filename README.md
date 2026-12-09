@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/CyrusAsha-Banner.png" alt="CyrusAsha — Code. Intelligence. Order." width="300" />
+  <img src="assets/CyrusAsha-Banner-256.png" alt="CyrusAsha — Code. Intelligence. Order." width="300" />
 
 # CyrusAsha_ProxyHub
 
@@ -42,7 +42,7 @@ A portable desktop proxy app: turn on HTTP and/or SOCKS5, enter each `IP:port` (
 
 ### English
 
-1. Download `CyrusAsha_ProxyHub-Windows-x64.exe` from the [v0.1.0-alpha.5 pre-release](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.5). This is an **alpha pre-release**, not a stable release.
+1. Download `CyrusAsha_ProxyHub-Windows-x64.exe` from the [v1.0.0 release](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v1.0.0). This is the **stable 1.0 release**; the earlier `0.1.0-alpha.*` pre-releases are no longer published.
 2. Verify the file against `SHA256SUMS.txt` from that release. In PowerShell, run `Get-FileHash .\CyrusAsha_ProxyHub-Windows-x64.exe -Algorithm SHA256` and compare the hash with the matching manifest entry.
 3. Double-click the `.exe`. The native window opens and appears in the taskbar; no browser or administrator rights are needed.
 4. Keep **HTTP**, **SOCKS5**, or both ticked, review the prefilled address (this computer’s IPv4, e.g. `192.168.1.25:8118`), and click **Start listeners**. Enter that same type, IP, and port in the app that should use the proxy. ProxyHub never changes Windows' system-wide proxy settings automatically.
@@ -64,7 +64,7 @@ If Windows SmartScreen warns about an unsigned/unfamiliar executable, that is a 
 
 ### فارسی
 
-۱. فایل `CyrusAsha_ProxyHub-Windows-x64.exe` را از [پیش‌انتشار `v0.1.0-alpha.5`](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v0.1.0-alpha.5) دریافت کنید. این نسخه **آلفا و پیش‌انتشار** است، نه نسخهٔ پایدار.
+۱. فایل `CyrusAsha_ProxyHub-Windows-x64.exe` را از [ریلیز `v1.0.0`](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v1.0.0) دریافت کنید. این **نسخهٔ پایدار ۱٫۰** است؛ پیش‌انتشارهای `0.1.0-alpha.*` دیگر منتشر نمی‌شوند.
 
 ۲. فایل را با `SHA256SUMS.txt` همان صفحه بررسی کنید. در PowerShell دستور `Get-FileHash .\CyrusAsha_ProxyHub-Windows-x64.exe -Algorithm SHA256` را اجرا و هش را با سطر متناظر در مانیفست مقایسه کنید.
 
@@ -175,7 +175,7 @@ The `IP:port` field controls where client devices connect to ProxyHub. It does *
 
 HTTPS support here means **tunneling**: the client sends `CONNECT`, and encrypted TLS bytes pass through to the destination. ProxyHub does not decrypt TLS, install a certificate, perform HTTPS inspection, rewrite pages, or intercept credentials. This is intentional and safer by default.
 
-The current domain list blocks hostnames only. It is not a Privoxy action/filter engine, ad-blocking ruleset, regex content filter, or DNS-over-HTTPS resolver. The SOCKS listener supports TCP `CONNECT`; it does not implement SOCKS UDP `ASSOCIATE`, SOCKS `BIND`, FTP proxying, or 3proxy port-mapping services. These are explicitly **not** included in 0.1.0.
+The current domain list blocks hostnames only. It is not a Privoxy action/filter engine, ad-blocking ruleset, regex content filter, or DNS-over-HTTPS resolver. The SOCKS listener supports TCP `CONNECT`; it does not implement SOCKS UDP `ASSOCIATE`, SOCKS `BIND`, FTP proxying, or 3proxy port-mapping services. These are explicitly **not** included in 1.0.0.
 
 The supplied starting prompt mixed up project branding and made some over-broad claims: the chosen project is **CyrusAsha_ProxyHub**, not “CyrusAsha Nexus”; Privoxy does not decrypt HTTPS by default; a Tauri app may rely on the installed WebView2 runtime; and OS routing, not a custom adapter detector, is the correct default for VPN-aware outbound sockets. See [the corrected master prompt](docs/MASTER-PROMPT.md) for a realistic staged target rather than treating unsupported features as already delivered.
 
@@ -185,7 +185,7 @@ The supplied starting prompt mixed up project branding and made some over-broad 
 
 پشتیبانی HTTPS در این نسخه یعنی **تونل‌کردن**: کلاینت درخواست `CONNECT` می‌فرستد و بایت‌های رمزگذاری‌شدهٔ TLS تا مقصد عبور می‌کنند. ProxyHub TLS را رمزگشایی نمی‌کند، گواهی نصب نمی‌کند، بازرسی HTTPS انجام نمی‌دهد، صفحه را بازنویسی نمی‌کند و اطلاعات ورود را رهگیری نمی‌کند. این رفتار پیش‌فرضی آگاهانه و امن‌تر است.
 
-فهرست فعلی فقط نام میزبان را مسدود می‌کند. این فهرست موتور قواعد/فیلتر Privoxy، مجموعهٔ مسدودسازی تبلیغ، فیلتر محتوای Regex یا حل‌کنندهٔ DNS-over-HTTPS نیست. شنوندهٔ SOCKS اتصال TCP از نوع `CONNECT` دارد؛ `UDP ASSOCIATE`، `BIND`، پروکسی FTP یا سرویس‌های نگاشت پورت 3proxy پیاده‌سازی نشده‌اند. این موارد صریحاً در نسخهٔ 0.1.0 **وجود ندارند**.
+فهرست فعلی فقط نام میزبان را مسدود می‌کند. این فهرست موتور قواعد/فیلتر Privoxy، مجموعهٔ مسدودسازی تبلیغ، فیلتر محتوای Regex یا حل‌کنندهٔ DNS-over-HTTPS نیست. شنوندهٔ SOCKS اتصال TCP از نوع `CONNECT` دارد؛ `UDP ASSOCIATE`، `BIND`، پروکسی FTP یا سرویس‌های نگاشت پورت 3proxy پیاده‌سازی نشده‌اند. این موارد صریحاً در نسخهٔ 1.0.0 **وجود ندارند**.
 
 پرامپت اولیه چند ادعای بیش‌ازحد و ناسازگار داشت: نام انتخاب‌شده **CyrusAsha_ProxyHub** است نه «CyrusAsha Nexus»؛ Privoxy به‌صورت پیش‌فرض HTTPS را رمزگشایی نمی‌کند؛ برنامهٔ Tauri ممکن است به Runtime نصب‌شدهٔ WebView2 وابسته باشد؛ و برای اتصال خروجی سازگار با VPN، مسیر سیستم‌عامل انتخاب پیش‌فرض درست است نه شناسایی و اجبار یک کارت شبکهٔ اختصاصی. برای هدفی مرحله‌ای و واقع‌بینانه، [پرامپت اصلیِ اصلاح‌شده](docs/MASTER-PROMPT.md) را ببینید؛ قابلیت‌های پشتیبانی‌نشده را تحویل‌شده فرض نمی‌کند.
 

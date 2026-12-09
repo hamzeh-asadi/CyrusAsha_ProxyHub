@@ -2,11 +2,11 @@
 
 ## Supported versions / نسخه‌های پشتیبانی‌شده
 
-**English.** Security fixes target the latest tagged CyrusAsha_ProxyHub release. The current development snapshot is an alpha and has not completed a clean-machine Windows release audit.
+**English.** Security fixes target the latest tagged release, `v1.0.0`.
 
 <div dir="rtl">
 
-**فارسی.** اصلاحات امنیتی برای آخرین نسخهٔ تگ‌شدهٔ CyrusAsha_ProxyHub انجام می‌شوند. تصویر فعلی توسعه، آلفا است و هنوز ممیزی انتشار روی ویندوز تمیز را کامل نکرده است.
+**فارسی.** اصلاحات امنیتی برای آخرین نسخهٔ تگ‌شده انجام می‌شوند؛ آخرین ریلیز `v1.0.0` است.
 
 </div>
 

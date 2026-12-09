@@ -10,7 +10,7 @@
 
 </div>
 
-**English.** This is a deliberate alternative to the original Tauri-plus-child-binaries proposal. A Tauri shell can be compact, but on Windows its system webview prerequisite and separate Privoxy/3proxy executables complicate the stated zero-prerequisite promise. The current alpha instead owns the small proxy core and makes its implemented boundaries explicit; it does not silently claim to bundle the upstream engines.
+**English.** This is a deliberate alternative to the original Tauri-plus-child-binaries proposal. A Tauri shell can be compact, but on Windows its system webview prerequisite and separate Privoxy/3proxy executables complicate the stated zero-prerequisite promise. The current implementation instead owns the small proxy core and makes its implemented boundaries explicit; it does not silently claim to bundle the upstream engines.
 
 <div dir="rtl">
 
@@ -124,7 +124,7 @@ flowchart LR
 
 ## 7. Implemented vs. future / پیاده‌سازی‌شده در برابر آینده
 
-| Area / حوزه | Implemented in 0.1.0 / نسخهٔ ۰.۱.۰ | Not implemented / پیاده‌سازی‌نشده |
+| Area / حوزه | Implemented in 1.0.0 / نسخهٔ ۱.۰.۰ | Not implemented / پیاده‌سازی‌نشده |
 |---|---|---|
 | HTTP / HTTPS | HTTP forwarding, CONNECT tunnel, local Basic auth / عبور HTTP، تونل CONNECT، احراز هویت Basic محلی | TLS decryption/MITM, content rewrite / رمزگشایی TLS/MITM، بازنویسی محتوا |
 | SOCKS | SOCKS4/4a/5 TCP CONNECT, optional SOCKS5 auth / TCP CONNECT در SOCKS4/4a/5، احراز هویت SOCKS5 اختیاری | UDP ASSOCIATE, BIND, FTP, port maps / UDP ASSOCIATE، BIND، FTP، نگاشت پورت |

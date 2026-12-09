@@ -39,7 +39,7 @@
 
 </div>
 
-**English.** This alpha does not provide SOCKS UDP/BIND, a full Privoxy rules engine, full 3proxy feature parity, TLS inspection, DoH, a Windows service, wildcard/public-IP listeners, IPv6 listeners, or a public-Internet access mode. Trusted-LAN access is available only by explicitly selecting a specific RFC1918 IPv4 address; authentication is off by default and the user must configure firewall restrictions. A signed Windows executable, code-signing verification, and clean Windows 10/11 release audit are not yet claimed.
+**English.** This release does not provide SOCKS UDP/BIND, a full Privoxy rules engine, full 3proxy feature parity, TLS inspection, DoH, a Windows service, wildcard/public-IP listeners, IPv6 listeners, or a public-Internet access mode. Trusted-LAN access is available only by explicitly selecting a specific RFC1918 IPv4 address; authentication is off by default and the user must configure firewall restrictions. A signed Windows executable, code-signing verification, and clean Windows 10/11 release audit are not yet claimed.
 
 <div dir="rtl">
 

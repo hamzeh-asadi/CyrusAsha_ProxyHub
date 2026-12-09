@@ -43,13 +43,13 @@ class DesktopEndpointTests(unittest.TestCase):
         self.assertLess(len(banner), 100_000)
 
         ico = (assets / "CyrusAsha-Icon.ico").read_bytes()
-        self.assertEqual(struct.unpack_from("<HHH", ico), (0, 1, 4))
+        self.assertEqual(struct.unpack_from("<HHH", ico), (0, 1, 3))
         sizes = {
             (width or 256, height or 256)
-            for width, height in (struct.unpack_from("<BB", ico, 6 + index * 16) for index in range(4))
+            for width, height in (struct.unpack_from("<BB", ico, 6 + index * 16) for index in range(3))
         }
-        self.assertEqual(sizes, {(256, 256), (48, 48), (32, 32), (16, 16)})
-        self.assertLess(len(ico), 40_000)
+        self.assertEqual(sizes, {(48, 48), (32, 32), (16, 16)})
+        self.assertLess(len(ico), 20_000)
         icns = (assets / "CyrusAsha-Icon.icns").read_bytes()
         self.assertTrue(icns.startswith(b"icns"))
         self.assertLess(len(icns), 120_000)
