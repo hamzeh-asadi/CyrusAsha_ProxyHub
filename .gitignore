@@ -2,10 +2,13 @@
 build/
 dist/
 .venv/
+.build-venv/
 __pycache__/
 .ruff_cache/
+.pytest_cache/
 *.py[cod]
 *.spec
+*.egg-info/
 
 # Local configuration, logs, and credentials
 config.json
@@ -22,5 +25,15 @@ Desktop.ini
 *.tmp
 *.bak
 
-# Local junction to %USERPROFILE%.agents - do not commit the linked tree
-.agents/
+# Windows reserved-device artifact left by stray shell redirects
+nul
+
+# Local junction to %USERPROFILE%\.agents - do not commit the linked tree
+/.agents/
+
+# Local AI-agent scaffolding for this workspace, not part of the application
+/AGENTS.md
+/CLAUDE.md
+/GEMINI.md
+/knowledge.md
+/.github/copilot-instructions.md
