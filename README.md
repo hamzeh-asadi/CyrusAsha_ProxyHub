@@ -175,7 +175,7 @@ The `IP:port` field controls where client devices connect to ProxyHub. It does *
 
 HTTPS support here means **tunneling**: the client sends `CONNECT`, and encrypted TLS bytes pass through to the destination. ProxyHub does not decrypt TLS, install a certificate, perform HTTPS inspection, rewrite pages, or intercept credentials. This is intentional and safer by default.
 
-The current domain list blocks hostnames only. It is not a Privoxy action/filter engine, ad-blocking ruleset, regex content filter, or DNS-over-HTTPS resolver. The SOCKS listener supports TCP `CONNECT`; it does not implement SOCKS UDP `ASSOCIATE`, SOCKS `BIND`, FTP proxying, or 3proxy port-mapping services. These are explicitly **not** included in 1.0.0.
+The current domain list blocks hostnames only. It is not a Privoxy action/filter engine, ad-blocking ruleset, regex content filter, or DNS-over-HTTPS resolver. The SOCKS listener supports TCP `CONNECT`; it does not implement SOCKS UDP `ASSOCIATE`, SOCKS `BIND`, FTP proxying, or 3proxy port-mapping services. These are explicitly **not** included in 1.1.0.
 
 The supplied starting prompt mixed up project branding and made some over-broad claims: the chosen project is **CyrusAsha_ProxyHub**, not “CyrusAsha Nexus”; Privoxy does not decrypt HTTPS by default; a Tauri app may rely on the installed WebView2 runtime; and OS routing, not a custom adapter detector, is the correct default for VPN-aware outbound sockets. See [the corrected master prompt](docs/MASTER-PROMPT.md) for a realistic staged target rather than treating unsupported features as already delivered.
 
@@ -185,7 +185,7 @@ The supplied starting prompt mixed up project branding and made some over-broad 
 
 پشتیبانی HTTPS در این نسخه یعنی **تونل‌کردن**: کلاینت درخواست `CONNECT` می‌فرستد و بایت‌های رمزگذاری‌شدهٔ TLS تا مقصد عبور می‌کنند. ProxyHub TLS را رمزگشایی نمی‌کند، گواهی نصب نمی‌کند، بازرسی HTTPS انجام نمی‌دهد، صفحه را بازنویسی نمی‌کند و اطلاعات ورود را رهگیری نمی‌کند. این رفتار پیش‌فرضی آگاهانه و امن‌تر است.
 
-فهرست فعلی فقط نام میزبان را مسدود می‌کند. این فهرست موتور قواعد/فیلتر Privoxy، مجموعهٔ مسدودسازی تبلیغ، فیلتر محتوای Regex یا حل‌کنندهٔ DNS-over-HTTPS نیست. شنوندهٔ SOCKS اتصال TCP از نوع `CONNECT` دارد؛ `UDP ASSOCIATE`، `BIND`، پروکسی FTP یا سرویس‌های نگاشت پورت 3proxy پیاده‌سازی نشده‌اند. این موارد صریحاً در نسخهٔ 1.0.0 **وجود ندارند**.
+فهرست فعلی فقط نام میزبان را مسدود می‌کند. این فهرست موتور قواعد/فیلتر Privoxy، مجموعهٔ مسدودسازی تبلیغ، فیلتر محتوای Regex یا حل‌کنندهٔ DNS-over-HTTPS نیست. شنوندهٔ SOCKS اتصال TCP از نوع `CONNECT` دارد؛ `UDP ASSOCIATE`، `BIND`، پروکسی FTP یا سرویس‌های نگاشت پورت 3proxy پیاده‌سازی نشده‌اند. این موارد صریحاً در نسخهٔ 1.1.0 **وجود ندارند**.
 
 پرامپت اولیه چند ادعای بیش‌ازحد و ناسازگار داشت: نام انتخاب‌شده **CyrusAsha_ProxyHub** است نه «CyrusAsha Nexus»؛ Privoxy به‌صورت پیش‌فرض HTTPS را رمزگشایی نمی‌کند؛ برنامهٔ Tauri ممکن است به Runtime نصب‌شدهٔ WebView2 وابسته باشد؛ و برای اتصال خروجی سازگار با VPN، مسیر سیستم‌عامل انتخاب پیش‌فرض درست است نه شناسایی و اجبار یک کارت شبکهٔ اختصاصی. برای هدفی مرحله‌ای و واقع‌بینانه، [پرامپت اصلیِ اصلاح‌شده](docs/MASTER-PROMPT.md) را ببینید؛ قابلیت‌های پشتیبانی‌نشده را تحویل‌شده فرض نمی‌کند.
 
