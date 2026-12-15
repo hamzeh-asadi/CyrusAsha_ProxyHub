@@ -24,3 +24,5 @@
 **فارسی.** تا زمانی که برای هر ردیف قابل‌اعمال مدرک وجود نداشته باشد، انتشار از نظر امنیتی بازبینی‌شده محسوب نمی‌شود. وجود این فهرست به معنی گواهی امنیت نیست.
 
 </div>
+
+- Confirm Windows desktop no-auth LAN starts only after explicit trusted-network approval, then reject clients outside the verified private physical subnet before HTTP/SOCKS parsing. Browser UI and unknown interfaces must fail closed.

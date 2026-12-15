@@ -7,6 +7,7 @@ from typing import Any, ClassVar
 from .config import ConfigStore
 from .events import EventBus
 from .http_proxy import HTTPProxyHandler, HTTPProxyServer
+from .network import client_in_subnet, trusted_lan_subnet
 from .socks_proxy import SOCKSProxyHandler, SOCKSProxyServer
 
 
@@ -27,12 +28,12 @@ class ProxyManager:
             for name in self._DEFINITIONS
         }
 
-    def apply_config(self) -> dict[str, Any]:
+    def apply_config(self, *, confirm_trusted_lan: bool = False) -> dict[str, Any]:
         self.stop_all()
         cfg = self.config.get()
         for name in self._DEFINITIONS:
             if cfg["proxies"][name]["enabled"]:
-                self.start(name)
+                self.start(name, confirm_trusted_lan=confirm_trusted_lan)
         return self.state()
 
     def start_all(self) -> dict[str, Any]:
@@ -42,7 +43,7 @@ class ProxyManager:
                 self.start(name)
         return self.state()
 
-    def start(self, name: str) -> dict[str, Any]:
+    def start(self, name: str, *, confirm_trusted_lan: bool = False) -> dict[str, Any]:
         if name not in self._DEFINITIONS:
             raise ValueError("Unknown proxy listener.")
         with self._lock:
@@ -56,9 +57,13 @@ class ProxyManager:
                 return self._public_listener(name, instance)
             server_type, handler_type = self._DEFINITIONS[name]
             bind_address = str(proxy_config["bindAddress"])
+            subnet = None
             if not ipaddress.IPv4Address(bind_address).is_loopback and not proxy_config["authEnabled"]:
-                instance["error"] = "LAN listeners require a username and password. Use loopback for local-only access."
-                return self._public_listener(name, instance)
+                if confirm_trusted_lan:
+                    subnet = trusted_lan_subnet(bind_address)
+                if subnet is None:
+                    instance["error"] = "LAN listeners require a username and password unless confirmed on a supported private hardware subnet."
+                    return self._public_listener(name, instance)
             port = int(proxy_config["port"])
             endpoint = f"{bind_address}:{port}"
             try:
@@ -76,6 +81,13 @@ class ProxyManager:
                     target=endpoint, message=instance["error"],
                 )
                 return self._public_listener(name, instance)
+            if subnet is not None:
+                prior_verify = server.verify_request
+
+                def verify_same_subnet(request, client_address):
+                    return client_in_subnet(client_address[0], subnet) and prior_verify(request, client_address)
+
+                server.verify_request = verify_same_subnet
             thread = threading.Thread(
                 target=server.serve_forever,
                 kwargs={"poll_interval": 0.25},

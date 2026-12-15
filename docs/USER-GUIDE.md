@@ -105,6 +105,6 @@ The optional Power timer prevents automatic idle sleep for 1–720 minutes witho
 
 در پایین زبانهٔ پراکسی، جلوگیری از خواب خودکار را برای ۱ تا ۷۲۰ دقیقه فعال کنید. با پایان زمان، لغو، توقف یا خروج غیرفعال می‌شود.
 
-On Windows, the first-run address comes from an active physical adapter with a private IPv4. No valid address means loopback. Saved choices are retained; after a network change, use **Use current LAN address** in the Proxy tab. Non-loopback listeners require credentials.
+On Windows, the first-run address comes from an active physical adapter with a private IPv4. No valid address means loopback. Saved choices are retained; after a network change, use **Use current LAN address** in the Proxy tab. Passwords are optional. Windows desktop can start without a password only after confirming the trusted network; clients are limited to the detected private hardware subnet. If the subnet cannot be verified, use credentials or loopback.
 
-در ویندوز، آدرس اولیه از کارت شبکهٔ فیزیکی فعال تشخیص داده می‌شود. اگر IPv4 خصوصی پیدا نشود، آدرس محلی 127.0.0.1 استفاده می‌شود. آدرس ذخیره‌شده خودکار تغییر نمی‌کند؛ بعد از تغییر شبکه، «استفاده از IP فعلی شبکه» را بزنید. اتصال شبکه به نام کاربری و گذرواژه نیاز دارد.
+در ویندوز، آدرس اولیه از کارت شبکهٔ فیزیکی فعال تشخیص داده می‌شود. اگر IPv4 خصوصی پیدا نشود، آدرس محلی 127.0.0.1 استفاده می‌شود. آدرس ذخیره‌شده خودکار تغییر نمی‌کند؛ بعد از تغییر شبکه، «استفاده از IP فعلی شبکه» را بزنید. گذرواژه اختیاری است. بدون رمز، فقط پس از تأیید در ویندوز و از زیرشبکهٔ خصوصی همین کارت شبکه می‌توان وصل شد.

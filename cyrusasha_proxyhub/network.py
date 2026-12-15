@@ -75,7 +75,7 @@ def _hostname_ipv4_addresses(timeout: float = 2.0) -> list[str]:
     return result
 
 
-def _windows_physical_ipv4() -> list[str]:
+def _windows_physical_interfaces() -> list[ipaddress.IPv4Interface]:
     """Enumerate active hardware adapters using the built-in Windows network API."""
     root = Path(os.environ.get("SystemRoot", r"C:\Windows"))
     powershell = root / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
@@ -84,17 +84,50 @@ def _windows_physical_ipv4() -> list[str]:
         "Get-NetAdapter -Physical | Where-Object Status -eq 'Up' | ForEach-Object { "
         "Get-NetIPAddress -AddressFamily IPv4 -InterfaceIndex $_.ifIndex -ErrorAction SilentlyContinue | "
         "Where-Object { $_.AddressState -eq 'Preferred' -and -not $_.SkipAsSource } | "
-        "ForEach-Object IPAddress }"
+        "ForEach-Object { '{0}/{1}' -f $_.IPAddress,$_.PrefixLength } }"
     )
     try:
         result = subprocess.run(
             [str(powershell), "-NoProfile", "-NonInteractive", "-Command", script],
-            capture_output=True, text=True, encoding="ascii", errors="ignore", timeout=4,
+            capture_output=True, text=True, encoding="ascii", errors="ignore", timeout=8,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), check=True,
         )
     except (OSError, subprocess.SubprocessError):
         return []
-    return [line.strip() for line in result.stdout.splitlines() if _is_private_ipv4(line.strip())]
+    interfaces = []
+    for line in result.stdout.splitlines():
+        try:
+            adapter = ipaddress.IPv4Interface(line.strip())
+        except ValueError:
+            continue
+        if _is_private_ipv4(str(adapter.ip)):
+            interfaces.append(adapter)
+    return interfaces
+
+
+def _windows_physical_ipv4() -> list[str]:
+    return [str(adapter.ip) for adapter in _windows_physical_interfaces()]
+
+
+def trusted_lan_subnet(address: str) -> ipaddress.IPv4Network | None:
+    """Return an attached hardware subnet, never a route or guessed prefix."""
+    if sys.platform != "win32":
+        return None
+    for adapter in _windows_physical_interfaces():
+        network = adapter.network
+        if str(adapter.ip) == address and network.prefixlen >= 16 and all(
+            _is_private_ipv4(str(boundary)) for boundary in (network.network_address, network.broadcast_address)
+        ):
+            return network
+    return None
+
+
+def client_in_subnet(client_address: str, network: ipaddress.IPv4Network) -> bool:
+    try:
+        client = ipaddress.IPv4Address(client_address)
+    except ValueError:
+        return False
+    return client in network and _is_private_ipv4(client_address)
 
 
 def _pick_windows_ipv4(physical: list[str], routed: str | None) -> str:

@@ -140,7 +140,7 @@ _TEXT: dict[str, dict[str, str]] = {
         "quit": "Exit",
         "quit_confirm": "The proxy will stop when you exit. Exit ProxyHub?",
         "lan_auth_required": "Network access needs a username and password. For local-only access use 127.0.0.1.",
-        "auth_required": "Enter both a username and password, or turn off password protection.",
+        "auth_required": "Enter both a username and password. Turning protection off is only available for local-only connections.",
         "password_saved": "A password is already saved. Enter a new one to replace it.",
         "listener_error": "The address could not be opened. Check that this IP belongs to this computer and that the port is free.",
     },
@@ -546,10 +546,6 @@ class DesktopApplication:
         self.password_note_var = tk.StringVar(value=self.tr("password_saved") if self.password_saved else "")
         self.password_note = ttk.Label(self.credentials, textvariable=self.password_note_var, style="CardMuted.TLabel", wraplength=500, justify="left")
         self.password_note.grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        if not self.config.path.exists() and any(
-            not ipaddress.IPv4Address(item["bindAddress"]).is_loopback for item in auth_sources
-        ):
-            self.auth_var.set(True)
         self._sync_auth_fields()
 
         # Warning & howto
@@ -581,7 +577,7 @@ class DesktopApplication:
 
         self.lan_button = ttk.Button(main, text=self._lan_button_text(), style="Quiet.TButton", command=self._use_detected_lan)
         self.lan_button.grid(row=6, column=0, sticky="w")
-        self._build_awake_panel(main)
+        self._build_awake_panel(self.proxy_tab)
         self._build_logs_view()
         for entry in (self.http_endpoint_entry, self.socks_endpoint_entry):
             entry.bind("<Return>", lambda _event: self._start() if not self.running else None)
@@ -595,31 +591,40 @@ class DesktopApplication:
 
     def _build_awake_panel(self, parent) -> None:
         ttk = self.ttk
-        card = ttk.Frame(parent, style="Card.TFrame", padding=16)
-        card.grid(row=8, column=0, sticky="ew", pady=(12, 0))
+        card = ttk.Frame(parent, style="Card.TFrame", padding=8)
+        card.grid(row=2, column=0, columnspan=2, sticky="ew", padx=16, pady=(0, 8))
         card.columnconfigure(0, weight=1)
-        self.awake_title = ttk.Label(card, style="CardTitle.TLabel")
-        self.awake_title.grid(sticky="ew", pady=(0, 8))
-        self.awake_help = ttk.Label(card, style="CardMuted.TLabel", wraplength=380)
-        self.awake_help.grid(sticky="ew", pady=(0, 14))
-        self.awake_duration_label = ttk.Label(card, style="Field.TLabel")
-        self.awake_duration_label.grid(sticky="ew")
-        self.awake_duration = self.tk.StringVar(value="60")
-        ttk.Entry(card, textvariable=self.awake_duration).grid(sticky="ew", pady=(4, 12))
-        row = ttk.Frame(card, style="Card.TFrame")
-        row.grid(sticky="ew")
-        self.awake_start = ttk.Button(row, style="Primary.TButton", command=self._start_awake)
-        self.awake_start.pack(side="left", padx=(0, 8))
-        self.awake_cancel = ttk.Button(row, style="Quiet.TButton", command=self._cancel_awake)
-        self.awake_cancel.pack(side="left")
+        self.awake_controls = ttk.Frame(card, style="Card.TFrame")
+        self.awake_title = ttk.Button(card, style="Quiet.TButton", command=self._toggle_awake_panel)
+        self.awake_title.grid(row=0, column=0, sticky="w")
         self.awake_status = ttk.Label(card, style="Card.TLabel")
-        self.awake_status.grid(sticky="ew", pady=(14, 0))
+        self.awake_status.grid(row=0, column=1, sticky="e")
+        self.awake_controls.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(4, 0))
+        self.awake_duration_label = ttk.Label(self.awake_controls, style="Field.TLabel")
+        self.awake_duration_label.pack(side="left", padx=(0, 4))
+        self.awake_duration = self.tk.StringVar(value="60")
+        ttk.Entry(self.awake_controls, textvariable=self.awake_duration, width=5).pack(side="left", padx=(0, 8))
+        self.awake_start = ttk.Button(self.awake_controls, style="Quiet.TButton", command=self._start_awake)
+        self.awake_start.pack(side="left", padx=(0, 4))
+        self.awake_cancel = ttk.Button(self.awake_controls, style="Quiet.TButton", command=self._cancel_awake)
+        self.awake_cancel.pack(side="left")
+        self._awake_expanded = True
+        self._refresh_awake_labels()
+
+    def _toggle_awake_panel(self) -> None:
+        self._awake_expanded = not self._awake_expanded
+        if self._awake_expanded:
+            self.awake_controls.grid()
+        else:
+            self.awake_controls.grid_remove()
         self._refresh_awake_labels()
 
     def _refresh_awake_labels(self) -> None:
         t = self._AWAKE_TEXT[self.language if self.language in self._AWAKE_TEXT else "en"]
-        for widget, label in zip((self.awake_title, self.awake_help, self.awake_duration_label, self.awake_start, self.awake_cancel), t[1:6]):
-            widget.configure(text=label, anchor="e" if self.language == "fa" else "w") if widget in (self.awake_title, self.awake_help, self.awake_duration_label) else widget.configure(text=label)
+        self.awake_title.configure(text=("▾ " if self._awake_expanded else "▸ ") + t[1])
+        self.awake_duration_label.configure(text="Minutes" if self.language == "en" else "دقیقه")
+        self.awake_start.configure(text=t[4])
+        self.awake_cancel.configure(text=t[5])
         self.awake_start.configure(state="normal" if self.awake.supported else "disabled")
         self.awake_cancel.configure(state="normal" if self.awake.active else "disabled")
         seconds = self.awake.remaining()
@@ -823,9 +828,6 @@ class DesktopApplication:
             except (ConfigError, ValueError):
                 port = default_port
             field.set(f"{address}:{port}")
-        if address != "127.0.0.1":
-            self.auth_var.set(True)
-            self._sync_auth_fields()
 
     def _listener_toggled(self) -> None:
         if self.running:
@@ -917,14 +919,23 @@ class DesktopApplication:
                 username=username,
                 password=password,
             )
-            if not auth_enabled and any(
+            trusted_lan = not auth_enabled and any(
                 cfg["enabled"] and not ipaddress.IPv4Address(cfg["bindAddress"]).is_loopback
                 for cfg in patch["proxies"].values()
                 if "bindAddress" in cfg
-            ):
-                raise ConfigError(self.tr("lan_auth_required"))
+            )
+            if trusted_lan:
+                prompt = (
+                    "Only devices on this Windows adapter's private subnet may connect without a password. "
+                    "Continue only on a trusted network."
+                    if self.language == "en" else
+                    "فقط دستگاه‌های زیرشبکهٔ خصوصی همین کارت شبکه می‌توانند بدون رمز وصل شوند. "
+                    "فقط در شبکهٔ مورداعتماد ادامه دهید."
+                )
+                if not self.messagebox.askyesno(self.tr("title"), prompt, parent=self.root, default="no"):
+                    return
             self.config.update(patch)
-            state = self.manager.apply_config()
+            state = self.manager.apply_config(confirm_trusted_lan=True) if trusted_lan else self.manager.apply_config()
             enabled = {"http": http_on, "socks5": socks_on}
             running_endpoints: list[str] = []
             errors: list[str] = []

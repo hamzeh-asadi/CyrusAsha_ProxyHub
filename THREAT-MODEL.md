@@ -50,3 +50,5 @@
 ## Temporary power request
 
 The opt-in local desktop timer requests only Windows idle-sleep prevention. It never grants a connection, changes system-wide policy or overrides manual Sleep. Allow the timer to expire or cancel it when the laptop is no longer in use.
+
+Windows desktop no-auth LAN is explicitly confirmed per Start and admits only the attached hardware interface's verified private subnet before protocol processing. Unknown/virtual interfaces or broadly scoped (prefix shorter than /16) networks fail closed. The browser fallback does not authorize this mode. It does not imply TLS or trusted device identities; use authentication on shared networks.

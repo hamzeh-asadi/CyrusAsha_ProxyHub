@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import ipaddress
 import socket
 import tempfile
 import threading
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 from cyrusasha_proxyhub.config import ConfigStore
 from cyrusasha_proxyhub.events import EventBus
@@ -65,6 +67,31 @@ class ProxyManagerTests(unittest.TestCase):
         state = self.manager.start("http")
         self.assertFalse(state["running"])
         self.assertIn("require a username", state["error"])
+
+    def test_confirmed_lan_filters_clients_before_protocol(self):
+        class RecordingServer:
+            def __init__(self, address, *_args, **_kwargs):
+                self.server_address = address
+            def verify_request(self, _request, _client):
+                return True
+            def serve_forever(self, **_kwargs):
+                pass
+            def shutdown(self):
+                pass
+            def server_close(self):
+                pass
+
+        self.store.update({"proxies": {"http": {"bindAddress": "192.168.25.44", "authEnabled": False}}})
+        self.manager._DEFINITIONS = {"http": (RecordingServer, HTTPProxyHandler)}
+        with patch("cyrusasha_proxyhub.manager.trusted_lan_subnet", return_value=None):
+            self.assertFalse(self.manager.start("http", confirm_trusted_lan=True)["running"])
+        with patch("cyrusasha_proxyhub.manager.trusted_lan_subnet", return_value=ipaddress.IPv4Network("192.168.25.0/24")):
+            self.assertTrue(self.manager.start("http", confirm_trusted_lan=True)["running"])
+        server = self.manager._instances["http"]["server"]
+        self.assertTrue(server.verify_request(None, ("192.168.25.31", 12345)))
+        self.assertFalse(server.verify_request(None, ("192.168.24.31", 12345)))
+        self.assertFalse(server.verify_request(None, ("203.0.113.31", 12345)))
+        self.assertFalse(server.verify_request(None, ("127.0.0.1", 12345)))
 
     def test_manager_passes_private_ipv4_to_server_and_reports_effective_endpoint(self):
         class RecordingServer:
