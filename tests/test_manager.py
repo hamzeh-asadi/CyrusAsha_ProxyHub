@@ -60,6 +60,12 @@ class ProxyManagerTests(unittest.TestCase):
                 self.assertFalse(stopped[name]["running"])
                 self.assertEqual(stopped[name]["endpoint"], f"{address}:{port}")
 
+    def test_lan_without_credentials_is_refused_before_bind(self):
+        self.store.update({"proxies": {"http": {"bindAddress": "192.168.25.44", "authEnabled": False}}})
+        state = self.manager.start("http")
+        self.assertFalse(state["running"])
+        self.assertIn("require a username", state["error"])
+
     def test_manager_passes_private_ipv4_to_server_and_reports_effective_endpoint(self):
         class RecordingServer:
             def __init__(self, address: tuple[str, int], _handler: Any, **_kwargs: Any):
@@ -76,7 +82,7 @@ class ProxyManagerTests(unittest.TestCase):
                 pass
 
         self.store.update({"proxies": {
-            "http": {"bindAddress": "172.16.2.136", "port": 34567},
+            "http": {"bindAddress": "172.16.2.136", "port": 34567, "authEnabled": True, "username": "test", "password": "synthetic"},
             "socks5": {"enabled": False},
         }})
         self.manager._DEFINITIONS = {"http": (RecordingServer, HTTPProxyHandler)}
@@ -96,7 +102,7 @@ class ProxyManagerTests(unittest.TestCase):
                 raise OSError("Cannot assign requested address")
 
         self.store.update({"proxies": {
-            "http": {"bindAddress": "172.16.2.136", "port": 34567},
+            "http": {"bindAddress": "172.16.2.136", "port": 34567, "authEnabled": True, "username": "test", "password": "synthetic"},
             "socks5": {"enabled": False},
         }})
         self.manager._DEFINITIONS = {"http": (UnavailableAddressServer, HTTPProxyHandler)}

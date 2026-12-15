@@ -20,7 +20,7 @@ A portable desktop proxy app: turn on HTTP and/or SOCKS5, enter each `IP:port` (
 
 ## What this project is / این پروژه چیست؟
 
-**English.** CyrusAsha_ProxyHub is a small Windows-first desktop proxy. One native window has **Proxy**, **Activity & logs**, and **Power** tabs: tick **HTTP**, **SOCKS5**, or both — they can run at the same time — enter each `IPv4:port` (this computer’s IPv4 address is detected and suggested on first run), optionally require a username and password for both listeners, and start or stop them together; the second tab shows active client IPs and recent program events. The window is a normal taskbar app; closing a browser is unrelated, and minimizing the app leaves the proxy running. The portable `.exe` includes its runtime and CyrusAsha app icon; no Python, Node.js, Docker, or installer is needed.
+**English.** CyrusAsha_ProxyHub is a small Windows-first desktop proxy. One native window has **Proxy** and **Activity & logs** tabs: tick **HTTP**, **SOCKS5**, or both — they can run at the same time — enter each `IPv4:port` (this computer’s IPv4 address is detected and suggested on first run), optionally require a username and password for both listeners, and start or stop them together; the second tab shows active client IPs and recent program events. The window is a normal taskbar app; closing a browser is unrelated, and minimizing the app leaves the proxy running. The portable `.exe` includes its runtime and CyrusAsha app icon; no Python, Node.js, Docker, or installer is needed.
 
 <div dir="rtl">
 
@@ -197,7 +197,7 @@ The supplied starting prompt mixed up project branding and made some over-broad 
 
 ### English
 
-The Windows app uses one native window with **Proxy**, **Activity & logs**, and **Power** tabs. The logs tab lists the newest 300 buffered program events and shows currently connected client IPs; the table includes client IP, time, severity, protocol/request details, and general status messages. Logs update live while either tab is open. The proxy window can be minimized while the listener keeps running; exiting the app stops its listeners.
+The Windows app uses one native window with **Proxy** and **Activity & logs** tabs. The logs tab lists the newest 300 buffered program events and shows currently connected client IPs; the table includes client IP, time, severity, protocol/request details, and general status messages. Logs update live while either tab is open. The proxy window can be minimized while the listener keeps running; exiting the app stops its listeners.
 
 The networking core records bounded local events for diagnostics, including client IP, destination host and port, result, duration, and byte counts. It deliberately omits URL paths, query strings, HTTP bodies, and passwords. Optional rotating JSONL files are stored under the user's profile and are off by default.
 
@@ -296,4 +296,4 @@ python scripts/build.py
 
 ### Windows power timer
 
-Use the Power tab to keep the laptop awake for 1–720 minutes without changing the power plan. See [the Windows portable guide](docs/WINDOWS-PORTABLE.md).
+Use the timer at the bottom of the Proxy tab to keep the laptop awake for 1–720 minutes without changing the power plan. See [the Windows portable guide](docs/WINDOWS-PORTABLE.md).

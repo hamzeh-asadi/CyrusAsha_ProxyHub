@@ -7,6 +7,18 @@ from cyrusasha_proxyhub.network import _is_private_ipv4, detect_system_ipv4
 
 
 class NetworkDetectionTests(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch("cyrusasha_proxyhub.network.sys.platform", "linux")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_windows_hardware_excludes_vpn_and_falls_back(self):
+        from cyrusasha_proxyhub.network import _pick_windows_ipv4
+
+        self.assertEqual(_pick_windows_ipv4(["192.168.12.24"], "10.23.1.2"), "192.168.12.24")
+        self.assertEqual(_pick_windows_ipv4(["10.91.36.25"], "10.91.36.25"), "10.91.36.25")
+        self.assertEqual(_pick_windows_ipv4(["203.0.113.7"], "10.23.1.2"), "127.0.0.1")
+
     def test_private_ipv4_detection(self):
         self.assertTrue(_is_private_ipv4("192.168.1.25"))
         self.assertTrue(_is_private_ipv4("10.0.0.10"))

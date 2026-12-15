@@ -103,4 +103,8 @@ HTTP forwarding and HTTPS `CONNECT` tunneling are supported. The SOCKS listener 
 
 The optional Power timer prevents automatic idle sleep for 1–720 minutes without forcing the display on. It turns off on expiry, Cancel, Stop or exit. See [portable guide](WINDOWS-PORTABLE.md).
 
-در زبانهٔ برق، جلوگیری از خواب خودکار را برای ۱ تا ۷۲۰ دقیقه فعال کنید. با پایان زمان، لغو، توقف یا خروج غیرفعال می‌شود.
+در پایین زبانهٔ پراکسی، جلوگیری از خواب خودکار را برای ۱ تا ۷۲۰ دقیقه فعال کنید. با پایان زمان، لغو، توقف یا خروج غیرفعال می‌شود.
+
+On Windows, the first-run address comes from an active physical adapter with a private IPv4. No valid address means loopback. Saved choices are retained; after a network change, use **Use current LAN address** in the Proxy tab. Non-loopback listeners require credentials.
+
+در ویندوز، آدرس اولیه از کارت شبکهٔ فیزیکی فعال تشخیص داده می‌شود. اگر IPv4 خصوصی پیدا نشود، آدرس محلی 127.0.0.1 استفاده می‌شود. آدرس ذخیره‌شده خودکار تغییر نمی‌کند؛ بعد از تغییر شبکه، «استفاده از IP فعلی شبکه» را بزنید. اتصال شبکه به نام کاربری و گذرواژه نیاز دارد.

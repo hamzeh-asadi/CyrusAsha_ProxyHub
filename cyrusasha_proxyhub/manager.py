@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ipaddress
 import threading
 from typing import Any, ClassVar
 
@@ -55,6 +56,9 @@ class ProxyManager:
                 return self._public_listener(name, instance)
             server_type, handler_type = self._DEFINITIONS[name]
             bind_address = str(proxy_config["bindAddress"])
+            if not ipaddress.IPv4Address(bind_address).is_loopback and not proxy_config["authEnabled"]:
+                instance["error"] = "LAN listeners require a username and password. Use loopback for local-only access."
+                return self._public_listener(name, instance)
             port = int(proxy_config["port"])
             endpoint = f"{bind_address}:{port}"
             try:

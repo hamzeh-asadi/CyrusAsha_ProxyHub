@@ -10,6 +10,7 @@ from .config import ConfigError, ConfigStore
 from .events import EventBus
 from .keep_awake import KeepAwake
 from .manager import ProxyManager
+from .network import detect_system_ipv4
 from .paths import resource_root
 
 
@@ -138,6 +139,7 @@ _TEXT: dict[str, dict[str, str]] = {
         "copied": "Address copied.",
         "quit": "Exit",
         "quit_confirm": "The proxy will stop when you exit. Exit ProxyHub?",
+        "lan_auth_required": "Network access needs a username and password. For local-only access use 127.0.0.1.",
         "auth_required": "Enter both a username and password, or turn off password protection.",
         "password_saved": "A password is already saved. Enter a new one to replace it.",
         "listener_error": "The address could not be opened. Check that this IP belongs to this computer and that the port is free.",
@@ -178,6 +180,7 @@ _TEXT: dict[str, dict[str, str]] = {
         "copied": "نشانی کپی شد.",
         "quit": "خروج",
         "quit_confirm": "با خروج، پروکسی متوقف می‌شود. از ProxyHub خارج شوید؟",
+        "lan_auth_required": "برای اتصال از شبکه، نام کاربری و گذرواژه لازم است. برای استفاده فقط در این سیستم 127.0.0.1 را وارد کنید.",
         "auth_required": "نام کاربری و گذرواژه را وارد کنید یا محافظت با گذرواژه را خاموش کنید.",
         "password_saved": "گذرواژه ذخیره شده است؛ برای جایگزینی گذرواژهٔ تازه وارد کنید.",
         "listener_error": "بازکردن این نشانی ممکن نشد. بررسی کنید IP متعلق به همین رایانه و درگاه آزاد باشد.",
@@ -383,7 +386,6 @@ class DesktopApplication:
         self.notebook.add(self.proxy_tab, text=self.tr("tab_proxy"), **tab_options)
         self.notebook.add(self.logs_tab, text=self.tr("tab_logs"), **tab_options)
         self.notebook.enable_traversal()
-        self._build_awake_tab(tab_options)
         self.proxy_tab.columnconfigure(0, weight=1)
         self.proxy_tab.rowconfigure(0, weight=1)
         self.logs_tab.columnconfigure(0, weight=1)
@@ -544,6 +546,10 @@ class DesktopApplication:
         self.password_note_var = tk.StringVar(value=self.tr("password_saved") if self.password_saved else "")
         self.password_note = ttk.Label(self.credentials, textvariable=self.password_note_var, style="CardMuted.TLabel", wraplength=500, justify="left")
         self.password_note.grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        if not self.config.path.exists() and any(
+            not ipaddress.IPv4Address(item["bindAddress"]).is_loopback for item in auth_sources
+        ):
+            self.auth_var.set(True)
         self._sync_auth_fields()
 
         # Warning & howto
@@ -573,6 +579,9 @@ class DesktopApplication:
         message = ttk.Label(main, textvariable=self.message_var, style="Muted.TLabel", wraplength=410, justify="left")
         message.grid(row=7, column=0, sticky="ew", pady=(16, 0))
 
+        self.lan_button = ttk.Button(main, text=self._lan_button_text(), style="Quiet.TButton", command=self._use_detected_lan)
+        self.lan_button.grid(row=6, column=0, sticky="w")
+        self._build_awake_panel(main)
         self._build_logs_view()
         for entry in (self.http_endpoint_entry, self.socks_endpoint_entry):
             entry.bind("<Return>", lambda _event: self._start() if not self.running else None)
@@ -584,13 +593,10 @@ class DesktopApplication:
         "fa": ("برق", "جلوگیری از خواب لپ‌تاپ", "تا پایان زمان انتخاب‌شده، سیستم در حالت بیکاری به خواب نمی‌رود. مانیتور می‌تواند خاموش شود. خواب دستی و بستن در لپ‌تاپ مسدود نمی‌شود.", "مدت به دقیقه (۱ تا ۷۲۰)", "شروع زمان‌سنج", "لغو زمان‌سنج", "فقط ویندوز", "زمان‌سنج خاموش است", "زمان باقی‌مانده", "تغییر درخواست خواب ممکن نبود."),
     }
 
-    def _build_awake_tab(self, tab_options) -> None:
+    def _build_awake_panel(self, parent) -> None:
         ttk = self.ttk
-        self.awake_tab = ttk.Frame(self.notebook, style="App.TFrame", padding=20)
-        self.notebook.add(self.awake_tab, **tab_options)
-        self.awake_tab.columnconfigure(0, weight=1)
-        card = ttk.Frame(self.awake_tab, style="Card.TFrame", padding=18)
-        card.grid(sticky="ew")
+        card = ttk.Frame(parent, style="Card.TFrame", padding=16)
+        card.grid(row=8, column=0, sticky="ew", pady=(12, 0))
         card.columnconfigure(0, weight=1)
         self.awake_title = ttk.Label(card, style="CardTitle.TLabel")
         self.awake_title.grid(sticky="ew", pady=(0, 8))
@@ -612,7 +618,6 @@ class DesktopApplication:
 
     def _refresh_awake_labels(self) -> None:
         t = self._AWAKE_TEXT[self.language if self.language in self._AWAKE_TEXT else "en"]
-        self.notebook.tab(self.awake_tab, text=t[0])
         for widget, label in zip((self.awake_title, self.awake_help, self.awake_duration_label, self.awake_start, self.awake_cancel), t[1:6]):
             widget.configure(text=label, anchor="e" if self.language == "fa" else "w") if widget in (self.awake_title, self.awake_help, self.awake_duration_label) else widget.configure(text=label)
         self.awake_start.configure(state="normal" if self.awake.supported else "disabled")
@@ -645,7 +650,7 @@ class DesktopApplication:
             self.root.after_cancel(self._awake_job)
             self._awake_job = None
         self.awake.stop()
-        if hasattr(self, "awake_tab"):
+        if hasattr(self, "awake_status"):
             self._refresh_awake_labels()
 
     def _build_logs_view(self) -> None:
@@ -787,8 +792,9 @@ class DesktopApplication:
         self.root.title(self.tr("title"))
         self.notebook.tab(self.proxy_tab, text=self.tr("tab_proxy"), compound="left")
         self.notebook.tab(self.logs_tab, text=self.tr("tab_logs"), compound="left")
-        if hasattr(self, "awake_tab"):
+        if hasattr(self, "awake_status"):
             self._refresh_awake_labels()
+        self.lan_button.configure(text=self._lan_button_text())
         self.logs_title.configure(text=self.tr("logs_title"))
         self.logs_hint.configure(text=self.tr("logs_hint"))
         for column, title in (("time", "time_utc"), ("level", "level"), ("client", "client_ip"), ("event", "event")):
@@ -803,6 +809,23 @@ class DesktopApplication:
         self.status_var.set(self.tr("status_running" if self.running else "status_stopped"))
         self._render_listener_statuses()
         self._refresh_connected_clients()
+
+    def _lan_button_text(self) -> str:
+        return "Use current LAN address" if self.language == "en" else "استفاده از IP فعلی شبکه"
+
+    def _use_detected_lan(self) -> None:
+        if self.running:
+            return
+        address = detect_system_ipv4()
+        for field, default_port in ((self.http_endpoint_var, 8118), (self.socks_endpoint_var, 1080)):
+            try:
+                _, port = parse_proxy_endpoint(field.get())
+            except (ConfigError, ValueError):
+                port = default_port
+            field.set(f"{address}:{port}")
+        if address != "127.0.0.1":
+            self.auth_var.set(True)
+            self._sync_auth_fields()
 
     def _listener_toggled(self) -> None:
         if self.running:
@@ -894,6 +917,12 @@ class DesktopApplication:
                 username=username,
                 password=password,
             )
+            if not auth_enabled and any(
+                cfg["enabled"] and not ipaddress.IPv4Address(cfg["bindAddress"]).is_loopback
+                for cfg in patch["proxies"].values()
+                if "bindAddress" in cfg
+            ):
+                raise ConfigError(self.tr("lan_auth_required"))
             self.config.update(patch)
             state = self.manager.apply_config()
             enabled = {"http": http_on, "socks5": socks_on}
