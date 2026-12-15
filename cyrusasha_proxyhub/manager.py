@@ -90,7 +90,7 @@ class ProxyManager:
                 server.verify_request = verify_same_subnet
             thread = threading.Thread(
                 target=server.serve_forever,
-                kwargs={"poll_interval": 0.25},
+                kwargs={"poll_interval": 0.05},
                 name=f"CyrusAsha-ProxyHub-{name}",
                 daemon=True,
             )
@@ -110,6 +110,8 @@ class ProxyManager:
             instance = self._instances[name]
             server = instance["server"]
             thread = instance["thread"]
+            if server is None and thread is None:
+                return self._public_listener(name, instance)
             if server is not None:
                 try:
                     server.shutdown()

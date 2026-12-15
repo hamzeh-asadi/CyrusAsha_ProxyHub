@@ -19,6 +19,17 @@ class NetworkDetectionTests(unittest.TestCase):
         self.assertEqual(_pick_windows_ipv4(["10.91.36.25"], "10.91.36.25"), "10.91.36.25")
         self.assertEqual(_pick_windows_ipv4(["203.0.113.7"], "10.23.1.2"), "127.0.0.1")
 
+    def test_windows_does_not_probe_routes_or_dns(self):
+        with (
+            mock.patch("cyrusasha_proxyhub.network.sys.platform", "win32"),
+            mock.patch("cyrusasha_proxyhub.network._windows_physical_ipv4", return_value=["192.168.42.12"]),
+            mock.patch("cyrusasha_proxyhub.network._routed_local_ipv4") as route,
+            mock.patch("cyrusasha_proxyhub.network._hostname_ipv4_addresses") as dns,
+        ):
+            self.assertEqual(detect_system_ipv4(), "192.168.42.12")
+            route.assert_not_called()
+            dns.assert_not_called()
+
     def test_private_ipv4_detection(self):
         self.assertTrue(_is_private_ipv4("192.168.1.25"))
         self.assertTrue(_is_private_ipv4("10.0.0.10"))

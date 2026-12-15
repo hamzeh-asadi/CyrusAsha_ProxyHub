@@ -1,12 +1,9 @@
 from __future__ import annotations
 
 import ipaddress
-import os
 import socket
-import subprocess
 import sys
 import threading
-from pathlib import Path
 
 
 def _is_private_ipv4(address: str) -> bool:
@@ -77,32 +74,12 @@ def _hostname_ipv4_addresses(timeout: float = 2.0) -> list[str]:
 
 def _windows_physical_interfaces() -> list[ipaddress.IPv4Interface]:
     """Enumerate active hardware adapters using the built-in Windows network API."""
-    root = Path(os.environ.get("SystemRoot", r"C:\Windows"))
-    powershell = root / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
-    script = (
-        "$ErrorActionPreference='Stop'; "
-        "Get-NetAdapter -Physical | Where-Object Status -eq 'Up' | ForEach-Object { "
-        "Get-NetIPAddress -AddressFamily IPv4 -InterfaceIndex $_.ifIndex -ErrorAction SilentlyContinue | "
-        "Where-Object { $_.AddressState -eq 'Preferred' -and -not $_.SkipAsSource } | "
-        "ForEach-Object { '{0}/{1}' -f $_.IPAddress,$_.PrefixLength } }"
-    )
+    from .windows_adapters import active_physical_ipv4
+
     try:
-        result = subprocess.run(
-            [str(powershell), "-NoProfile", "-NonInteractive", "-Command", script],
-            capture_output=True, text=True, encoding="ascii", errors="ignore", timeout=8,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), check=True,
-        )
-    except (OSError, subprocess.SubprocessError):
+        return [adapter for adapter in active_physical_ipv4() if _is_private_ipv4(str(adapter.ip))]
+    except (AttributeError, OSError, ValueError):
         return []
-    interfaces = []
-    for line in result.stdout.splitlines():
-        try:
-            adapter = ipaddress.IPv4Interface(line.strip())
-        except ValueError:
-            continue
-        if _is_private_ipv4(str(adapter.ip)):
-            interfaces.append(adapter)
-    return interfaces
 
 
 def _windows_physical_ipv4() -> list[str]:
@@ -146,9 +123,9 @@ def detect_system_ipv4() -> str:
     is available. The routing probe never sends a packet; the hostname scan is
     skipped entirely when the probe already yielded a private address.
     """
-    routed = _routed_local_ipv4()
     if sys.platform == "win32":
-        return _pick_windows_ipv4(_windows_physical_ipv4(), routed)
+        return _pick_windows_ipv4(_windows_physical_ipv4(), None)
+    routed = _routed_local_ipv4()
     if routed and _is_private_ipv4(routed):
         return routed
     candidates = [routed] if routed else []

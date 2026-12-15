@@ -468,6 +468,11 @@ class DesktopApplication:
         self.socks_status_label = ttk.Label(status_strip, textvariable=self.socks_status_var, style="CardHint.TLabel", font=("Segoe UI", 9))
         self.socks_status_label.grid(row=0, column=2, sticky="w")
 
+        self.client_count_var = tk.StringVar()
+        ttk.Label(status_card, textvariable=self.client_count_var, style="CardMuted.TLabel").grid(
+            row=2, column=0, columnspan=3, sticky="w", pady=(8, 0),
+        )
+
         # Listeners card
         listeners_card = ttk.Frame(main, style="Card.TFrame", padding=(18, 14))
         listeners_card.grid(row=2, column=0, sticky="ew", pady=(0, 12))
@@ -699,7 +704,7 @@ class DesktopApplication:
         for event in self.events.snapshot(limit=self._max_log_rows):
             self._insert_log_event(event)
         self._refresh_connected_clients()
-        self.root.after(100, self._poll_events)
+        self.root.after(50, self._poll_events)
 
     def _insert_log_event(self, event: dict[str, Any]) -> None:
         event_id = str(event.get("id", ""))
@@ -715,29 +720,33 @@ class DesktopApplication:
     def _poll_events(self) -> None:
         if self._event_queue is None:
             return
-        while True:
+        # Limit work per tick so a burst of connection logs cannot freeze the UI.
+        for _ in range(24):
             try:
                 event = self._event_queue.get_nowait()
             except Empty:
                 break
             self._insert_log_event(event)
         self._refresh_connected_clients()
-        self.root.after(100, self._poll_events)
+        self.root.after(50, self._poll_events)
 
     def _refresh_connected_clients(self) -> None:
         clients = self.events.connected_clients()
-        if not clients:
-            self.connected_clients_var.set(self.tr("clients_none"))
-            return
+        if hasattr(self, "client_count_var"):
+            status = f"{self.tr('clients_title')}: {len(clients)}"
+            if self.client_count_var.get() != status:
+                self.client_count_var.set(status)
         entries = []
         for client in clients[:8]:
             connections = int(client["connections"])
             protocols = "/".join(client["protocols"])
-            suffix = f" ×{connections}" if connections > 1 else ""
+            suffix = f" x{connections}" if connections > 1 else ""
             entries.append(f"{client['client']}{suffix} ({protocols})")
         if len(clients) > 8:
             entries.append(f"+{len(clients) - 8}")
-        self.connected_clients_var.set(f"{self.tr('clients_title')}: " + " · ".join(entries))
+        label = f"{self.tr('clients_title')}: " + " · ".join(entries) if entries else self.tr("clients_none")
+        if self.connected_clients_var.get() != label:
+            self.connected_clients_var.set(label)
 
     def _unsubscribe_events(self) -> None:
         if self._event_queue is not None:
@@ -927,10 +936,10 @@ class DesktopApplication:
             if trusted_lan:
                 prompt = (
                     "Only devices on this Windows adapter's private subnet may connect without a password. "
-                    "Continue only on a trusted network."
+                    "Continue only on a trusted network. Windows may separately ask for firewall permission; ProxyHub never grants this itself."
                     if self.language == "en" else
                     "فقط دستگاه‌های زیرشبکهٔ خصوصی همین کارت شبکه می‌توانند بدون رمز وصل شوند. "
-                    "فقط در شبکهٔ مورداعتماد ادامه دهید."
+                    "فقط در شبکهٔ مورداعتماد ادامه دهید. اگر ویندوز برای فایروال سؤال کند، برنامه خودش مجوز نمی‌دهد."
                 )
                 if not self.messagebox.askyesno(self.tr("title"), prompt, parent=self.root, default="no"):
                     return
@@ -1010,6 +1019,8 @@ class DesktopApplication:
         if self.running and not self.messagebox.askyesno(self.tr("title"), self.tr("quit_confirm"), parent=self.root):
             return
         self._cancel_awake()
+        self.root.withdraw()
+        self.root.update_idletasks()
         self.manager.shutdown()
         self.running = False
         self.root.destroy()
