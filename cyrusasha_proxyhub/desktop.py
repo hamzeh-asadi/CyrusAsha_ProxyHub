@@ -4,10 +4,11 @@ import ipaddress
 import sys
 from pathlib import Path
 from queue import Empty
-from typing import Any
+from typing import Any, ClassVar
 
 from .config import ConfigError, ConfigStore
 from .events import EventBus
+from .keep_awake import KeepAwake
 from .manager import ProxyManager
 from .paths import resource_root
 
@@ -208,6 +209,8 @@ class DesktopApplication:
         self.manager = manager
         cfg = config.get()
         self.language = cfg["ui"].get("language", "en")
+        self.awake = KeepAwake()
+        self._awake_job = None
         self.running = False
         self.running_listeners: set[str] = set()
         self._listener_status_kind: dict[str, str] = {"http": "off", "socks5": "off"}
@@ -255,6 +258,7 @@ class DesktopApplication:
         try:
             self.root.mainloop()
         finally:
+            self.awake.stop()
             self._unsubscribe_events()
             self.manager.shutdown()
         return 0
@@ -263,8 +267,9 @@ class DesktopApplication:
         tk = self.tk
         ttk = self.ttk
         self.root.title(self.tr("title"))
-        self.root.geometry("720x840")
-        self.root.configure(background="#0a0f1a")
+        self.root.geometry("696x720")
+        self.root.minsize(490, 400)
+        self.root.configure(background="#080F1C")
         self.root.protocol("WM_DELETE_WINDOW", self._quit)
         self.root.columnconfigure(0, weight=1)
         self.root.rowconfigure(0, weight=1)
@@ -276,23 +281,23 @@ class DesktopApplication:
             pass
 
         # Color palette - deep dark theme with cyan accent
-        BG_DARK = "#0a0f1a"
-        BG_CARD = "#111827"
-        BG_CARD_HOVER = "#151f32"
-        BG_ELEVATED = "#1a2335"
-        BORDER = "#253348"
+        BG_DARK = "#080F1C"
+        BG_CARD = "#122035"
+        BG_CARD_HOVER = "#182940"
+        BG_ELEVATED = "#20324B"
+        BORDER = "#354968"
         FG_PRIMARY = "#f1f5f9"
         FG_SECONDARY = "#94a3b8"
-        FG_MUTED = "#64748b"
-        ACCENT = "#06d6a0"
-        ACCENT_HOVER = "#0fe5b8"
-        ACCENT_DIM = "#123f34"
+        FG_MUTED = "#A4B4CB"
+        ACCENT = "#6FE1F5"
+        ACCENT_HOVER = "#A6EFFA"
+        ACCENT_DIM = "#213F55"
         DANGER = "#ef4444"
         WARNING = "#f59e0b"
         SUCCESS = "#22c55e"
         INPUT_BG = "#0b1220"
-        INPUT_BORDER = "#253348"
-        INPUT_FOCUS = "#06d6a0"
+        INPUT_BORDER = "#354968"
+        INPUT_FOCUS = "#6FE1F5"
 
         style.configure("App.TFrame", background=BG_DARK)
         style.configure(
@@ -335,7 +340,7 @@ class DesktopApplication:
         style.configure(
             "Primary.TButton",
             background=ACCENT,
-            foreground="#051813",
+            foreground="#081825",
             font=("Segoe UI", 10, "bold"),
             padding=(16, 10),
             borderwidth=0,
@@ -377,6 +382,8 @@ class DesktopApplication:
             tab_options["image"] = self.tab_icon
         self.notebook.add(self.proxy_tab, text=self.tr("tab_proxy"), **tab_options)
         self.notebook.add(self.logs_tab, text=self.tr("tab_logs"), **tab_options)
+        self.notebook.enable_traversal()
+        self._build_awake_tab(tab_options)
         self.proxy_tab.columnconfigure(0, weight=1)
         self.proxy_tab.rowconfigure(0, weight=1)
         self.logs_tab.columnconfigure(0, weight=1)
@@ -407,10 +414,12 @@ class DesktopApplication:
 
         # Mousewheel scrolling
         def _on_mousewheel(event):
-            proxy_canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+            if self.notebook.select() == str(self.proxy_tab) and not isinstance(event.widget, ttk.Treeview):
+                proxy_canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
 
         def _on_mousewheel_linux(event):
-            proxy_canvas.yview_scroll(-1 if event.num == 4 else 1, "units")
+            if self.notebook.select() == str(self.proxy_tab) and not isinstance(event.widget, ttk.Treeview):
+                proxy_canvas.yview_scroll(-1 if event.num == 4 else 1, "units")
 
         proxy_canvas.bind_all("<MouseWheel>", _on_mousewheel)
         proxy_canvas.bind_all("<Button-4>", _on_mousewheel_linux)
@@ -538,16 +547,16 @@ class DesktopApplication:
         self._sync_auth_fields()
 
         # Warning & howto
-        warning = ttk.Label(main, text=self.tr("lan_warning"), style="Muted.TLabel", wraplength=560, justify="left")
+        warning = ttk.Label(main, text=self.tr("lan_warning"), style="Muted.TLabel", wraplength=410, justify="left")
         warning.grid(row=4, column=0, sticky="ew", pady=(8, 4))
         self.widgets["lan_warning"] = warning
-        howto = ttk.Label(main, text=self.tr("howto"), style="Muted.TLabel", wraplength=560, justify="left")
+        howto = ttk.Label(main, text=self.tr("howto"), style="Muted.TLabel", wraplength=410, justify="left")
         howto.grid(row=5, column=0, sticky="ew", pady=(4, 16))
         self.widgets["howto"] = howto
 
         # Buttons
-        buttons = ttk.Frame(main, style="App.TFrame")
-        buttons.grid(row=6, column=0, sticky="ew", pady=(8, 0))
+        buttons = ttk.Frame(self.proxy_tab, style="App.TFrame", padding=(16, 10))
+        buttons.grid(row=1, column=0, columnspan=2, sticky="ew")
         buttons.columnconfigure(0, weight=1)
         self.start_button = ttk.Button(buttons, text=self.tr("start"), style="Primary.TButton", command=self._start)
         self.start_button.grid(row=0, column=0, sticky="ew", padx=(0, 8), ipady=2)
@@ -561,7 +570,7 @@ class DesktopApplication:
 
         # Message area
         self.message_var = tk.StringVar(value="")
-        message = ttk.Label(main, textvariable=self.message_var, style="Muted.TLabel", wraplength=560, justify="left")
+        message = ttk.Label(main, textvariable=self.message_var, style="Muted.TLabel", wraplength=410, justify="left")
         message.grid(row=7, column=0, sticky="ew", pady=(16, 0))
 
         self._build_logs_view()
@@ -569,6 +578,75 @@ class DesktopApplication:
             entry.bind("<Return>", lambda _event: self._start() if not self.running else None)
         self._listener_toggled()
         self._render_listener_statuses()
+
+    _AWAKE_TEXT: ClassVar[dict[str, tuple[str, ...]]] = {
+        "en": ("Power", "Keep the laptop awake", "Prevents automatic idle sleep for the selected time. The display can still turn off. Manual Sleep and closing the lid are not blocked.", "Duration in minutes (1–720)", "Start timer", "Cancel timer", "Windows only", "Timer is off", "Time remaining", "Could not change the sleep request."),
+        "fa": ("برق", "جلوگیری از خواب لپ‌تاپ", "تا پایان زمان انتخاب‌شده، سیستم در حالت بیکاری به خواب نمی‌رود. مانیتور می‌تواند خاموش شود. خواب دستی و بستن در لپ‌تاپ مسدود نمی‌شود.", "مدت به دقیقه (۱ تا ۷۲۰)", "شروع زمان‌سنج", "لغو زمان‌سنج", "فقط ویندوز", "زمان‌سنج خاموش است", "زمان باقی‌مانده", "تغییر درخواست خواب ممکن نبود."),
+    }
+
+    def _build_awake_tab(self, tab_options) -> None:
+        ttk = self.ttk
+        self.awake_tab = ttk.Frame(self.notebook, style="App.TFrame", padding=20)
+        self.notebook.add(self.awake_tab, **tab_options)
+        self.awake_tab.columnconfigure(0, weight=1)
+        card = ttk.Frame(self.awake_tab, style="Card.TFrame", padding=18)
+        card.grid(sticky="ew")
+        card.columnconfigure(0, weight=1)
+        self.awake_title = ttk.Label(card, style="CardTitle.TLabel")
+        self.awake_title.grid(sticky="ew", pady=(0, 8))
+        self.awake_help = ttk.Label(card, style="CardMuted.TLabel", wraplength=380)
+        self.awake_help.grid(sticky="ew", pady=(0, 14))
+        self.awake_duration_label = ttk.Label(card, style="Field.TLabel")
+        self.awake_duration_label.grid(sticky="ew")
+        self.awake_duration = self.tk.StringVar(value="60")
+        ttk.Entry(card, textvariable=self.awake_duration).grid(sticky="ew", pady=(4, 12))
+        row = ttk.Frame(card, style="Card.TFrame")
+        row.grid(sticky="ew")
+        self.awake_start = ttk.Button(row, style="Primary.TButton", command=self._start_awake)
+        self.awake_start.pack(side="left", padx=(0, 8))
+        self.awake_cancel = ttk.Button(row, style="Quiet.TButton", command=self._cancel_awake)
+        self.awake_cancel.pack(side="left")
+        self.awake_status = ttk.Label(card, style="Card.TLabel")
+        self.awake_status.grid(sticky="ew", pady=(14, 0))
+        self._refresh_awake_labels()
+
+    def _refresh_awake_labels(self) -> None:
+        t = self._AWAKE_TEXT[self.language if self.language in self._AWAKE_TEXT else "en"]
+        self.notebook.tab(self.awake_tab, text=t[0])
+        for widget, label in zip((self.awake_title, self.awake_help, self.awake_duration_label, self.awake_start, self.awake_cancel), t[1:6]):
+            widget.configure(text=label, anchor="e" if self.language == "fa" else "w") if widget in (self.awake_title, self.awake_help, self.awake_duration_label) else widget.configure(text=label)
+        self.awake_start.configure(state="normal" if self.awake.supported else "disabled")
+        self.awake_cancel.configure(state="normal" if self.awake.active else "disabled")
+        seconds = self.awake.remaining()
+        text = f"{t[8]}: {seconds // 3600:02}:{seconds // 60 % 60:02}:{seconds % 60:02}" if self.awake.active else t[7 if self.awake.supported else 6]
+        self.awake_status.configure(text=text, anchor="e" if self.language == "fa" else "w")
+
+    def _start_awake(self) -> None:
+        if self._awake_job is not None:
+            self.root.after_cancel(self._awake_job)
+            self._awake_job = None
+        try:
+            self.awake.start(int(self.awake_duration.get()))
+        except (OSError, ValueError):
+            self._tick_awake()
+            self.awake_status.configure(text=self._AWAKE_TEXT.get(self.language, self._AWAKE_TEXT["en"])[9])
+            return
+        self._tick_awake()
+
+    def _tick_awake(self) -> None:
+        self._awake_job = None
+        self.awake.expire()
+        self._refresh_awake_labels()
+        if self.awake.active:
+            self._awake_job = self.root.after(250, self._tick_awake)
+
+    def _cancel_awake(self) -> None:
+        if self._awake_job is not None:
+            self.root.after_cancel(self._awake_job)
+            self._awake_job = None
+        self.awake.stop()
+        if hasattr(self, "awake_tab"):
+            self._refresh_awake_labels()
 
     def _build_logs_view(self) -> None:
         ttk = self.ttk
@@ -709,6 +787,8 @@ class DesktopApplication:
         self.root.title(self.tr("title"))
         self.notebook.tab(self.proxy_tab, text=self.tr("tab_proxy"), compound="left")
         self.notebook.tab(self.logs_tab, text=self.tr("tab_logs"), compound="left")
+        if hasattr(self, "awake_tab"):
+            self._refresh_awake_labels()
         self.logs_title.configure(text=self.tr("logs_title"))
         self.logs_hint.configure(text=self.tr("logs_hint"))
         for column, title in (("time", "time_utc"), ("level", "level"), ("client", "client_ip"), ("event", "event")):
@@ -740,9 +820,9 @@ class DesktopApplication:
             "running": "#22c55e",
             "stopped": "#f59e0b",
             "error": "#ef4444",
-            "starting": "#06d6a0",
+            "starting": "#6FE1F5",
         }
-        color = colors.get(state, "#64748b")
+        color = colors.get(state, "#A4B4CB")
         highlight = _blend_hex(color, "#ffffff", 0.35)
         # Draw a filled circle with a subtle glow effect
         self.status_dot.create_oval(1, 1, 11, 11, fill=color, outline=color)
@@ -859,6 +939,7 @@ class DesktopApplication:
             self._draw_status_dot("error")
 
     def _stop(self) -> None:
+        self._cancel_awake()
         if not self.running:
             return
         for name in tuple(self.running_listeners) or ("http", "socks5"):
@@ -888,6 +969,7 @@ class DesktopApplication:
     def _quit(self) -> None:
         if self.running and not self.messagebox.askyesno(self.tr("title"), self.tr("quit_confirm"), parent=self.root):
             return
+        self._cancel_awake()
         self.manager.shutdown()
         self.running = False
         self.root.destroy()

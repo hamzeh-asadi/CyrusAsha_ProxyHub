@@ -83,6 +83,11 @@ def build_command(
         # TLS is deliberately a byte tunnel only; the app has no TLS client/server stack.
         "--exclude-module", "ssl",
     ]
+    if platform_name == "win32":
+        # Windows proxy auth uses hmac.compare_digest only. CPython uses its
+        # constant-time _operator fallback without the optional OpenSSL module.
+        # TLS is tunneled as bytes, never terminated by ProxyHub.
+        command.extend(["--exclude-module", "_hashlib"])
     for module in UNUSED_STDLIB_EXCLUDES:
         command.extend(["--exclude-module", module])
     data_files = [

@@ -38,21 +38,60 @@ def _free_loopback_port(excluded: set[int]) -> int:
 
 def _self_test(config_path: Path | None) -> int:
     """Exercise a bundled listener without opening a browser or desktop window."""
+    import hmac
+    if not hmac.compare_digest("probe", "probe") or hmac.compare_digest("probe", "wrong"):
+        return 1
     config = ConfigStore(config_path)
     events = EventBus()
     manager = ProxyManager(config, events)
-    http_port = _free_loopback_port({config.get()["ui"]["port"]})
+    import base64
+
+    excluded = {config.get()["ui"]["port"]}
+    http_port = _free_loopback_port(excluded)
+    socks_port = _free_loopback_port(excluded | {http_port})
+    credentials = {"authEnabled": True, "username": "probe", "password": "synthetic"}
     try:
         config.update({"proxies": {
-            "http": {"enabled": True, "bindAddress": "127.0.0.1", "port": http_port},
-            "socks5": {"enabled": False},
+            "http": {**credentials, "enabled": True, "bindAddress": "127.0.0.1", "port": http_port},
+            "socks5": {**credentials, "enabled": True, "bindAddress": "127.0.0.1", "port": socks_port},
         }})
         state = manager.apply_config()
-        listener = state["http"]
-        if not listener["running"]:
-            raise OSError(listener.get("error") or "The HTTP listener did not start.")
-        with socket.create_connection(("127.0.0.1", http_port), timeout=3):
-            pass
+        if not all(state[name]["running"] for name in ("http", "socks5")):
+            raise OSError("The bundled listeners did not start.")
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as echo:
+            echo.bind(("127.0.0.1", 0))
+            echo.listen(1)
+            echo.settimeout(3)
+            address = f"127.0.0.1:{echo.getsockname()[1]}"
+            for password, expected in (("wrong", b"407"), ("synthetic", b"200")):
+                auth = base64.b64encode(f"probe:{password}".encode()).decode()
+                with socket.create_connection(("127.0.0.1", http_port), timeout=3) as client:
+                    client.sendall(f"CONNECT {address} HTTP/1.1\r\nHost: {address}\r\nProxy-Authorization: Basic {auth}\r\n\r\n".encode())
+                    with client.makefile("rb") as reply:
+                        if expected not in reply.readline().split()[:2]:
+                            raise OSError("Unexpected bundled CONNECT authentication response.")
+                        if expected == b"200":
+                            while reply.readline() not in (b"\r\n", b""):
+                                pass
+                            peer, _ = echo.accept()
+                            with peer:
+                                peer.settimeout(3)
+                                client.sendall(b"PH")
+                                with peer.makefile("rb") as upstream:
+                                    received = upstream.read(2)
+                                if received != b"PH":
+                                    raise OSError("The bundled CONNECT tunnel did not relay bytes.")
+                                peer.sendall(b"OK")
+                                if reply.read(2) != b"OK":
+                                    raise OSError("The bundled CONNECT tunnel did not relay the response.")
+        for password, expected in ((b"wrong", b"\x01\x01"), (b"synthetic", b"\x01\x00")):
+            with socket.create_connection(("127.0.0.1", socks_port), timeout=3) as client, client.makefile("rb") as reply:
+                client.sendall(b"\x05\x01\x02")
+                if reply.read(2) != b"\x05\x02":
+                    raise OSError("The bundled SOCKS5 did not select authentication.")
+                client.sendall(b"\x01\x05probe" + bytes((len(password),)) + password)
+                if reply.read(2) != expected:
+                    raise OSError("Unexpected bundled SOCKS5 authentication response.")
         _console_write("CyrusAsha ProxyHub self-test passed.")
         return 0
     finally:

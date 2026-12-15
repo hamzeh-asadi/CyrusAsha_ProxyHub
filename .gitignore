@@ -37,3 +37,6 @@ nul
 /GEMINI.md
 /knowledge.md
 /.github/copilot-instructions.md
+# Local junction to %USERPROFILE%.agents - do not commit the linked tree
+.agents/
+/.cursor/

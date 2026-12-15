@@ -293,3 +293,7 @@ python scripts/build.py
 **مجوز.** سورس پروژه با مجوز MIT منتشر می‌شود. نشان مشترک CyrusAsha و متن انتساب آن جداگانه در `assets/` مستند شده‌اند.
 
 </div>
+
+### Windows power timer
+
+Use the Power tab to keep the laptop awake for 1–720 minutes without changing the power plan. See [the Windows portable guide](docs/WINDOWS-PORTABLE.md).

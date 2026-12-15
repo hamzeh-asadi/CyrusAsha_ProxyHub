@@ -40,6 +40,8 @@ jobs:
           binary="$(find dist -maxdepth 1 -type f -name 'CyrusAsha_ProxyHub-*' -print -quit)"
           test -n "$binary"
           PATH=/usr/bin:/bin "$binary" --version
+          smoke_dir="$(mktemp -d)"
+          PATH=/usr/bin:/bin "$binary" --self-test --config "$smoke_dir/config.json"
       - name: Smoke-test the Windows bundle without Python on PATH
         if: runner.os == 'Windows'
         shell: pwsh
