@@ -46,3 +46,7 @@
 **فارسی.** این نسخهٔ اولیه SOCKS UDP/BIND، موتور کامل قواعد Privoxy، برابری کامل قابلیت‌های 3proxy، بازرسی TLS، DoH، سرویس ویندوز، شنوندهٔ Wildcard/IP عمومی، شنوندهٔ IPv6 یا دسترسی عمومی از اینترنت را ندارد. دسترسی LAN مورداعتماد فقط با انتخاب صریح IPv4 خصوصی RFC1918 مشخص ممکن است؛ احراز هویت به‌طور پیش‌فرض خاموش است و کاربر باید محدودیت فایروال را تنظیم کند. فایل اجرایی امضاشدهٔ ویندوز، بررسی امضای کد و ممیزی انتشار روی Windows 10/11 تمیز نیز هنوز ادعا نمی‌شوند.
 
 </div>
+
+## Temporary power request
+
+The opt-in local desktop timer requests only Windows idle-sleep prevention. It never grants a connection, changes system-wide policy or overrides manual Sleep. Allow the timer to expire or cancel it when the laptop is no longer in use.

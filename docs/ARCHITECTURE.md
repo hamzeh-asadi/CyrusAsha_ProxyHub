@@ -2,7 +2,7 @@
 
 ## 1. Design decision / تصمیم معماری
 
-**English.** The Windows target is a double-click desktop app with no separately installed runtime, installer, or system-wide modifications. One native Tk window has **Proxy** and **Activity & logs** tabs. The Proxy tab shows HTTP and SOCKS5 listener rows side by side — both can be enabled and run at the same time — each with its own IPv4:port (this computer’s IPv4 is detected and prefilled on first run), one shared optional credential section, and Start/Stop controls; the logs tab shows live client IPs and recent program events. PyInstaller bundles Python/Tk, the optimized brand rendition, and the matching app icon. A local browser UI remains only as a fallback on Python builds without Tk; the Windows package opens a taskbar-visible native window and does not launch HTML in a browser.
+**English.** The Windows target is a double-click desktop app with no separately installed runtime, installer, or system-wide modifications. One native Tk window has **Proxy**, **Activity & logs**, and **Power** tabs. The Proxy tab shows HTTP and SOCKS5 listener rows side by side — both can be enabled and run at the same time — each with its own IPv4:port (this computer’s IPv4 is detected and prefilled on first run), one shared optional credential section, and Start/Stop controls; the logs tab shows live client IPs and recent program events. PyInstaller bundles Python/Tk, the optimized brand rendition, and the matching app icon. A local browser UI remains only as a fallback on Python builds without Tk; the Windows package opens a taskbar-visible native window and does not launch HTML in a browser.
 
 <div dir="rtl">
 
@@ -124,11 +124,17 @@ flowchart LR
 
 ## 7. Implemented vs. future / پیاده‌سازی‌شده در برابر آینده
 
-| Area / حوزه | Implemented in 1.0.0 / نسخهٔ ۱.۰.۰ | Not implemented / پیاده‌سازی‌نشده |
+| Area / حوزه | Implemented in 1.1.0 / نسخهٔ ۱.۰.۰ | Not implemented / پیاده‌سازی‌نشده |
 |---|---|---|
 | HTTP / HTTPS | HTTP forwarding, CONNECT tunnel, local Basic auth / عبور HTTP، تونل CONNECT، احراز هویت Basic محلی | TLS decryption/MITM, content rewrite / رمزگشایی TLS/MITM، بازنویسی محتوا |
 | SOCKS | SOCKS4/4a/5 TCP CONNECT, optional SOCKS5 auth / TCP CONNECT در SOCKS4/4a/5، احراز هویت SOCKS5 اختیاری | UDP ASSOCIATE, BIND, FTP, port maps / UDP ASSOCIATE، BIND، FTP، نگاشت پورت |
 | Filtering / فیلتر | Exact hostname and subdomain block / مسدودسازی میزبان و زیر دامنه | Privoxy actions, regex filters, auto blocklists / قواعد Privoxy، Regex، فهرست خودکار |
 | Listener binding / اتصال شنونده | Per-listener IPv4; loopback default; explicit RFC1918 LAN address / IPv4 مستقل برای شنونده؛ Loopback پیش‌فرض؛ IP خصوصی RFC1918 اختیاری برای LAN | Wildcard, public, or IPv6 listener addresses / نشانی Wildcard، عمومی یا IPv6 برای شنونده |
 | Outbound route / مسیر خروجی | Direct, HTTP or SOCKS5 upstream, domain bypass / مستقیم، بالادست HTTP/SOCKS5، عبور دامنه‌ای | Arbitrary rule graph, forced outbound-interface binding / گراف قانون دلخواه، اجبار اتصال خروجی به رابط خاص |
-| Desktop / دسکتاپ | Portable native window with Proxy and Activity & logs tabs, one endpoint, live client IPs, matching taskbar icon / پنجرهٔ بومی با زبانه‌های پروکسی و گزارش، یک نقطهٔ اتصال، نمایش زندهٔ IP کلاینت‌ها و آیکن هماهنگ Taskbar | Windows service, tray, auto-start, global proxy mutation / سرویس ویندوز، Tray، اجرای خودکار، تغییر پروکسی سراسری |
+| Desktop / دسکتاپ | Portable native window with Proxy, Activity & logs, and Power tabs, two independent listeners, live client IPs, matching taskbar icon / پنجرهٔ بومی با زبانه‌های پروکسی و گزارش، یک نقطهٔ اتصال، نمایش زندهٔ IP کلاینت‌ها و آیکن هماهنگ Taskbar | Windows service, tray, auto-start, global proxy mutation / سرویس ویندوز، Tray، اجرای خودکار، تغییر پروکسی سراسری |
+
+## Power request / درخواست بیدار ماندن
+
+The Windows Tk UI thread owns a transient ES_SYSTEM_REQUIRED request, retained while the monotonic timer is active. It releases the request on expiry, Stop, cancel and exit. The optional timer neither alters the power plan nor extends the behavior of the HTTP/SOCKS engines.
+
+این گزینه فقط روی ویندوز فعال است و تنظیمات دائمی برق و رفتار پروتکل‌ها را تغییر نمی‌دهد.

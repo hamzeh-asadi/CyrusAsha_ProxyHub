@@ -2,11 +2,11 @@
 
 ## Supported versions / نسخه‌های پشتیبانی‌شده
 
-**English.** Security fixes target the latest tagged release, `v1.0.0`.
+**English.** Security fixes target the latest tagged release, `v1.1.0`.
 
 <div dir="rtl">
 
-**فارسی.** اصلاحات امنیتی برای آخرین نسخهٔ تگ‌شده انجام می‌شوند؛ آخرین ریلیز `v1.0.0` است.
+**فارسی.** اصلاحات امنیتی برای آخرین نسخهٔ تگ‌شده انجام می‌شوند؛ آخرین ریلیز `v1.1.0` است.
 
 </div>
 

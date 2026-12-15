@@ -128,3 +128,7 @@ scripts/smoke_windows.ps1  Verify bundled runtime, taskbar window, and listener
 **فارسی.** کار انتشار باید بازتولیدپذیر بماند: نسخه‌های تثبیت‌شدهٔ Python و PyInstaller را در گردش‌کار به‌کار ببرید، اطلاعیه‌های مجوز ثالث را حفظ کنید، گزارش تغییرات بنویسید و فایل نهایی را روی سیستم تمیز Smoke-test کنید؛ نه فقط درخت سورس را.
 
 </div>
+
+## Release verification
+
+GitHub Actions builds natively on Windows, Linux and macOS and publishes only after passing all target jobs. The packed loopback self-test checks correct/incorrect credentials and HTTP CONNECT byte relay; Windows also verifies the native window and brand icon. Check all artifacts against SHA256SUMS.txt before distributing.

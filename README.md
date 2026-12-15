@@ -20,7 +20,7 @@ A portable desktop proxy app: turn on HTTP and/or SOCKS5, enter each `IP:port` (
 
 ## What this project is / این پروژه چیست؟
 
-**English.** CyrusAsha_ProxyHub is a small Windows-first desktop proxy. One native window has **Proxy** and **Activity & logs** tabs: tick **HTTP**, **SOCKS5**, or both — they can run at the same time — enter each `IPv4:port` (this computer’s IPv4 address is detected and suggested on first run), optionally require a username and password for both listeners, and start or stop them together; the second tab shows active client IPs and recent program events. The window is a normal taskbar app; closing a browser is unrelated, and minimizing the app leaves the proxy running. The portable `.exe` includes its runtime and CyrusAsha app icon; no Python, Node.js, Docker, or installer is needed.
+**English.** CyrusAsha_ProxyHub is a small Windows-first desktop proxy. One native window has **Proxy**, **Activity & logs**, and **Power** tabs: tick **HTTP**, **SOCKS5**, or both — they can run at the same time — enter each `IPv4:port` (this computer’s IPv4 address is detected and suggested on first run), optionally require a username and password for both listeners, and start or stop them together; the second tab shows active client IPs and recent program events. The window is a normal taskbar app; closing a browser is unrelated, and minimizing the app leaves the proxy running. The portable `.exe` includes its runtime and CyrusAsha app icon; no Python, Node.js, Docker, or installer is needed.
 
 <div dir="rtl">
 
@@ -42,7 +42,7 @@ A portable desktop proxy app: turn on HTTP and/or SOCKS5, enter each `IP:port` (
 
 ### English
 
-1. Download `CyrusAsha_ProxyHub-Windows-x64.exe` from the [v1.0.0 release](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v1.0.0). This is the **stable 1.0 release**; the earlier `0.1.0-alpha.*` pre-releases are no longer published.
+1. Download `CyrusAsha_ProxyHub-Windows-x64.exe` from the [v1.1.0 release](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/latest). This is the **stable release**; the earlier `0.1.0-alpha.*` pre-releases are no longer published.
 2. Verify the file against `SHA256SUMS.txt` from that release. In PowerShell, run `Get-FileHash .\CyrusAsha_ProxyHub-Windows-x64.exe -Algorithm SHA256` and compare the hash with the matching manifest entry.
 3. Double-click the `.exe`. The native window opens and appears in the taskbar; no browser or administrator rights are needed.
 4. Keep **HTTP**, **SOCKS5**, or both ticked, review the prefilled address (this computer’s IPv4, e.g. `192.168.1.25:8118`), and click **Start listeners**. Enter that same type, IP, and port in the app that should use the proxy. ProxyHub never changes Windows' system-wide proxy settings automatically.
@@ -64,7 +64,7 @@ If Windows SmartScreen warns about an unsigned/unfamiliar executable, that is a 
 
 ### فارسی
 
-۱. فایل `CyrusAsha_ProxyHub-Windows-x64.exe` را از [ریلیز `v1.0.0`](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/tag/v1.0.0) دریافت کنید. این **نسخهٔ پایدار ۱٫۰** است؛ پیش‌انتشارهای `0.1.0-alpha.*` دیگر منتشر نمی‌شوند.
+۱. فایل `CyrusAsha_ProxyHub-Windows-x64.exe` را از [ریلیز `v1.1.0`](https://github.com/hamzeh-asadi/CyrusAsha_ProxyHub/releases/latest) دریافت کنید. این **نسخهٔ پایدار ۱٫۰** است؛ پیش‌انتشارهای `0.1.0-alpha.*` دیگر منتشر نمی‌شوند.
 
 ۲. فایل را با `SHA256SUMS.txt` همان صفحه بررسی کنید. در PowerShell دستور `Get-FileHash .\CyrusAsha_ProxyHub-Windows-x64.exe -Algorithm SHA256` را اجرا و هش را با سطر متناظر در مانیفست مقایسه کنید.
 
@@ -197,7 +197,7 @@ The supplied starting prompt mixed up project branding and made some over-broad 
 
 ### English
 
-The Windows app uses one native window with **Proxy** and **Activity & logs** tabs. The logs tab lists the newest 300 buffered program events and shows currently connected client IPs; the table includes client IP, time, severity, protocol/request details, and general status messages. Logs update live while either tab is open. The proxy window can be minimized while the listener keeps running; exiting the app stops its listeners.
+The Windows app uses one native window with **Proxy**, **Activity & logs**, and **Power** tabs. The logs tab lists the newest 300 buffered program events and shows currently connected client IPs; the table includes client IP, time, severity, protocol/request details, and general status messages. Logs update live while either tab is open. The proxy window can be minimized while the listener keeps running; exiting the app stops its listeners.
 
 The networking core records bounded local events for diagnostics, including client IP, destination host and port, result, duration, and byte counts. It deliberately omits URL paths, query strings, HTTP bodies, and passwords. Optional rotating JSONL files are stored under the user's profile and are off by default.
 
